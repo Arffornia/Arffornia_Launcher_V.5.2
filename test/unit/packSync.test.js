@@ -172,7 +172,13 @@ describe('syncPack online', () => {
   it('retries pack files that failed on the network, then succeeds', async () => {
     // Arrange
     m.updateResults.push({
-      failures: [{ stage: 'download', name: 'mods/ae2.jar', error: 'read ECONNRESET' }]
+      failures: [
+        {
+          stage: 'download',
+          name: 'mods/ae2.jar',
+          error: 'getaddrinfo ENOTFOUND edge.forgecdn.net'
+        }
+      ]
     })
 
     // Act
@@ -181,6 +187,20 @@ describe('syncPack online', () => {
     // Assert
     expect(result.failures).toEqual([])
     expect(m.instances).toHaveLength(2)
+  })
+
+  it('leaves timeouts to the retry of Nexus_Mods instead of multiplying it', async () => {
+    // Arrange
+    m.updateResults.push({
+      failures: [{ stage: 'download', name: 'mods/ae2.jar', error: 'timeout of 30000ms exceeded' }]
+    })
+
+    // Act
+    const result = await run()
+
+    // Assert
+    expect(m.instances).toHaveLength(1)
+    expect(result.network).toEqual({ kind: 'timeout', host: null })
   })
 
   it('does not retry a hash mismatch and saves no verified pack', async () => {

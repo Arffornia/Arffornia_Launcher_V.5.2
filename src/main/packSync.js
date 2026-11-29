@@ -23,12 +23,17 @@ import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 //   - nothing is deleted from the mods folder in this mode.
 // What it cannot know is whether the pack changed online since: the player is warned, and the
 // server refuses a client whose mods differ, so the worst case is a refused join, not a broken
-// install. It is never used when the mod list was fetched but some files failed to download:
-// then the online list is newer than the cache and the files on disk are known to be stale.
+// install. It is used when any of the three documents (mod list, lock, external index) stays
+// unreachable, since the pack cannot be synced without all of them. It is never used when they
+// were fetched but some files failed to download: then the files on disk are known to be stale.
+// Jars in mods/ that are not in the list are left in place (no deletion offline); the server
+// refuses a client whose mods differ.
 
 export const PACK_CACHE_FILE = path.join('.arffornia', 'verified-pack.json')
 const PACK_CACHE_SCHEMA = 1
-const JSON_TIMEOUT_MS = 15000
+const JSON_TIMEOUT_MS = 10000
+// Error codes Nexus_Mods 1.1.0 does not retry itself (its RETRYABLE_CODES leave them out).
+const NOT_RETRIED_BY_NEXUS = /\b(ENOTFOUND|ENETDOWN|EHOSTDOWN)\b/
 const HASH_LENGTH = { SHA1: 40, MD5: 32, SHA256: 64 }
 
 async function fetchJsonText(url) {
@@ -155,7 +160,9 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
   const failures = Array.isArray(result?.failures) ? result.failures : []
   if (failures.length === 0) {
     try {
-      writePackCache(gameDir, modListUrl, registered)
+      if (!writePackCache(gameDir, modListUrl, registered)) {
+        logger.warn('Verified pack not saved: some files have no usable hash; no offline fallback.')
+      }
     } catch (error) {
       logger.warn(`Could not save the verified pack list: ${error.message}`)
     }
@@ -228,8 +235,9 @@ export async function syncPack(options) {
   }
   onFetched?.()
 
-  // Download failures recorded by Nexus_Mods are retried as a whole: files already synced are
-  // only re-hashed. Non-network failures (hash mismatch, 404) are returned at once.
+  // Nexus_Mods already retries timeouts, resets and 5xx (3 retries each), but not DNS or
+  // network-down errors. Only those are retried here, as a whole: files already synced are only
+  // re-hashed. Anything else (hash mismatch, 404, a timeout Nexus gave up on) is returned at once.
   const max = delaysMs.length + 1
   for (let attempt = 1; ; attempt++) {
     const failures = await syncOnline({
@@ -243,7 +251,8 @@ export async function syncPack(options) {
     if (failures.length === 0) return { source: 'online', failures, network: null }
     const network = failures.map((f) => describeNetworkError(f.error))
     const allNetwork = network.every((n) => n.kind !== null)
-    if (attempt >= max || !allNetwork) {
+    const nexusSkipped = failures.some((f) => NOT_RETRIED_BY_NEXUS.test(String(f.error)))
+    if (attempt >= max || !allNetwork || !nexusSkipped) {
       return {
         source: 'online',
         failures,
