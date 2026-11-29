@@ -1,5 +1,5 @@
 # Thin wrappers over npm scripts. Run `make help` for the list.
-.PHONY: help install check lint lint-fix arch test e2e build fmt fmt-check dev clean
+.PHONY: help install check lint lint-fix arch test e2e smoke build fmt fmt-check dev clean
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-10s %s\n", $$1, $$2}'
@@ -23,6 +23,9 @@ test: ## Unit tests (Vitest, offline)
 
 e2e: ## Playwright E2E smoke on the built app (needs a display, or: xvfb-run -a make e2e)
 	npm run test:e2e
+
+smoke: ## Real launch up to the title screen on the Test slot, under Xvfb (several GB; see tools/launch-smoke.sh)
+	tools/launch-smoke.sh
 
 build: ## Bundle main, preload and renderer into out/ (no packaging)
 	npm run build
