@@ -63,7 +63,8 @@
     "empty": "You have no notifications."
   },
   "notification": {
-    "icon_alt": "Notification icon"
+    "icon_alt": "Notification icon",
+    "retry": "Retry"
   },
   "notifications": {
     "game_already_running": "The game is already running!",
@@ -80,11 +81,18 @@
     "shader_activated": "Shader activated!",
     "shader_activate_failed": "Failed to change the active shader.",
     "shader_uninstalled": "Shader uninstalled.",
-    "shader_uninstall_failed": "Failed to uninstall the shader."
+    "shader_uninstall_failed": "Failed to uninstall the shader.",
+    "network_unreachable": "No connection to {host}. Check your connection, then try again.",
+    "network_timeout": "{host} is taking too long to answer. Check your connection, then try again.",
+    "network_server_error": "{host} is having trouble right now. Try again in a few minutes.",
+    "network_failed_unknown_host": "The connection dropped while downloading the game files. Check your connection, then try again.",
+    "mod_list_cached": "Could not reach {host}: launching with the last verified mod pack. If the server refuses you, try again once you are back online."
   },
   "progress": {
     "status": "{label} - {percent}%",
     "mod": "{name} ({index}/{total})",
+    "retrying": "Network hiccup on {host}, retrying ({attempt}/{max})...",
+    "retrying_unknown_host": "Network hiccup, retrying ({attempt}/{max})...",
     "steps": {
       "IDLE": "Idle",
       "PREPARING": "Preparing files",

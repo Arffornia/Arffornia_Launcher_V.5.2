@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 
 let nextId = 0
+const KNOWN_ACTIONS = new Set(['retry_launch'])
 
 export const useNotificationStore = defineStore('notification', {
   state: () => ({
@@ -12,10 +13,12 @@ export const useNotificationStore = defineStore('notification', {
      * @param {string} messageKey translation key, e.g. 'notifications.shader_installed'
      * @param {'msg' | 'update' | 'error'} type
      * @param {Record<string, unknown>} [params] named interpolation values
+     * @param {{ action?: string }} [options] `action: 'retry_launch'` adds a Retry button
      */
-    addNotification(messageKey, type = 'msg', params = {}) {
+    addNotification(messageKey, type = 'msg', params = {}, options = {}) {
       const id = `${Date.now()}-${nextId++}`
-      this.notifications.push({ id, messageKey, params, type })
+      const action = KNOWN_ACTIONS.has(options?.action) ? options.action : null
+      this.notifications.push({ id, messageKey, params, type, action })
     },
     removeNotification(id) {
       const index = this.notifications.findIndex((notif) => notif.id === id)

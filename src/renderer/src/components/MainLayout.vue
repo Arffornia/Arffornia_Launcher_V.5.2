@@ -85,8 +85,8 @@ onMounted(() => {
   userStore.loginNoReAsk()
 
   // The main process sends translation keys + params, never display strings.
-  window.api.addNotification((messageKey, type, params) => {
-    notificationStore.addNotification(messageKey, type, params)
+  window.api.addNotification((messageKey, type, params, options) => {
+    notificationStore.addNotification(messageKey, type, params, options)
   })
 
   window.addEventListener('keydown', handleKeydown)

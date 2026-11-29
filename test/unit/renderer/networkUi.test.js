@@ -1,0 +1,101 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils'
+import { createI18n } from 'vue-i18n'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import en from '../../../src/renderer/src/i18n/locales/en.json'
+import fr from '../../../src/renderer/src/i18n/locales/fr.json'
+import Notification from '../../../src/renderer/src/components/Notification.vue'
+import GlobalProgressBar from '../../../src/renderer/src/components/GlobalProgressBar.vue'
+
+const i18n = (locale) => createI18n({ legacy: false, locale, messages: { en, fr } })
+
+let progressHandler
+beforeEach(() => {
+  window.api = {
+    launchMC: vi.fn(async () => {}),
+    logger: vi.fn(),
+    onGlobalProgress: (cb) => {
+      progressHandler = cb
+      return () => {}
+    }
+  }
+})
+afterEach(() => delete window.api)
+
+const mountNotification = (props, locale = 'fr') =>
+  mount(Notification, {
+    props: { id: 1, type: 'error', ...props },
+    global: { plugins: [i18n(locale)] }
+  })
+
+describe('network failure notification', () => {
+  it('says in French which host is unreachable and what to do', () => {
+    // Act
+    const wrapper = mountNotification({
+      messageKey: 'notifications.network_unreachable',
+      params: { host: 'test.arffornia.com' },
+      action: 'retry_launch'
+    })
+
+    // Assert
+    expect(wrapper.find('.title').text()).toBe(
+      'Pas de connexion à test.arffornia.com. Vérifie ta connexion, puis réessaie.'
+    )
+  })
+
+  it('says it in English too', () => {
+    // Act
+    const wrapper = mountNotification(
+      {
+        messageKey: 'notifications.network_unreachable',
+        params: { host: 'test.arffornia.com' }
+      },
+      'en'
+    )
+
+    // Assert
+    expect(wrapper.find('.title').text()).toBe(
+      'No connection to test.arffornia.com. Check your connection, then try again.'
+    )
+  })
+
+  it('relaunches the game and closes itself when Retry is clicked', async () => {
+    // Arrange
+    const wrapper = mountNotification({
+      messageKey: 'notifications.network_unreachable',
+      params: { host: 'test.arffornia.com' },
+      action: 'retry_launch'
+    })
+
+    // Act
+    await wrapper.find('.action-btn').trigger('click')
+
+    // Assert
+    expect(window.api.launchMC).toHaveBeenCalledTimes(1)
+    expect(wrapper.emitted('close')).toEqual([[1]])
+  })
+
+  it('has no Retry button without the retry action', () => {
+    const wrapper = mountNotification({ messageKey: 'notifications.shader_installed' })
+
+    expect(wrapper.find('.action-btn').exists()).toBe(false)
+  })
+})
+
+describe('progress bar while retrying', () => {
+  it('shows the retry with the host and the try number, even before any progress', async () => {
+    // Arrange
+    const wrapper = mount(GlobalProgressBar, { global: { plugins: [i18n('en')] } })
+
+    // Act
+    progressHandler({
+      value: 0,
+      stepName: 'IDLE',
+      retry: { attempt: 2, max: 4, host: 'test.arffornia.com' }
+    })
+    await wrapper.vm.$nextTick()
+
+    // Assert
+    expect(wrapper.text()).toContain('Network hiccup on test.arffornia.com, retrying (2/4)...')
+  })
+})

@@ -141,10 +141,11 @@ autoUpdater.on('update-downloaded', (info) => {
  * @param {string} messageKey e.g. 'notifications.login_failed'
  * @param {'msg' | 'update' | 'error'} type
  * @param {Record<string, string | number>} [params] named interpolation values
+ * @param {{ action?: 'retry_launch' }} [options] a button the notification offers
  */
-export function addNotification(messageKey, type, params = {}) {
+export function addNotification(messageKey, type, params = {}, options = {}) {
   if (mainWindow && mainWindow.webContents) {
-    mainWindow.webContents.send('add-notification', messageKey, type, params)
+    mainWindow.webContents.send('add-notification', messageKey, type, params, options)
     logger.info(`Add Notification: [${type}] Key: ${messageKey}`)
   }
 }

@@ -1,6 +1,5 @@
 import { Client } from 'minecraft-launcher-core'
 import { downloadNeoforge } from './neoforgeDownloader'
-import { NexusMods } from '@arffornia/nexus_mods'
 import { NexusJava, JavaType, JavaVersionInfo } from '@arffornia/nexus_java'
 
 import { launcherSettings } from './launcherSettings'
@@ -10,11 +9,13 @@ import { addNotification, logger, getMainWindow } from '.'
 import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions } from './memory'
-import { loadModsWithLock } from './modLock'
+import { syncPack } from './packSync'
+import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
 import { openLaunchSplash } from './launchSplash'
 import currentUser from './user'
+import fs from 'fs'
 import os from 'os'
 
 import {
@@ -27,6 +28,9 @@ import {
 } from './progressManager'
 
 let isGameRunning = false
+
+const JAVA_API_URL = 'https://api.azul.com/metadata/v1/zulu/packages/'
+const RETRY_ACTION = { action: 'retry_launch' }
 
 function updateGameState(isRunning) {
   if (isGameRunning === isRunning) return
@@ -60,9 +64,11 @@ export async function launchMC() {
   progressManager.reset()
   updateGameState(true)
 
+  const onRetry = (info) => progressManager.setRetry(info)
   let splash = null
   try {
-    const authToken = await launchMSAuth(true)
+    const authToken = await launchMSAuth(true, { onRetry, throwOnNetworkError: true })
+    progressManager.clearRetry()
     if (!authToken) {
       logger.warn('Launch aborted: Microsoft authentication failed or was cancelled.')
       resetLaunchState()
@@ -85,14 +91,22 @@ export async function launchMC() {
     )
 
     if (!nexusJava.isJavaInstalled()) {
-      await nexusJava.downloadAndExtract()
+      await withNetRetry(
+        () => {
+          // Nexus_Java reuses an archive that exists, so a half-written one must not survive.
+          fs.rmSync(nexusJava.getArchivePath(), { force: true })
+          return nexusJava.downloadAndExtract()
+        },
+        { url: JAVA_API_URL, logger, onRetry }
+      )
     }
 
     const neoforgeInstallerPath = await downloadNeoforge(
       launcherSettings.GAME_DIR,
       launcherSettings.MOD_LOADER_VERSION,
       false,
-      handleNexusModLoaderCallback
+      handleNexusModLoaderCallback,
+      { onRetry }
     )
 
     let opts = {
@@ -114,21 +128,36 @@ export async function launchMC() {
       }
     }
 
-    const nexusMods = new NexusMods(launcherSettings.GAME_DIR, handleNexusModsCallback)
-
     progressManager.updateStep(StepName.FETCHING_MODS, 0.1)
-    await loadModsWithLock(nexusMods, launcherSettings.JSON_MOD_LIST_URL, logger)
-    await nexusMods.loadExternalFilesFromJsonUrl(launcherSettings.JSON_EXTERNAL_FILES_URL)
-    progressManager.updateStep(StepName.FETCHING_MODS, 1)
-
-    const updateResult = await nexusMods.updateMods(true, true)
-    // Nexus_Mods >= 1.1.0 returns { failures: [...] }; older versions return nothing.
-    const failures = Array.isArray(updateResult?.failures) ? updateResult.failures : []
-    if (failures.length > 0) {
-      logger.error(`Mod sync failed for ${failures.length} file(s); not launching.`)
-      addNotification('notifications.mod_sync_failed', 'error', { count: failures.length })
-      updateGameState(false)
+    const pack = await syncPack({
+      gameDir: launcherSettings.GAME_DIR,
+      modListUrl: launcherSettings.JSON_MOD_LIST_URL,
+      externalFilesUrl: launcherSettings.JSON_EXTERNAL_FILES_URL,
+      callback: handleNexusModsCallback,
+      logger,
+      onRetry,
+      onFetched: () => progressManager.updateStep(StepName.FETCHING_MODS, 1)
+    })
+    if (pack.failures.length > 0) {
+      logger.error(`Mod sync failed for ${pack.failures.length} file(s); not launching.`)
+      for (const f of pack.failures.slice(0, 5)) {
+        logger.error(`  [${f.stage}] ${f.name}: ${f.error}`)
+      }
+      if (pack.network) {
+        notifyNetworkFailure(pack.network)
+      } else {
+        addNotification(
+          'notifications.mod_sync_failed',
+          'error',
+          { count: pack.failures.length },
+          RETRY_ACTION
+        )
+      }
+      resetLaunchState()
       return
+    }
+    if (pack.source === 'cache') {
+      addNotification('notifications.mod_list_cached', 'msg', { host: pack.network.host ?? '' })
     }
 
     try {
@@ -171,15 +200,37 @@ export async function launchMC() {
     if (!gameProcess) {
       splash?.hide('launch error')
       logger.error('LaunchMC error: Minecraft could not be started (see the [MCLC] lines above).')
-      addNotification('notifications.launch_failed', 'error')
+      addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
       resetLaunchState()
     }
   } catch (err) {
     splash?.hide('launch error')
     logger.error('LaunchMC error: ' + err)
-    addNotification('notifications.launch_failed', 'error')
+    if (!notifyNetworkFailure(err)) {
+      addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
+    }
     resetLaunchState()
   }
+}
+
+/**
+ * Tells the player which host could not be reached and offers a retry. Never shows the errno.
+ * @param {unknown | { kind: string, host: string | null }} failure an error, or an already
+ *   described network failure
+ * @returns {boolean} false when `failure` is not a network failure
+ */
+export function notifyNetworkFailure(failure) {
+  const { kind, host } =
+    failure && Object.hasOwn(FAILURE_MESSAGE_KEYS, failure.kind) && 'host' in failure
+      ? failure
+      : describeNetworkError(failure, failure?.requestUrl)
+  if (!kind) return false
+  if (host) {
+    addNotification(FAILURE_MESSAGE_KEYS[kind], 'error', { host }, RETRY_ACTION)
+  } else {
+    addNotification('notifications.network_failed_unknown_host', 'error', {}, RETRY_ACTION)
+  }
+  return true
 }
 
 function resetLaunchState() {

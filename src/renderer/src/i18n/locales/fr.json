@@ -63,7 +63,8 @@
     "empty": "Vous n'avez aucune notification."
   },
   "notification": {
-    "icon_alt": "Icône de notification"
+    "icon_alt": "Icône de notification",
+    "retry": "Réessayer"
   },
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
@@ -80,11 +81,18 @@
     "shader_activated": "Shader activé !",
     "shader_activate_failed": "Impossible de changer le shader actif.",
     "shader_uninstalled": "Shader désinstallé.",
-    "shader_uninstall_failed": "Impossible de désinstaller le shader."
+    "shader_uninstall_failed": "Impossible de désinstaller le shader.",
+    "network_unreachable": "Pas de connexion à {host}. Vérifie ta connexion, puis réessaie.",
+    "network_timeout": "{host} met trop de temps à répondre. Vérifie ta connexion, puis réessaie.",
+    "network_server_error": "{host} rencontre un problème pour le moment. Réessaie dans quelques minutes.",
+    "network_failed_unknown_host": "La connexion a été coupée pendant le téléchargement des fichiers du jeu. Vérifie ta connexion, puis réessaie.",
+    "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue."
   },
   "progress": {
     "status": "{label} - {percent} %",
     "mod": "{name} ({index}/{total})",
+    "retrying": "Souci réseau avec {host}, nouvel essai ({attempt}/{max})...",
+    "retrying_unknown_host": "Souci réseau, nouvel essai ({attempt}/{max})...",
     "steps": {
       "IDLE": "Inactif",
       "PREPARING": "Préparation des fichiers",

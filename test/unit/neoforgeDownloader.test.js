@@ -33,6 +33,7 @@ const { downloadNeoforge, getInstallerUrl, isBeforeVersion, parseSha256File } =
   await import('../../src/main/neoforgeDownloader')
 
 const VERSION = '21.1.172'
+const noWait = { sleep: async () => {} }
 const URL =
   'https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.172/neoforge-21.1.172-installer.jar'
 const JAR = Buffer.from('PK\u0003\u0004 fake neoforge installer')
@@ -108,18 +109,51 @@ describe('downloadNeoforge', () => {
 
   it('does not keep an interrupted download', async () => {
     http.cutAfter = 4
-    await expect(downloadNeoforge(dir, VERSION)).rejects.toThrow()
+    await expect(downloadNeoforge(dir, VERSION, false, undefined, noWait)).rejects.toThrow()
     expect(fs.existsSync(installerPath())).toBe(false)
     expect(fs.existsSync(`${installerPath()}.part`)).toBe(false)
   })
 
   it('works offline with an existing file, fails offline without one', async () => {
     http.failChecksum = true
-    await expect(downloadNeoforge(dir, VERSION)).rejects.toThrow(/checksum/)
+    await expect(downloadNeoforge(dir, VERSION, false, undefined, noWait)).rejects.toThrow(
+      /checksum/
+    )
     http.failChecksum = false
     await downloadNeoforge(dir, VERSION)
     http.failChecksum = true
     await expect(downloadNeoforge(dir, VERSION)).resolves.toBe(installerPath())
+  })
+
+  it('retries the checksum and the download until the network comes back', async () => {
+    // Arrange
+    let checksumFailures = 2
+    let downloadFailures = 1
+    const real = (await import('axios')).default.getMockImplementation()
+    const axios = (await import('axios')).default
+    axios.mockImplementation(async (req) => {
+      if (req.url.endsWith('.sha256') && checksumFailures-- > 0) {
+        throw Object.assign(new Error('getaddrinfo ENOTFOUND maven.neoforged.net'), {
+          code: 'ENOTFOUND'
+        })
+      }
+      if (req.responseType === 'stream' && downloadFailures-- > 0) {
+        throw Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+      }
+      return real(req)
+    })
+    const retries = []
+
+    // Act
+    const result = await downloadNeoforge(dir, VERSION, false, undefined, {
+      ...noWait,
+      onRetry: (info) => retries.push(info.attempt)
+    })
+    axios.mockImplementation(real)
+
+    // Assert
+    expect(result).toBe(installerPath())
+    expect(retries).toEqual([2, 3, 2])
   })
 
   it('reports progress steps', async () => {

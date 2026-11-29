@@ -1,6 +1,3 @@
-import axios from 'axios'
-import { ModFile, getHashTypeFromStr } from '@arffornia/nexus_mods'
-
 // modList.lock.json (Arffornia_Provisioning, generated in CI) holds the resolved download of every
 // CurseForge and Modrinth entry, so a launch makes no call to their APIs (spec 015 O1). Entries
 // missing from the lock, and GitHub releases, still go through Nexus_Mods' live lookup.
@@ -62,51 +59,4 @@ export function splitModList(modList, lock) {
     }
   }
   return { locked, remaining }
-}
-
-async function fetchJson(url) {
-  const response = await axios.get(url, {
-    timeout: 30000,
-    responseType: 'text',
-    transformResponse: (d) => d
-  })
-  return JSON.parse(response.data)
-}
-
-/**
- * Register every mod of `modListUrl` in `nexusMods`, reading resolved entries from the lock and
- * looking up only the rest. Without a usable lock it behaves exactly like `loadModsFromJsonUrl`.
- */
-export async function loadModsWithLock(nexusMods, modListUrl, logger = console) {
-  let modList
-  try {
-    modList = await fetchJson(modListUrl)
-  } catch {
-    // Let Nexus_Mods fetch it again and record the failure the usual way.
-    await nexusMods.loadModsFromJsonUrl(modListUrl)
-    return { locked: 0, live: null }
-  }
-
-  let lock = null
-  try {
-    lock = await fetchJson(lockUrlFor(modListUrl))
-  } catch (error) {
-    logger.warn(`No usable mod lock (${error?.message ?? error}); resolving every mod online.`)
-  }
-
-  const { locked, remaining } = splitModList(modList, lock)
-  for (const entry of locked) {
-    nexusMods.addModFile(
-      new ModFile(entry.path, entry.hash, getHashTypeFromStr(entry.hashType), entry.url)
-    )
-  }
-
-  const live =
-    remaining.mods.curseforge.length +
-    remaining.mods.modrinth.length +
-    (remaining.mods['github-releases']?.length ?? 0)
-  logger.info(`Mod list: ${locked.length} from the lock, ${live} resolved online.`)
-
-  await nexusMods.loadModsFromJson(JSON.stringify(remaining))
-  return { locked: locked.length, live }
 }

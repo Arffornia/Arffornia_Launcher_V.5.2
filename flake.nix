@@ -18,6 +18,11 @@
         # Arffornia Launcher Beta (spec 016): runs the newest build of the rolling `beta`
         # pre-release, side by side with the stable launcher. Not for players.
         beta = pkgs.callPackage ./nix/beta.nix { };
+        # Libraries of the game, for tools/launch-smoke.sh (the JRE runs through nix-ld).
+        game-libs = pkgs.symlinkJoin {
+          name = "arffornia-game-libs";
+          paths = map pkgs.lib.getLib (import ./nix/game-libs.nix pkgs);
+        };
       });
 
       apps = forAll (pkgs: {
