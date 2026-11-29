@@ -298,6 +298,35 @@ describe('syncPack with the verified pack cache', () => {
     expect(error.code).toBe('ENOTFOUND')
   })
 
+  it('checks the hash of mods but only the presence of configs the game rewrites', async () => {
+    // Arrange
+    await installOnce()
+    failTimes(LIST, 4)
+    fs.mkdirSync(path.join(gameDir, 'config'), { recursive: true })
+    fs.writeFileSync(path.join(gameDir, 'config', 'a.toml'), 'edited by the game')
+
+    // Act
+    await run()
+
+    // Assert
+    expect(m.instances[0].files.map((f) => f.getFilePath())).toEqual([
+      'mods/ae2.jar',
+      'mods/arffornia.jar'
+    ])
+  })
+
+  it('still requires configs that are missing', async () => {
+    // Arrange
+    await installOnce()
+    failTimes(LIST, 4)
+
+    // Act
+    await run()
+
+    // Assert
+    expect(m.instances[0].files.map((f) => f.getFilePath())).toContain('config/a.toml')
+  })
+
   it('ignores a verified pack saved for another mod list', async () => {
     // Arrange
     await installOnce()

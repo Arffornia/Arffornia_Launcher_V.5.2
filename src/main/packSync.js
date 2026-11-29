@@ -15,8 +15,11 @@ import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 //     a state that was complete and launchable;
 //   - it is per game folder, which is per environment, and is ignored when it was saved for
 //     another mod list URL;
-//   - every file must still be present and match its hash. A missing or changed file would need
-//     a download, which fails offline, so the launch stops with the network message instead;
+//   - every mod (`mods/`) must still be present and match its hash. A missing or changed mod would
+//     need a download, which fails offline, so the launch stops with the network message instead;
+//   - other files (configs, servers.dat) only need to exist: the game and the launcher rewrite
+//     them after every sync, so their hash never matches the list, and the online sync would
+//     overwrite them anyway; a missing one still stops the launch;
 //   - nothing is deleted from the mods folder in this mode.
 // What it cannot know is whether the pack changed online since: the player is warned, and the
 // server refuses a client whose mods differ, so the worst case is a refused join, not a broken
@@ -160,9 +163,12 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
   return failures
 }
 
+const isMod = (filePath) => /^mods[\\/]/.test(filePath)
+
 async function syncFromCache({ gameDir, callback, files }) {
   const nexusMods = new NexusMods(gameDir, callback)
   for (const f of files) {
+    if (!isMod(f.path) && fs.existsSync(path.join(gameDir, f.path))) continue
     nexusMods.addModFile(new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
   }
   const result = await nexusMods.updateMods(true, false)
