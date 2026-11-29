@@ -33,7 +33,7 @@
   "dependencies": {
     "@arffornia/nexus_java": "^1.0.5",
     "@arffornia/nexus_logger": "^1.0.3",
-    "@arffornia/nexus_mods": "1.1.0",
+    "@arffornia/nexus_mods": "1.2.0",
     "@arffornia/nexus_saver": "^1.0.2",
     "@electron-toolkit/utils": "4.0.0",
     "axios": "1.21.1",
