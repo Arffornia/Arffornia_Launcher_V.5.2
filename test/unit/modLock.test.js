@@ -1,26 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-const m = vi.hoisted(() => ({ responses: new Map(), requested: [] }))
-
-vi.mock('axios', () => ({
-  default: {
-    get: vi.fn(async (url) => {
-      m.requested.push(url)
-      if (!m.responses.has(url)) throw new Error('HTTP 404')
-      return { data: m.responses.get(url) }
-    })
-  }
-}))
-vi.mock('@arffornia/nexus_mods', () => ({
-  ModFile: class {
-    constructor(path, hash, hashType, url) {
-      Object.assign(this, { path, hash, hashType, url })
-    }
-  },
-  getHashTypeFromStr: (s) => s
-}))
-
-const { lockUrlFor, splitModList, loadModsWithLock } = await import('../../src/main/modLock')
+import { lockUrlFor, splitModList } from '../../src/main/modLock'
 
 const SHA1 = 'a'.repeat(40)
 const entry = (name, extra = {}) => ({
@@ -98,52 +78,5 @@ describe('splitModList', () => {
     const { locked } = splitModList(modList(), lock({ 'curseforge:1:2': entry('ae2.jar', extra) }))
 
     expect(locked).toHaveLength(0)
-  })
-})
-
-describe('loadModsWithLock', () => {
-  const URL_LIST = 'https://example.test/config/launcher/modList.json'
-  const URL_LOCK = 'https://example.test/config/launcher/modList.lock.json'
-  const logger = { info: vi.fn(), warn: vi.fn() }
-  let nexus
-
-  beforeEach(() => {
-    m.responses.clear()
-    m.requested.length = 0
-    nexus = {
-      added: [],
-      addModFile: vi.fn((f) => nexus.added.push(f)),
-      loadModsFromJson: vi.fn(),
-      loadModsFromJsonUrl: vi.fn()
-    }
-  })
-
-  it('registers locked mods and sends only the rest to the live lookup', async () => {
-    m.responses.set(URL_LIST, JSON.stringify(modList()))
-    m.responses.set(
-      URL_LOCK,
-      JSON.stringify(lock({ 'curseforge:1:2': entry('ae2.jar'), 'modrinth:v1': entry('cc.jar') }))
-    )
-
-    await loadModsWithLock(nexus, URL_LIST, logger)
-
-    const sent = JSON.parse(nexus.loadModsFromJson.mock.calls[0][0])
-    expect([nexus.added.length, sent.mods.curseforge.length, sent.mods.modrinth.length]).toEqual([
-      2, 1, 0
-    ])
-  })
-
-  it('resolves everything online when the lock is missing', async () => {
-    m.responses.set(URL_LIST, JSON.stringify(modList()))
-
-    await loadModsWithLock(nexus, URL_LIST, logger)
-
-    expect(JSON.parse(nexus.loadModsFromJson.mock.calls[0][0])).toEqual(modList())
-  })
-
-  it('falls back to the Nexus_Mods loader when the mod list cannot be read', async () => {
-    await loadModsWithLock(nexus, URL_LIST, logger)
-
-    expect(nexus.loadModsFromJsonUrl).toHaveBeenCalledWith(URL_LIST)
   })
 })

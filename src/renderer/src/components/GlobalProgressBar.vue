@@ -1,10 +1,10 @@
 <template>
   <transition name="fade" appear>
-    <div v-if="progress > 0 && progress < 1" class="progress-container">
+    <div v-if="retry || (progress > 0 && progress < 1)" class="progress-container">
       <div class="progress-bar">
         <div class="progress-fill" :style="{ width: progress * 100 + '%' }"></div>
         <div class="progress-text">
-          <span>{{ overallStatusText }}</span>
+          <span>{{ retry ? retryText : overallStatusText }}</span>
           <span v-if="modStatusText" class="mod-status">{{ modStatusText }}</span>
         </div>
       </div>
@@ -23,6 +23,7 @@ const stepName = ref('')
 const modName = ref('')
 const modIndex = ref(0)
 const totalMods = ref(0)
+const retry = ref(null)
 
 const handler = (data) => {
   progress.value = data.value
@@ -30,6 +31,7 @@ const handler = (data) => {
   modName.value = data.modName || ''
   modIndex.value = data.modIndex || 0
   totalMods.value = data.totalMods || 0
+  retry.value = data.retry || null
 }
 
 let unsubscribe = null
@@ -47,6 +49,13 @@ const overallStatusText = computed(() => {
   const stepKey = `progress.steps.${stepName.value}`
   const label = te(stepKey) ? t(stepKey) : stepName.value
   return t('progress.status', { label, percent: Math.floor(progress.value * 100) })
+})
+
+const retryText = computed(() => {
+  const { attempt, max, host } = retry.value
+  return host
+    ? t('progress.retrying', { host, attempt, max })
+    : t('progress.retrying_unknown_host', { attempt, max })
 })
 
 const modStatusText = computed(() => {

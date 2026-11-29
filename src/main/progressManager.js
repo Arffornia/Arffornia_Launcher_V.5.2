@@ -41,6 +41,8 @@ class ProgressManager {
     this.currentModName = ''
     this.currentModIndex = 0
     this.totalMods = 0
+    this.retry = null
+    this.currentStep = StepName.IDLE
   }
 
   clearModInfo() {
@@ -67,23 +69,48 @@ class ProgressManager {
     }
 
     step.progress = progress
+    this.currentStep = name
+    const hadRetry = this.retry !== null
+    this.retry = null
 
     const current = this.getGlobalProgress()
     const currentPercent = Math.floor(current * 100)
 
     if (
+      hadRetry ||
       currentPercent !== this.lastEmittedPercent ||
       this.currentModName !== this.lastEmittedModName
     ) {
       this.lastEmittedPercent = currentPercent
       this.lastEmittedModName = this.currentModName
 
-      this.emitCallback(current, name, {
-        modName: this.currentModName,
-        modIndex: this.currentModIndex,
-        totalMods: this.totalMods
-      })
+      this.emit()
     }
+  }
+
+  emit() {
+    this.emitCallback(this.getGlobalProgress(), this.currentStep, {
+      modName: this.currentModName,
+      modIndex: this.currentModIndex,
+      totalMods: this.totalMods,
+      retry: this.retry
+    })
+  }
+
+  /**
+   * Shows that a network call of the current step is being retried. Cleared by the next
+   * progress update of any step, and by `clearRetry`.
+   * @param {{ attempt: number, max: number, host: string | null }} info
+   */
+  setRetry({ attempt, max, host }) {
+    this.retry = { attempt, max, host: host ?? '' }
+    this.emit()
+  }
+
+  clearRetry() {
+    if (this.retry === null) return
+    this.retry = null
+    this.emit()
   }
 
   setCurrentModInfo(name, index, total) {
@@ -101,13 +128,16 @@ class ProgressManager {
   reset() {
     this.steps = this.originalSteps.map((step) => ({ ...step, progress: 0 }))
     this.lastEmittedPercent = -1
+    this.retry = null
+    this.currentStep = StepName.IDLE
     this.clearModInfo()
     this.updateStep(StepName.IDLE, 0)
   }
 }
 
 export const progressManager = new ProgressManager(stepsConfig, (value, stepName, extra) => {
-  logger.info(`Global Progress [${stepName}] (${extra.modName || ''}): ${value}`)
+  const retry = extra.retry ? ` retrying ${extra.retry.attempt}/${extra.retry.max}` : ''
+  logger.info(`Global Progress [${stepName}] (${extra.modName || ''}): ${value}${retry}`)
 
   const mainWindow = getMainWindow()
   if (mainWindow && mainWindow.webContents) {
@@ -116,7 +146,8 @@ export const progressManager = new ProgressManager(stepsConfig, (value, stepName
       stepName,
       modName: extra.modName,
       modIndex: extra.modIndex,
-      totalMods: extra.totalMods
+      totalMods: extra.totalMods,
+      retry: extra.retry
     })
   }
 })

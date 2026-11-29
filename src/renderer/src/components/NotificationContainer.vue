@@ -8,6 +8,7 @@
         :message-key="notif.messageKey"
         :params="notif.params"
         :type="notif.type"
+        :action="notif.action"
         @close="removeNotification(notif.id)"
       />
     </div>

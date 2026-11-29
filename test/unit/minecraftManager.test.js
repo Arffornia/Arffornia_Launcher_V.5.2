@@ -7,7 +7,7 @@ const m = vi.hoisted(() => ({
   downloadNeoforge: vi.fn(async () => '/tmp/neoforge-installer.jar'),
   nexusJavaInstalled: true,
   downloadAndExtract: vi.fn(),
-  updateMods: vi.fn(),
+  syncPack: vi.fn(),
   sent: [],
   notifications: [],
   allocatedRam: '',
@@ -19,7 +19,8 @@ const m = vi.hoisted(() => ({
 
 vi.mock('../../src/main/index.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
-  addNotification: (message, type) => m.notifications.push({ message, type }),
+  addNotification: (message, type, params = {}, options = {}) =>
+    m.notifications.push({ message, type, params, options }),
   getMainWindow: () => ({
     webContents: { send: (channel, data) => m.sent.push({ channel, data }) }
   })
@@ -53,16 +54,7 @@ vi.mock('@arffornia/nexus_java', () => ({
   JavaType: { JRE: 'jre' },
   JavaVersionInfo: class {}
 }))
-vi.mock('../../src/main/modLock', () => ({ loadModsWithLock: vi.fn() }))
-vi.mock('@arffornia/nexus_mods', () => ({
-  NexusMods: class {
-    loadModsFromJsonUrl() {}
-    loadExternalFilesFromJsonUrl() {}
-    updateMods(...args) {
-      return m.updateMods(...args)
-    }
-  }
-}))
+vi.mock('../../src/main/packSync', () => ({ syncPack: m.syncPack }))
 vi.mock('minecraft-launcher-core', async () => {
   const { EventEmitter } = await import('events')
   return {
@@ -101,7 +93,7 @@ beforeEach(async () => {
   m.totalGb = 16
   m.launchMSAuth.mockReset()
   m.downloadNeoforge.mockClear()
-  m.updateMods.mockClear()
+  m.syncPack.mockReset().mockResolvedValue({ source: 'online', failures: [], network: null })
   m.splash.watch.mockClear()
   m.splash.hide.mockClear()
   m.openLaunchSplash.mockReset().mockReturnValue(m.splash)
@@ -116,7 +108,7 @@ describe('launchMC', () => {
     m.launchMSAuth.mockResolvedValue(null)
     await launchMC()
     expect(m.downloadNeoforge).not.toHaveBeenCalled()
-    expect(m.updateMods).not.toHaveBeenCalled()
+    expect(m.syncPack).not.toHaveBeenCalled()
     expect(m.clients).toHaveLength(0)
     expect(runningStates()).toEqual([true, false])
   })
@@ -238,5 +230,126 @@ describe('launchMC', () => {
     m.totalGb = 8
     await launchMC()
     expect(m.clients[0].opts.memory).toEqual({ max: '6G', min: '2G' })
+  })
+
+  it('names the unreachable host and offers a retry when the mod list cannot be fetched', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.syncPack.mockRejectedValue(
+      Object.assign(new Error('getaddrinfo ENOTFOUND test.arffornia.com'), {
+        code: 'ENOTFOUND',
+        hostname: 'test.arffornia.com'
+      })
+    )
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.notifications).toEqual([
+      {
+        message: 'notifications.network_unreachable',
+        type: 'error',
+        params: { host: 'test.arffornia.com' },
+        options: { action: 'retry_launch' }
+      }
+    ])
+  })
+
+  it('reports a server error, not a connection problem, on HTTP 503', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.syncPack.mockRejectedValue(
+      Object.assign(new Error('Request failed with status code 503'), {
+        response: { status: 503 },
+        requestUrl: 'https://test.arffornia.com/pack/config/launcher/modList.json'
+      })
+    )
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.notifications[0]).toMatchObject({
+      message: 'notifications.network_server_error',
+      params: { host: 'test.arffornia.com' }
+    })
+  })
+
+  it('keeps the generic message, with a retry, for errors that are not network failures', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.syncPack.mockRejectedValue(new SyntaxError('Unexpected token < in JSON'))
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.notifications).toEqual([
+      {
+        message: 'notifications.launch_failed',
+        type: 'error',
+        params: {},
+        options: { action: 'retry_launch' }
+      }
+    ])
+  })
+
+  it('does not start the game when pack files still fail on the network after the retries', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+    m.syncPack.mockResolvedValue({
+      source: 'online',
+      failures: [{ stage: 'download', name: 'mods/a.jar', error: 'read ECONNRESET' }],
+      network: { kind: 'unreachable', host: 'edge.forgecdn.net' }
+    })
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.clients[0].opts).toBeUndefined()
+    expect(m.notifications[0]).toMatchObject({
+      message: 'notifications.network_unreachable',
+      params: { host: 'edge.forgecdn.net' }
+    })
+  })
+
+  it('launches with a visible warning when the verified pack cache was used', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+    m.syncPack.mockResolvedValue({
+      source: 'cache',
+      failures: [],
+      network: { kind: 'unreachable', host: 'test.arffornia.com' }
+    })
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.clients[0].opts).toBeDefined()
+    expect(m.notifications).toEqual([
+      expect.objectContaining({
+        message: 'notifications.mod_list_cached',
+        params: { host: 'test.arffornia.com' }
+      })
+    ])
+  })
+
+  it('never puts an errno in a notification', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.syncPack.mockRejectedValue(
+      Object.assign(new Error('connect ECONNREFUSED 1.2.3.4:443'), { code: 'ECONNREFUSED' })
+    )
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(JSON.stringify(m.notifications)).not.toMatch(/E[A-Z]{4,}|getaddrinfo/)
   })
 })

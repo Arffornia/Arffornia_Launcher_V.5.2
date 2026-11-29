@@ -81,6 +81,63 @@ describe('launchMSAuth', () => {
   })
 })
 
+describe('launchMSAuth on a flaky network', () => {
+  const noWait = { sleep: async () => {} }
+  const dnsDown = () =>
+    Object.assign(new Error('request to https://login.live.com failed'), {
+      code: 'ENOTFOUND',
+      hostname: 'login.live.com'
+    })
+
+  it('signs in after two DNS failures of the refresh', async () => {
+    // Arrange
+    mocks.store.set('refreshToken', 'old')
+    mocks.auth.refresh
+      .mockRejectedValueOnce(dnsDown())
+      .mockRejectedValueOnce(dnsDown())
+      .mockResolvedValue(xboxManager('Steve'))
+
+    // Act
+    const result = await launchMSAuth(false, noWait)
+
+    // Assert
+    expect(result.name).toBe('Steve')
+  })
+
+  it('retries a Minecraft services 503 after a good Microsoft refresh', async () => {
+    // Arrange
+    mocks.store.set('refreshToken', 'old')
+    const flaky = xboxManager('Steve')
+    const real = flaky.getMinecraft
+    let fails = 1
+    flaky.getMinecraft = async () => {
+      if (fails-- > 0) throw { response: { status: 503 }, ts: 'error.auth.minecraft.login' }
+      return real()
+    }
+    mocks.auth.refresh.mockResolvedValue(flaky)
+
+    // Act
+    const result = await launchMSAuth(false, noWait)
+
+    // Assert
+    expect(result.name).toBe('Steve')
+  })
+
+  it('throws the network error to the launch instead of a "login failed" toast', async () => {
+    // Arrange
+    mocks.store.set('refreshToken', 'old')
+    mocks.auth.refresh.mockRejectedValue(dnsDown())
+
+    // Act
+    const error = await launchMSAuth(true, { ...noWait, throwOnNetworkError: true }).catch((e) => e)
+
+    // Assert
+    expect(error.code).toBe('ENOTFOUND')
+    expect(mocks.addNotification).not.toHaveBeenCalled()
+    expect(mocks.store.get('refreshToken')).toBe('old')
+  })
+})
+
 describe('logoutMSAuth', () => {
   it('forgets the refresh token and marks the user logged out', () => {
     mocks.store.set('refreshToken', 'old')

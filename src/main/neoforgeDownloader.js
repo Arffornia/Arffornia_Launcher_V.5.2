@@ -4,6 +4,7 @@ import fs from 'fs'
 import path from 'path'
 import { pipeline } from 'stream/promises'
 import { logger } from '.'
+import { withNetRetry } from './netRetry'
 
 const NEOFORGE_ENDPOINT =
   'https://maven.neoforged.net/releases/net/neoforged/${name}/${version}/${name}-${version}-installer.jar'
@@ -51,12 +52,31 @@ export async function sha256File(filePath) {
 }
 
 async function fetchExpectedSha256(url) {
-  const response = await axios({ url: `${url}.sha256`, method: 'GET', responseType: 'text' })
+  const response = await axios({
+    url: `${url}.sha256`,
+    method: 'GET',
+    responseType: 'text',
+    timeout: 15000
+  })
   const digest = parseSha256File(response.data)
   if (!digest) {
     throw new Error(`Invalid checksum file at ${url}.sha256`)
   }
   return digest
+}
+
+async function downloadToPart(url, partPath) {
+  fs.rmSync(partPath, { force: true })
+  const response = await axios({ url, method: 'GET', responseType: 'stream', timeout: 60000 })
+  const hash = crypto.createHash('sha256')
+  response.data.on('data', (chunk) => hash.update(chunk))
+  try {
+    await pipeline(response.data, fs.createWriteStream(partPath))
+  } catch (err) {
+    fs.rmSync(partPath, { force: true })
+    throw err
+  }
+  return hash.digest('hex')
 }
 
 /**
@@ -67,13 +87,15 @@ async function fetchExpectedSha256(url) {
  * @param {string} loadVersion - The version of NeoForge to download (e.g., '21.1.172').
  * @param {boolean} [forceDownload=false] - Whether to force download the file even if it already exists.
  * @param {(step: string) => void} [progressCallback] - Optional callback to report progress steps.
+ * @param {{ onRetry?: Function, delaysMs?: number[], sleep?: Function }} [retryOptions] - see withNetRetry.
  * @returns {Promise<string>} - Neoforge installer path.
  */
 export async function downloadNeoforge(
   outputPath,
   loadVersion,
   forceDownload = false,
-  progressCallback
+  progressCallback,
+  retryOptions = {}
 ) {
   try {
     progressCallback?.('CHECKING')
@@ -89,12 +111,16 @@ export async function downloadNeoforge(
     const partPath = `${filePath}.part`
     const url = getInstallerUrl(loadVersion)
 
+    const hasExisting = !forceDownload && fs.existsSync(filePath)
+    // A verified installer is already on disk: one try, then fall back to it, no waiting.
+    const retry = { url, logger, ...retryOptions, ...(hasExisting ? { delaysMs: [] } : {}) }
+
     let expected = null
     try {
-      expected = await fetchExpectedSha256(url)
+      expected = await withNetRetry(() => fetchExpectedSha256(url), retry)
     } catch (err) {
       // Offline: an installer kept from an earlier verified download can still be used.
-      if (!forceDownload && fs.existsSync(filePath)) {
+      if (hasExisting) {
         logger.warn(
           `[NeoForge] Could not fetch the installer checksum (${err.message}), using the existing file`
         )
@@ -119,19 +145,11 @@ export async function downloadNeoforge(
     logger.info(`[NeoForge] Downloading ${url}`)
     progressCallback?.('DOWNLOADING')
 
-    fs.rmSync(partPath, { force: true })
-    const response = await axios({ url, method: 'GET', responseType: 'stream' })
-
-    const hash = crypto.createHash('sha256')
-    response.data.on('data', (chunk) => hash.update(chunk))
-    try {
-      await pipeline(response.data, fs.createWriteStream(partPath))
-    } catch (err) {
-      fs.rmSync(partPath, { force: true })
-      throw err
-    }
-
-    const actual = hash.digest('hex')
+    const actual = await withNetRetry(() => downloadToPart(url, partPath), {
+      url,
+      logger,
+      ...retryOptions
+    })
     if (actual !== expected) {
       fs.rmSync(partPath, { force: true })
       throw new Error(`NeoForge installer checksum mismatch (expected ${expected}, got ${actual})`)

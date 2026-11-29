@@ -2,7 +2,12 @@
   <div class="notification-content" @click="clickEvent">
     <a class="close-btn" :title="t('common.close')" @click.stop="closeEvent">×</a>
     <img class="image" :src="imageSrc" :alt="t('notification.icon_alt')" />
-    <p class="title">{{ t(props.messageKey, props.params) }}</p>
+    <div class="body">
+      <p class="title">{{ t(props.messageKey, props.params) }}</p>
+      <button v-if="props.action === 'retry_launch'" class="action-btn" @click.stop="retryLaunch">
+        {{ t('notification.retry') }}
+      </button>
+    </div>
     <p class="time">{{ notifTime }}</p>
   </div>
 </template>
@@ -31,6 +36,10 @@ const props = defineProps({
   id: {
     type: [String, Number],
     required: true
+  },
+  action: {
+    type: String,
+    default: null
   }
 })
 
@@ -50,6 +59,11 @@ function clickEvent() {
   window.api.logger('info', `Click on the notif !`)
 }
 
+function retryLaunch() {
+  emit('close', props.id)
+  window.api.launchMC()
+}
+
 function closeEvent() {
   window.api.logger('info', `Close the notif !`)
   emit('close', props.id)
@@ -66,7 +80,7 @@ function getCurrentTime() {
 <style scoped>
 .notification-content {
   width: 300px;
-  height: 90px;
+  min-height: 90px;
   background-color: #261d31;
   border: 2px solid #ff7300;
   border-radius: 2em 20px 2.5em 0.2in;
@@ -83,14 +97,30 @@ function getCurrentTime() {
   margin-left: 15px;
 }
 
-.title {
+.body {
   margin-top: auto;
   margin-bottom: auto;
+  padding: 10px 0 22px;
+}
+
+.title {
+  margin: 0;
   color: #fff;
   padding-left: 15px;
   font-size: 100%;
   line-height: 130%;
   white-space: pre-line;
+}
+
+.action-btn {
+  margin: 6px 0 0 15px;
+  padding: 3px 12px;
+  color: #fff;
+  font-weight: 700;
+  background-color: #ff7300;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 .close-btn {

@@ -18,6 +18,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `src/main/msAuthManager.js`, `user.js` | Microsoft auth and in-memory user state |
 | `src/main/shaderManager.js` | Shaderpacks dir, `iris.properties`, shader metadata cache |
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
+| `src/main/packSync.js`, `netRetry.js` | Pack fetch + sync with retries and the verified pack cache; retry/backoff and failure description |
 | `src/main/progressManager.js` | Weighted global progress sent to the renderer (`globalProgress`) |
 | `src/main/launcherSettings.js` | Versions, endpoints, directories |
 | `src/preload/index.js` | `contextBridge` API exposed as `window.api` |
@@ -75,7 +76,10 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   an unmocked remote request fails the boot test. The app runs with `XDG_DATA_HOME` and
   `LOCALAPPDATA` set to a temp directory.
   Never real Microsoft credentials in CI.
-- The game launch itself (Java, NeoForge, MCLC) is verified manually by the maintainer.
+- Real launch smoke: `make smoke` (`tools/launch-smoke.sh`, `test/smoke/`) runs `launchMC()` against
+  the Test slot with an offline profile, a temporary data root and a private Xvfb, until the game
+  log reaches the title screen. Several GB, never in CI; run it before handing a launch change to
+  the owner. `SMOKE_DNS_FAULT_MS=5000` fails every DNS lookup for 5 s to check the retries.
 
 ## Gotchas
 
@@ -93,6 +97,10 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - The mod list (`Arffornia_Network`) and external files (`Arffornia_Provisioning`) are fetched from
   mutable `main` branches on raw.githubusercontent.
 - The Nexus libraries come from the public npm registry, not from git.
+- Network calls of the launch go through `withNetRetry` (`src/main/netRetry.js`): 4 tries, ~10 s.
+  Nexus_Mods' own retry skips `ENOTFOUND`, so `src/main/packSync.js` retries its failed files as
+  a whole. After a clean sync, `packSync` saves the verified file list in
+  `<game>/.arffornia/verified-pack.json`; the header of `packSync.js` says when it is used offline.
 
 ## AI harness (agent-kit v2)
 - `.claude/settings.json` (agent-kit plugin: hooks for fmt, `make check` and the end-of-task review gate; deny rules; sandbox), `.claude/rules/vue-electron.md`. Harness friction or corrections → `/arffornia:harness-feedback`.
