@@ -110,6 +110,37 @@ export function collectCrashFiles({ gameDir, crashReportPath, redact, home }) {
   }
 }
 
+// Refresh a bit before the end: the exchange and the website check take a few seconds.
+export const AUTH_REFRESH_MARGIN_MS = 10 * 60_000
+
+/**
+ * When the Minecraft access token of an MCLC authorization expires, in ms since the epoch.
+ * msmc sets `meta.exp`; otherwise the JWT `exp` claim (seconds) is used.
+ * @param {any} authorization result of msmc `token.mclc()`
+ * @returns {number | null}
+ */
+export function authorizationExpiresAt(authorization) {
+  if (typeof authorization?.meta?.exp === 'number') return authorization.meta.exp
+  const payload = authorization?.access_token?.split('.')[1]
+  if (!payload) return null
+  try {
+    const { exp } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+    return typeof exp === 'number' ? exp * 1000 : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * True when the token is expired or expires within the margin. Unknown expiry: false.
+ * @param {any} authorization
+ * @param {number} [now]
+ */
+export function authorizationNeedsRefresh(authorization, now = Date.now()) {
+  const expiresAt = authorizationExpiresAt(authorization)
+  return expiresAt !== null && expiresAt - now < AUTH_REFRESH_MARGIN_MS
+}
+
 async function postJson(fetchImpl, url, body, token) {
   return fetchImpl(url, {
     method: 'POST',

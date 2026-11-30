@@ -3,7 +3,10 @@ import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  AUTH_REFRESH_MARGIN_MS,
   LOG_TAIL_LINES,
+  authorizationExpiresAt,
+  authorizationNeedsRefresh,
   collectCrashFiles,
   detectCrash,
   fetchWebsiteToken,
@@ -241,5 +244,37 @@ describe('sending', () => {
     })
 
     expect(result).toEqual({ ok: false, error: 'token exchange failed with HTTP 401' })
+  })
+})
+
+describe('Minecraft token expiry', () => {
+  const jwtWithExp = (expSeconds) =>
+    ['e30', Buffer.from(JSON.stringify({ exp: expSeconds })).toString('base64url'), 'sig'].join('.')
+  const NOW = Date.UTC(2026, 10, 30, 12)
+
+  it('reads the expiry msmc stores in meta.exp', () => {
+    expect(authorizationExpiresAt({ access_token: 'x', meta: { exp: NOW } })).toBe(NOW)
+  })
+
+  it('reads the JWT exp claim when meta.exp is missing', () => {
+    expect(authorizationExpiresAt({ access_token: jwtWithExp(NOW / 1000) })).toBe(NOW)
+  })
+
+  it('treats an expired token as needing a refresh', () => {
+    expect(authorizationNeedsRefresh({ meta: { exp: NOW - 1 } }, NOW)).toBe(true)
+  })
+
+  it('treats a token expiring within the margin as needing a refresh', () => {
+    const auth = { meta: { exp: NOW + AUTH_REFRESH_MARGIN_MS - 1 } }
+
+    expect(authorizationNeedsRefresh(auth, NOW)).toBe(true)
+  })
+
+  it('keeps a token valid beyond the margin', () => {
+    expect(authorizationNeedsRefresh({ meta: { exp: NOW + 3_600_000 } }, NOW)).toBe(false)
+  })
+
+  it('does not refresh when the expiry is unknown', () => {
+    expect(authorizationNeedsRefresh({ access_token: 'opaque' }, NOW)).toBe(false)
   })
 })
