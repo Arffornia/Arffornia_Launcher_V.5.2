@@ -1,7 +1,7 @@
 {
   "name": "arffornia-launcher-v.5.2",
   "productName": "Arffornia Launcher",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "Official launcher of Arffornia",
   "main": "./out/main/index.js",
   "author": {
@@ -101,8 +101,20 @@
     },
     "mac": {
       "target": [
-        { "target": "dmg", "arch": ["arm64", "x64"] },
-        { "target": "zip", "arch": ["arm64", "x64"] }
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ],
       "icon": "resources/img/Crafting_Table.icns",
       "category": "public.app-category.games",
