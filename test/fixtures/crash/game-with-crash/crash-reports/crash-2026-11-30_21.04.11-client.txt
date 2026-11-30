@@ -1,0 +1,14 @@
+---- Minecraft Crash Report ----
+// Who set us up the TNT?
+
+Time: 2026-11-30 21:04:11
+Description: Manually triggered debug crash
+
+java.lang.Throwable: Manually triggered debug crash
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.KeyboardHandler.tick(KeyboardHandler.java:568)
+
+-- System Details --
+	JVM Flags: 4 total; -Xss1M -Xmx6G
+	Launched Version: neoforge-21.1.172
+	Game Directory: /home/fixtureuser/.local/share/arffornia/game
+	Session: eyJhbGciOiJIUzI1NiJ9.eyJ4dWlkIjoiZml4dHVyZSJ9.c2lnbmF0dXJlLWZpeHR1cmU

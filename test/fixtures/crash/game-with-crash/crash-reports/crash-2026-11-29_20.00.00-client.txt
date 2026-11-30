@@ -1,0 +1,4 @@
+---- Minecraft Crash Report ----
+// Old crash from a previous session.
+
+Description: Old crash

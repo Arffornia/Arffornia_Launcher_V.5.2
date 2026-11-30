@@ -20,6 +20,7 @@ module.exports = defineConfig({
   resolve: {
     alias: {
       '@renderer': resolve(__dirname, 'src/renderer/src'),
+      '@res': resolve(__dirname, 'resources'),
       '@': resolve(__dirname, 'src')
     }
   }

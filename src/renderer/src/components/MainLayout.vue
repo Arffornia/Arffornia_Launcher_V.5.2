@@ -48,6 +48,7 @@
     <div class="scroll-container">
       <TopBar />
       <NotificationContainer />
+      <CrashReportModal />
       <GlobalProgressBar />
 
       <transition name="fade" mode="out-in">
@@ -62,6 +63,7 @@ import { useUserStore } from '../stores/userStore'
 import { onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import NotificationContainer from './NotificationContainer.vue'
+import CrashReportModal from './CrashReportModal.vue'
 import { useNotificationStore } from '../stores/notificationStore'
 import TopBar from './TopBar.vue'
 import GlobalProgressBar from './GlobalProgressBar.vue'

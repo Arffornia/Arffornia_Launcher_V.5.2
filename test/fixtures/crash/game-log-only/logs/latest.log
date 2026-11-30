@@ -1,0 +1,2 @@
+[21:00:00] [Render thread/INFO]: Starting
+[21:00:05] [Render thread/ERROR]: java.lang.OutOfMemoryError: Java heap space
