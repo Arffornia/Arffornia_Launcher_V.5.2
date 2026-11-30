@@ -18,6 +18,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `src/main/msAuthManager.js`, `user.js` | Microsoft auth and in-memory user state |
 | `src/main/shaderManager.js` | Shaderpacks dir, `iris.properties`, shader metadata cache |
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
+| `src/main/crashReport.js` | Crash detection on game exit (exit code, new `crash-reports/` file), redacted crash file + end of `latest.log`, sent to `POST /api/crash-reports` of the environment's website (docs#65); dialog `CrashReportModal.vue` |
 | `src/main/packSync.js`, `netRetry.js` | Pack fetch + sync with retries and the verified pack cache; retry/backoff and failure description |
 | `src/main/progressManager.js` | Weighted global progress sent to the renderer (`globalProgress`) |
 | `src/main/launcherSettings.js` | Versions, endpoints, directories |
@@ -80,6 +81,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   the Test slot with an offline profile, a temporary data root and a private Xvfb, until the game
   log reaches the title screen. Several GB, never in CI; run it before handing a launch change to
   the owner. `SMOKE_DNS_FAULT_MS=5000` fails every DNS lookup for 5 s to check the retries.
+  `SMOKE_FORCE_CRASH=1` then forces a vanilla F3+C crash (needs `xdotool`) and checks the crash
+  dialog is offered; add `SMOKE_CRASH_SITE_TOKEN=<Sanctum token>` to also send the report.
 
 ## Gotchas
 

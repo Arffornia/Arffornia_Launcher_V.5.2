@@ -1,0 +1,3 @@
+[21:04:10] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Steve, --accessToken fixture-access-token-123456 --uuid 0123456789abcdef0123456789abcdef
+[21:04:10] [Render thread/INFO]: Loading from C:\Users\fixtureuser\AppData\Roaming and /home/fixtureuser/.local/share/arffornia/game
+[21:04:11] [Render thread/ERROR]: Reported exception thrown!

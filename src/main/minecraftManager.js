@@ -14,6 +14,14 @@ import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netR
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
 import { openLaunchSplash } from './launchSplash'
+import {
+  collectCrashFiles,
+  detectCrash,
+  fetchWebsiteToken,
+  listCrashReports,
+  sendCrashReport
+} from './crashReport'
+import { buildVersion } from '../shared/channel'
 import currentUser from './user'
 import fs from 'fs'
 import os from 'os'
@@ -29,6 +37,8 @@ import {
 const MCLC_MAX_SOCKETS = 16
 
 let isGameRunning = false
+// The last crash, kept until the player sends or ignores it. Holds the launch's Minecraft token.
+let pendingCrash = null
 
 const JAVA_API_URL = 'https://api.azul.com/metadata/v1/zulu/packages/'
 const RETRY_ACTION = { action: 'retry_launch' }
@@ -54,6 +64,69 @@ export function registerGameStateHandlers() {
   handle('is-game-running', () => {
     return isGameRunning
   })
+  handle('send-crash-report', (_event, comment) => submitPendingCrash(comment))
+  handle('dismiss-crash-report', () => {
+    pendingCrash = null
+  })
+}
+
+/**
+ * Called when the game process exits. Offers to send a report when the game crashed.
+ * @param {number | null} exitCode
+ * @param {{ authToken: any, before: string[], redact: (text: string) => string }} launch
+ */
+export function handleGameExit(exitCode, { authToken, before, redact }) {
+  const crash = detectCrash({ exitCode, gameDir: launcherSettings.GAME_DIR, before })
+  if (!crash.crashed) return
+  logger.warn(
+    `Game crashed (exit code ${crash.exitCode}, crash report: ${crash.crashReportPath ? 'yes' : 'no'}).`
+  )
+  // Read now: the next launch rewrites latest.log.
+  const files = collectCrashFiles({
+    gameDir: launcherSettings.GAME_DIR,
+    crashReportPath: crash.crashReportPath,
+    redact,
+    home: os.homedir()
+  })
+  pendingCrash = {
+    authToken,
+    environment: launcherSettings.ENVIRONMENT,
+    report: {
+      environment: launcherSettings.ENVIRONMENT.id,
+      launcher_version: buildVersion() || null,
+      exit_code: crash.exitCode,
+      ...files
+    }
+  }
+  getMainWindow()?.webContents?.send('crashDetected', {
+    exitCode: crash.exitCode,
+    hasCrashReport: crash.crashReportPath !== null
+  })
+}
+
+/**
+ * Sends the pending crash to the website of its environment. Never throws.
+ * @param {unknown} comment
+ * @returns {Promise<boolean>}
+ */
+export async function submitPendingCrash(comment) {
+  const crash = pendingCrash
+  if (!crash) return false
+  pendingCrash = null
+  const text = typeof comment === 'string' ? comment.trim().slice(0, 2000) : ''
+  const result = await sendCrashReport({
+    apiBase: crash.environment.api,
+    getToken: () => fetchWebsiteToken(crash.environment.api, crash.authToken?.access_token),
+    report: { ...crash.report, comment: text || null }
+  })
+  if (result.ok) {
+    logger.info(`Crash report sent (#${result.id}).`)
+    addNotification('notifications.crash_report_sent', 'msg')
+  } else {
+    logger.warn(`Crash report not sent: ${result.status ? `HTTP ${result.status}` : result.error}`)
+    addNotification('notifications.crash_report_failed', 'error')
+  }
+  return result.ok
 }
 
 export async function launchMC() {
@@ -195,14 +268,24 @@ export async function launchMC() {
       handleMCLCEvent(e)
     })
 
-    launcher.on('close', () => {
+    const crashReportsBefore = listCrashReports(launcherSettings.GAME_DIR)
+    // MCLC also emits 'close' when Java cannot start; that is a launch failure, not a crash.
+    let gameSpawned = false
+    launcher.on('close', (exitCode) => {
       updateGameState(false)
-      logger.info('Game closed.')
+      logger.info(`Game closed (exit code ${exitCode}).`)
+      if (!gameSpawned) return
+      try {
+        handleGameExit(exitCode, { authToken, before: crashReportsBefore, redact })
+      } catch (error) {
+        logger.error(`Crash detection failed: ${error.message}`)
+      }
     })
 
     // MCLC emits 'arguments' right before it spawns Java, after its own asset check, which can take
     // minutes on a first install and would otherwise eat the splash timeout.
     launcher.once('arguments', () => {
+      gameSpawned = true
       endMclcPhase()
       logger.info(`MCLC preparation before Java start: ${Date.now() - mclcStartedAt} ms`)
       splash = openLaunchSplash({

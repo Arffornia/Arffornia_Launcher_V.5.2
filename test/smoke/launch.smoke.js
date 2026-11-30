@@ -6,6 +6,11 @@
 // SMOKE_DNS_FAULT_MS=5000 makes every DNS lookup of the launcher process fail with ENOTFOUND for
 // the first 5 s, like the incident of 2026-11-29, to prove the launch recovers.
 // SMOKE_DNS_FAULT_HOSTS=test.arffornia.com limits the fault to those hosts (cached pack check).
+//
+// SMOKE_FORCE_CRASH=1 then holds F3+C for 10 s (vanilla debug crash, needs xdotool) and checks the
+// launcher detects the crash. With SMOKE_CRASH_SITE_TOKEN (a Sanctum token of a website user of
+// the environment) the report is also sent: the offline profile has no Microsoft token, so only
+// the token exchange is replaced by that token.
 import dns from 'dns'
 import fs from 'fs'
 import path from 'path'
@@ -22,7 +27,7 @@ const DNS_FAULT_HOSTS = (process.env.SMOKE_DNS_FAULT_HOSTS || '').split(',').fil
 // Logged by ModernFix (in the pack) when the title screen is shown for the first time.
 const TITLE_MARKERS = (process.env.SMOKE_TITLE_MARKER || 'seconds to start').split('|')
 
-const h = vi.hoisted(() => ({ lines: [], waiters: [], notifications: [] }))
+const h = vi.hoisted(() => ({ lines: [], waiters: [], notifications: [], sent: [] }))
 
 function record(level, message) {
   const line = `[${new Date().toISOString()}] [${level}] ${String(message).trimEnd()}`
@@ -42,7 +47,14 @@ vi.mock('../../src/main/index.js', () => ({
     h.notifications.push({ key, type, params, options })
     record('NOTIFY', `[${type}] ${key} ${JSON.stringify(params)} ${JSON.stringify(options)}`)
   },
-  getMainWindow: () => null
+  getMainWindow: () => ({
+    webContents: {
+      send: (channel, data) => {
+        h.sent.push({ channel, data })
+        record('IPC', `${channel} ${JSON.stringify(data)}`)
+      }
+    }
+  })
 }))
 vi.mock('../../src/main/ipc', () => ({ handle: () => {} }))
 vi.mock('../../src/main/launchSplash', () => ({
@@ -143,6 +155,35 @@ function waitForLine(predicate, timeoutMs) {
   })
 }
 
+async function forceCrashAndReport() {
+  const closed = waitForLine((l) => l.includes('Game closed'), 120_000)
+  // The game window takes keyboard focus on the private display; key names are X keysyms.
+  execFileSync('xdotool', ['mousemove', '200', '200'])
+  execFileSync('xdotool', ['keydown', 'F3', 'keydown', 'c'])
+  await new Promise((r) => setTimeout(r, 11_000))
+  execFileSync('xdotool', ['keyup', 'c', 'keyup', 'F3'])
+  record('SMOKE', `closed: ${await closed}`)
+  const crash = h.sent.find((s) => s.channel === 'crashDetected')
+  expect(crash, 'the launcher offers to send a crash report').toBeTruthy()
+  expect(crash.data.hasCrashReport).toBe(true)
+
+  const siteToken = process.env.SMOKE_CRASH_SITE_TOKEN
+  if (!siteToken) return
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (url, init) =>
+    String(url).endsWith('/auth/token/ms')
+      ? Promise.resolve(new Response(JSON.stringify({ token: siteToken }), { status: 200 }))
+      : realFetch(url, init)
+  try {
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    const sent = await submitPendingCrash('Smoke test: forced F3+C crash (Arffornia/docs#65)')
+    record('SMOKE', `crash report sent: ${sent}`)
+    expect(sent).toBe(true)
+  } finally {
+    globalThis.fetch = realFetch
+  }
+}
+
 describe(`launch smoke (${ENVIRONMENT})`, () => {
   it('reaches the title screen', { timeout: TITLE_TIMEOUT_MS + 60 * 60_000 }, async () => {
     expect(ROOT, 'XDG_DATA_HOME must point at a temporary data root').toMatch(/smoke/)
@@ -167,7 +208,7 @@ describe(`launch smoke (${ENVIRONMENT})`, () => {
     expect(h.notifications.filter((n) => n.type === 'error')).toEqual([])
     expect(gameIsRunning()).toBe(true)
 
-    const closed = waitForLine((l) => l.includes('Game closed.'), TITLE_TIMEOUT_MS).then(() => {
+    const closed = waitForLine((l) => l.includes('Game closed'), TITLE_TIMEOUT_MS).then(() => {
       throw new Error('the game closed before the title screen')
     })
     const title = waitForLine((l) => TITLE_MARKERS.some((m) => l.includes(m)), TITLE_TIMEOUT_MS)
@@ -184,6 +225,8 @@ describe(`launch smoke (${ENVIRONMENT})`, () => {
         record('SMOKE', `screenshot failed: ${error.message}`)
       }
     }
+    if (process.env.SMOKE_FORCE_CRASH) await forceCrashAndReport()
+
     if (LOG)
       fs.writeFileSync(
         path.join(path.dirname(LOG), 'notifications.json'),

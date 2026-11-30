@@ -360,3 +360,109 @@ describe('launchMC', () => {
     expect(JSON.stringify(m.notifications)).not.toMatch(/E[A-Z]{4,}|getaddrinfo/)
   })
 })
+
+describe('crash reports', () => {
+  const crashEvents = () => m.sent.filter((s) => s.channel === 'crashDetected').map((s) => s.data)
+
+  async function launchedGame() {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+    await launchMC()
+    return m.clients[0]
+  }
+
+  it('offers to send a report when the game exits with a non-zero code', async () => {
+    // Arrange
+    const game = await launchedGame()
+
+    // Act
+    game.emit('close', 1)
+
+    // Assert
+    expect(crashEvents()).toEqual([{ exitCode: 1, hasCrashReport: false }])
+  })
+
+  it('offers nothing when the game exits normally', async () => {
+    // Arrange
+    const game = await launchedGame()
+
+    // Act
+    game.emit('close', 0)
+
+    // Assert
+    expect(crashEvents()).toEqual([])
+  })
+
+  it('offers nothing when Java could not start (close before the game spawned)', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = null
+
+    // Act
+    await launchMC()
+    m.clients[0].emit('close', 1)
+
+    // Assert
+    expect(crashEvents()).toEqual([])
+  })
+
+  it('sends the report to the website of the environment with the player comment', async () => {
+    // Arrange
+    const fetchMock = vi.fn(async (url) =>
+      url.endsWith('auth/token/ms')
+        ? { ok: true, status: 200, json: async () => ({ token: '1|site' }) }
+        : { ok: true, status: 201, json: async () => ({ id: 3 }) }
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    const { launcherSettings } = await import('../../src/main/launcherSettings')
+    const game = await launchedGame()
+    game.emit('close', 1)
+
+    // Act
+    const sent = await submitPendingCrash('  quest book  ')
+
+    // Assert
+    expect(sent).toBe(true)
+    const [url, init] = fetchMock.mock.calls[1]
+    expect(url).toBe(new URL('crash-reports', launcherSettings.ENVIRONMENT.api).href)
+    expect(JSON.parse(init.body)).toMatchObject({
+      environment: launcherSettings.ENVIRONMENT.id,
+      exit_code: 1,
+      comment: 'quest book'
+    })
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
+      access_token: auth.access_token
+    })
+    expect(m.notifications.at(-1)).toMatchObject({ message: 'notifications.crash_report_sent' })
+    vi.unstubAllGlobals()
+  })
+
+  it('tells the player when the report could not be sent', async () => {
+    // Arrange
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, status: 401, json: async () => ({}) }))
+    )
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    const game = await launchedGame()
+    game.emit('close', 1)
+
+    // Act
+    const sent = await submitPendingCrash('')
+
+    // Assert
+    expect(sent).toBe(false)
+    expect(m.notifications.at(-1)).toMatchObject({
+      message: 'notifications.crash_report_failed',
+      type: 'error'
+    })
+    vi.unstubAllGlobals()
+  })
+
+  it('sends nothing when there is no pending crash', async () => {
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+
+    expect(await submitPendingCrash('x')).toBe(false)
+  })
+})
