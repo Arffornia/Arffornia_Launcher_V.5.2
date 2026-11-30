@@ -15,6 +15,7 @@ import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
 import { openLaunchSplash } from './launchSplash'
 import {
+  authorizationNeedsRefresh,
   collectCrashFiles,
   detectCrash,
   fetchWebsiteToken,
@@ -22,6 +23,7 @@ import {
   sendCrashReport
 } from './crashReport'
 import { buildVersion } from '../shared/channel'
+import { app } from 'electron'
 import currentUser from './user'
 import fs from 'fs'
 import os from 'os'
@@ -93,7 +95,7 @@ export function handleGameExit(exitCode, { authToken, before, redact }) {
     environment: launcherSettings.ENVIRONMENT,
     report: {
       environment: launcherSettings.ENVIRONMENT.id,
-      launcher_version: buildVersion() || null,
+      launcher_version: launcherVersion(),
       exit_code: crash.exitCode,
       ...files
     }
@@ -102,6 +104,22 @@ export function handleGameExit(exitCode, { authToken, before, redact }) {
     exitCode: crash.exitCode,
     hasCrashReport: crash.crashReportPath !== null
   })
+}
+
+/** The version compiled into the build, else the packaged app version. */
+export function launcherVersion() {
+  return buildVersion() || app?.getVersion?.() || null
+}
+
+/**
+ * The launch's Minecraft authorization, refreshed through the saved Microsoft session when it is
+ * expired or about to expire (a game session can outlive the 23 h token).
+ * @param {any} authorization
+ */
+async function currentAuthorization(authorization) {
+  if (!authorizationNeedsRefresh(authorization)) return authorization
+  logger.info('Minecraft token expired or about to expire: refreshing it for the crash report.')
+  return (await launchMSAuth(false)) ?? authorization
 }
 
 /**
@@ -116,7 +134,10 @@ export async function submitPendingCrash(comment) {
   const text = typeof comment === 'string' ? comment.trim().slice(0, 2000) : ''
   const result = await sendCrashReport({
     apiBase: crash.environment.api,
-    getToken: () => fetchWebsiteToken(crash.environment.api, crash.authToken?.access_token),
+    getToken: async () => {
+      const authorization = await currentAuthorization(crash.authToken)
+      return fetchWebsiteToken(crash.environment.api, authorization?.access_token)
+    },
     report: { ...crash.report, comment: text || null }
   })
   if (result.ok) {

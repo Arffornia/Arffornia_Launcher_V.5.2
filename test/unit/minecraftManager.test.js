@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
   launchMSAuth: vi.fn(),
@@ -14,8 +14,11 @@ const m = vi.hoisted(() => ({
   totalGb: 16,
   splash: { watch: vi.fn(), hide: vi.fn() },
   openLaunchSplash: vi.fn(),
-  splashOpenedBeforeSpawn: null
+  splashOpenedBeforeSpawn: null,
+  appVersion: '5.2.3'
 }))
+
+vi.mock('electron', () => ({ app: { getVersion: () => m.appVersion } }))
 
 vi.mock('../../src/main/index.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
@@ -464,5 +467,122 @@ describe('crash reports', () => {
     const { submitPendingCrash } = await import('../../src/main/minecraftManager')
 
     expect(await submitPendingCrash('x')).toBe(false)
+  })
+})
+
+describe('crash report freshness', () => {
+  const okFetch = () =>
+    vi.fn(async (url) =>
+      url.endsWith('auth/token/ms')
+        ? { ok: true, status: 200, json: async () => ({ token: '1|site' }) }
+        : { ok: true, status: 201, json: async () => ({ id: 4 }) }
+    )
+
+  async function crashWith(authorization) {
+    m.launchMSAuth.mockResolvedValue(authorization)
+    m.launchResult = { pid: 42 }
+    await launchMC()
+    m.clients[0].emit('close', 1)
+  }
+
+  const exchangedToken = (fetchMock) =>
+    JSON.parse(fetchMock.mock.calls.find(([url]) => url.endsWith('auth/token/ms'))[1].body)
+      .access_token
+  const sentReport = (fetchMock) =>
+    JSON.parse(fetchMock.mock.calls.find(([url]) => url.endsWith('crash-reports'))[1].body)
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('refreshes an expired Minecraft token before the website exchange', async () => {
+    // Arrange
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith({ ...auth, meta: { ...auth.meta, exp: Date.now() - 60_000 } })
+    m.launchMSAuth.mockClear().mockResolvedValue({ ...auth, access_token: 'fresh-token-456' })
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect(m.launchMSAuth).toHaveBeenCalledWith(false)
+    expect(exchangedToken(fetchMock)).toBe('fresh-token-456')
+  })
+
+  it('refreshes a token that expires within minutes', async () => {
+    // Arrange
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith({ ...auth, meta: { ...auth.meta, exp: Date.now() + 60_000 } })
+    m.launchMSAuth.mockClear().mockResolvedValue({ ...auth, access_token: 'fresh-token-456' })
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect(exchangedToken(fetchMock)).toBe('fresh-token-456')
+  })
+
+  it('keeps a token that is still valid for hours', async () => {
+    // Arrange
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith({ ...auth, meta: { ...auth.meta, exp: Date.now() + 5 * 3_600_000 } })
+    m.launchMSAuth.mockClear()
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect([m.launchMSAuth.mock.calls.length, exchangedToken(fetchMock)]).toEqual([
+      0,
+      auth.access_token
+    ])
+  })
+
+  it('falls back to the launch token when the refresh fails', async () => {
+    // Arrange
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith({ ...auth, meta: { ...auth.meta, exp: Date.now() - 60_000 } })
+    m.launchMSAuth.mockClear().mockResolvedValue(null)
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect(exchangedToken(fetchMock)).toBe(auth.access_token)
+  })
+
+  it('sends the version compiled into the build', async () => {
+    // Arrange
+    vi.stubGlobal('__ARFFORNIA_VERSION__', '0.1.16-beta.42')
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith(auth)
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect(sentReport(fetchMock).launcher_version).toBe('0.1.16-beta.42')
+  })
+
+  it('sends the packaged app version when the build has no version constant', async () => {
+    // Arrange
+    const fetchMock = okFetch()
+    vi.stubGlobal('fetch', fetchMock)
+    const { submitPendingCrash } = await import('../../src/main/minecraftManager')
+    await crashWith(auth)
+
+    // Act
+    await submitPendingCrash('')
+
+    // Assert
+    expect(sentReport(fetchMock).launcher_version).toBe('5.2.3')
   })
 })
