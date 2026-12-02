@@ -82,7 +82,7 @@
     "shader_activate_failed": "Impossible de changer le shader actif.",
     "shader_uninstalled": "Shader désinstallé.",
     "shader_uninstall_failed": "Impossible de désinstaller le shader.",
-    "network_unreachable": "Pas de connexion à {host}. Vérifie ta connexion, puis réessaie.",
+    "network_unreachable": "{host} est injoignable. Vérifie ta connexion, puis réessaie.",
     "network_timeout": "{host} met trop de temps à répondre. Vérifie ta connexion, puis réessaie.",
     "network_server_error": "{host} rencontre un problème pour le moment. Réessaie dans quelques minutes.",
     "network_failed_unknown_host": "La connexion a été coupée pendant le téléchargement des fichiers du jeu. Vérifie ta connexion, puis réessaie.",
@@ -93,7 +93,7 @@
   "progress": {
     "status": "{label} - {percent} %",
     "mod": "{name} ({index}/{total})",
-    "retrying": "Souci réseau avec {host}, nouvel essai ({attempt}/{max})...",
+    "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
     "retrying_unknown_host": "Souci réseau, nouvel essai ({attempt}/{max})...",
     "steps": {
       "IDLE": "Inactif",
@@ -233,5 +233,17 @@
     "send": "Envoyer",
     "sending": "Envoi...",
     "ignore": "Ignorer"
+  },
+  "hosts": {
+    "java": "Le serveur de téléchargement de Java",
+    "website": "Le site d'Arffornia",
+    "microsoft": "Le service de connexion Microsoft",
+    "minecraft": "Le service de téléchargement de Minecraft",
+    "mod_loader": "Le serveur de téléchargement du chargeur de mods",
+    "mods": "Le serveur de téléchargement des mods",
+    "shaders": "Le catalogue de shaders",
+    "status": "Le service d'état du serveur",
+    "skins": "Le service de skins",
+    "unknown": "Un service en ligne"
   }
 }

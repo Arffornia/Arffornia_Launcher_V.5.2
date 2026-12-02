@@ -15,6 +15,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { hostLabelKey } from '../../../shared/hostLabels'
 
 const { t, te } = useI18n()
 
@@ -54,7 +55,7 @@ const overallStatusText = computed(() => {
 const retryText = computed(() => {
   const { attempt, max, host } = retry.value
   return host
-    ? t('progress.retrying', { host, attempt, max })
+    ? t('progress.retrying', { host: t(hostLabelKey(host)), attempt, max })
     : t('progress.retrying_unknown_host', { attempt, max })
 })
 

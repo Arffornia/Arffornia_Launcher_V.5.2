@@ -82,18 +82,18 @@
     "shader_activate_failed": "Failed to change the active shader.",
     "shader_uninstalled": "Shader uninstalled.",
     "shader_uninstall_failed": "Failed to uninstall the shader.",
-    "network_unreachable": "No connection to {host}. Check your connection, then try again.",
+    "network_unreachable": "{host} is unreachable. Check your connection, then try again.",
     "network_timeout": "{host} is taking too long to answer. Check your connection, then try again.",
     "network_server_error": "{host} is having trouble right now. Try again in a few minutes.",
     "network_failed_unknown_host": "The connection dropped while downloading the game files. Check your connection, then try again.",
-    "mod_list_cached": "Could not reach {host}: launching with the last verified mod pack. If the server refuses you, try again once you are back online.",
+    "mod_list_cached": "{host} is unreachable: launching with the last verified mod pack. If the server refuses you, try again once you are back online.",
     "crash_report_sent": "Crash report sent. Thanks, the team will look into it!",
     "crash_report_failed": "The crash report could not be sent. Try again after your next crash, or tell us on Discord."
   },
   "progress": {
     "status": "{label} - {percent}%",
     "mod": "{name} ({index}/{total})",
-    "retrying": "Network hiccup on {host}, retrying ({attempt}/{max})...",
+    "retrying": "{host}: network hiccup, retrying ({attempt}/{max})...",
     "retrying_unknown_host": "Network hiccup, retrying ({attempt}/{max})...",
     "steps": {
       "IDLE": "Idle",
@@ -233,5 +233,17 @@
     "send": "Send",
     "sending": "Sending...",
     "ignore": "Ignore"
+  },
+  "hosts": {
+    "java": "The Java download server",
+    "website": "The Arffornia website",
+    "microsoft": "The Microsoft sign-in service",
+    "minecraft": "The Minecraft download service",
+    "mod_loader": "The mod loader download server",
+    "mods": "The mod download server",
+    "shaders": "The shader catalog",
+    "status": "The server status service",
+    "skins": "The skin service",
+    "unknown": "An online service"
   }
 }

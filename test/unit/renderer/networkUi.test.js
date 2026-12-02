@@ -29,7 +29,7 @@ const mountNotification = (props, locale = 'fr') =>
   })
 
 describe('network failure notification', () => {
-  it('says in French which host is unreachable and what to do', () => {
+  it('says in French which service is unreachable and what to do', () => {
     // Act
     const wrapper = mountNotification({
       messageKey: 'notifications.network_unreachable',
@@ -39,7 +39,7 @@ describe('network failure notification', () => {
 
     // Assert
     expect(wrapper.find('.title').text()).toBe(
-      'Pas de connexion à test.arffornia.com. Vérifie ta connexion, puis réessaie.'
+      "Le site d'Arffornia est injoignable. Vérifie ta connexion, puis réessaie."
     )
   })
 
@@ -55,8 +55,19 @@ describe('network failure notification', () => {
 
     // Assert
     expect(wrapper.find('.title').text()).toBe(
-      'No connection to test.arffornia.com. Check your connection, then try again.'
+      'The Arffornia website is unreachable. Check your connection, then try again.'
     )
+  })
+
+  it('never shows a raw host, even an unknown one', () => {
+    // Act
+    const wrapper = mountNotification(
+      { messageKey: 'notifications.network_timeout', params: { host: 'cdn.example.org' } },
+      'en'
+    )
+
+    // Assert
+    expect(wrapper.find('.title').text()).not.toContain('example.org')
   })
 
   it('relaunches the game and closes itself when Retry is clicked', async () => {
@@ -83,7 +94,7 @@ describe('network failure notification', () => {
 })
 
 describe('progress bar while retrying', () => {
-  it('shows the retry with the host and the try number, even before any progress', async () => {
+  it('shows the retry with the service name and the try number, even before any progress', async () => {
     // Arrange
     const wrapper = mount(GlobalProgressBar, { global: { plugins: [i18n('en')] } })
 
@@ -96,6 +107,6 @@ describe('progress bar while retrying', () => {
     await wrapper.vm.$nextTick()
 
     // Assert
-    expect(wrapper.text()).toContain('Network hiccup on test.arffornia.com, retrying (2/4)...')
+    expect(wrapper.text()).toContain('The Arffornia website: network hiccup, retrying (2/4)...')
   })
 })
