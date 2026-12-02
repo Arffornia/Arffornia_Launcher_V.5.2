@@ -2,43 +2,8 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { test, expect, _electron: electron } = require('@playwright/test')
-const { mockRemoteEndpoints } = require('./fixtures.cjs')
-
-const APP_DIR = path.resolve(__dirname, '../..')
-
-/**
- * Start the launcher with its data root in a throwaway directory (XDG_DATA_HOME on Linux,
- * LOCALAPPDATA on Windows), so a run never touches the real install.
- * --no-sandbox: CI runners and containers cannot use Chromium's SUID / user-namespace sandbox.
- * The renderer isolation checked below (contextIsolation, no Node in the page) does not depend on it.
- */
-async function launchApp(workDir) {
-  const app = await electron.launch({
-    args: ['--no-sandbox', APP_DIR],
-    cwd: workDir,
-    env: {
-      ...process.env,
-      XDG_DATA_HOME: workDir,
-      LOCALAPPDATA: workDir,
-      NODE_ENV: 'production',
-      ELECTRON_ENABLE_LOGGING: '1'
-    }
-  })
-  const window = await app.firstWindow()
-  // Requests from the Electron renderer are only intercepted at page level. Install the mocks,
-  // then reload so the first data fetches go through them.
-  const unexpected = await mockRemoteEndpoints(window)
-  await window.reload()
-  const errors = []
-  window.on('pageerror', (err) => errors.push(String(err)))
-  window.on('console', (msg) => {
-    // WebGL is unavailable on headless CI machines (3D skin viewer); not an app error.
-    if (msg.type() === 'error' && !/WebGL/i.test(msg.text())) errors.push(msg.text())
-  })
-  await window.waitForLoadState('domcontentloaded')
-  return { app, window, errors, unexpected }
-}
+const { test, expect } = require('@playwright/test')
+const { launchApp, shot } = require('./launch.cjs')
 
 let workDir
 test.beforeEach(() => {
@@ -56,6 +21,7 @@ test('boots and renders Home from mocked endpoints', async () => {
     await expect(window.getByText('Newest Item')).toBeVisible()
     await expect(window.getByText('Sale Item')).toBeVisible()
     await expect(window.getByText('Best Seller Item')).toBeVisible()
+    await shot(window, 'home')
     expect(errors).toEqual([])
     expect(unexpected).toEqual([])
   } finally {
@@ -69,10 +35,17 @@ test('navigates across the main routes', async () => {
     await window.locator('nav a[href="#/settings"]').click()
     await expect(window.locator('#page-title')).toBeVisible()
     await expect(window.locator('#lang-select')).toBeVisible()
+    await shot(window, 'settings')
 
-    for (const href of ['/highlight', '/notification', '/shaders', '/']) {
+    for (const [href, name] of [
+      ['/highlight', 'highlight'],
+      ['/notification', 'notifications'],
+      ['/shaders', 'shaders'],
+      ['/', null]
+    ]) {
       await window.locator(`nav a[href="#${href}"]`).click()
       await expect(window).toHaveURL(new RegExp(`#${href.replace('/', '\\/')}$`))
+      if (name) await shot(window, name)
     }
     await expect(window.locator('.mediumPlayBtn')).toBeVisible()
     expect(errors).toEqual([])
@@ -96,6 +69,25 @@ test('language choice persists across restarts', async () => {
     await run.window.locator('nav a[href="#/settings"]').click()
     await expect(run.window.locator('#page-title')).toHaveText(/Paramètres/)
     await expect(run.window.locator('#lang-select')).toHaveValue('fr')
+  } finally {
+    await run.app.close()
+  }
+})
+
+test('allocated RAM persists across restarts', async () => {
+  let run = await launchApp(workDir)
+  try {
+    await run.window.locator('nav a[href="#/settings"]').click()
+    await expect(run.window.locator('#ram-select')).toBeVisible()
+    await run.window.locator('#ram-select').selectOption('2')
+  } finally {
+    await run.app.close()
+  }
+
+  run = await launchApp(workDir)
+  try {
+    await run.window.locator('nav a[href="#/settings"]').click()
+    await expect(run.window.locator('#ram-select')).toHaveValue('2')
   } finally {
     await run.app.close()
   }

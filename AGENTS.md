@@ -76,6 +76,9 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   `xvfb-run`. Every remote endpoint is mocked with page-level routes (`test/e2e/fixtures.cjs`);
   an unmocked remote request fails the boot test. The app runs with `XDG_DATA_HOME` and
   `LOCALAPPDATA` set to a temp directory.
+  `test/e2e/mainProcessMocks.cjs` is preloaded into the main process (`launchApp(dir, { mockMainProcess,
+  networkDown })` in `test/e2e/launch.cjs`): it fakes the Microsoft login and can make every DNS lookup
+  fail, to check the network-down message. `E2E_SCREENSHOT_DIR=<dir>` saves screenshots of the main screens.
   Never real Microsoft credentials in CI.
 - Real launch smoke: `make smoke` (`tools/launch-smoke.sh`, `test/smoke/`) runs `launchMC()` against
   the Test slot with an offline profile, a temporary data root and a private Xvfb, until the game
