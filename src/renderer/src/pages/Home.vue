@@ -210,7 +210,7 @@ async function playBtnEvent() {
   padding: 5px 0px 5px 5px;
   margin: 10px 0px;
 
-  border-left: 4px solid #ff7300;
+  border-left: 4px solid var(--arf-accent);
   border-top-left-radius: 3px;
   border-bottom-left-radius: 3px;
 }
@@ -230,7 +230,7 @@ async function playBtnEvent() {
   border-radius: 5px;
   padding: 2px 10px;
   transition: 0.3s all ease;
-  background-color: #ff7300;
+  background-color: var(--arf-accent);
   display: block;
   outline: none;
   border: none;
@@ -240,7 +240,7 @@ async function playBtnEvent() {
 
 .mediumPlayBtn:hover {
   font-size: 140%;
-  box-shadow: 0px 15px 20px #ff730097;
+  box-shadow: 0px 15px 20px color-mix(in srgb, var(--arf-accent) 59.2%, transparent);
   transform: translateY(-3px);
 }
 
@@ -275,7 +275,7 @@ async function playBtnEvent() {
   padding-left: 10px;
   margin-bottom: 15px;
 
-  border-left: 4px solid #ff7300;
+  border-left: 4px solid var(--arf-accent);
   border-top-left-radius: 3px;
   border-bottom-left-radius: 3px;
 }
@@ -300,12 +300,12 @@ async function playBtnEvent() {
 .item-price {
   font-size: 115%;
   font-weight: 700;
-  color: #f39c12;
+  color: var(--arf-color-state-warning);
   margin: 0;
 }
 
 .item-price-sale {
-  color: #261d31;
+  color: var(--arf-surface);
   text-decoration: line-through;
   text-decoration-color: #ff0000;
   text-decoration-thickness: 3px;
@@ -336,7 +336,7 @@ async function playBtnEvent() {
     rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
   backdrop-filter: blur(4px);
   border-radius: 15px;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
 
   padding: 15px;
   text-align: center;

@@ -50,6 +50,15 @@ async function shot(window, name) {
   const dir = process.env.E2E_SCREENSHOT_DIR
   if (!dir) return
   fs.mkdirSync(dir, { recursive: true })
+  // Route changes fade in; a shot taken mid-fade cannot be compared pixel for pixel across runs.
+  await window.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {}))
+    )
+  )
   await window.screenshot({ path: path.join(dir, `${name}.png`) })
 }
 

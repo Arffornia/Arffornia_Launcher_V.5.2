@@ -97,7 +97,7 @@ function ignore() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(9, 7, 10, 0.85);
+  background: color-mix(in srgb, var(--arf-bg) 85%, transparent);
   backdrop-filter: blur(8px);
   z-index: 1000;
   display: flex;
@@ -107,7 +107,7 @@ function ignore() {
 
 .modal-window {
   background: #1a1224;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
   border-radius: 20px;
   width: 90%;
   max-width: 560px;
@@ -117,7 +117,7 @@ function ignore() {
   font-family: Montserrat, sans-serif;
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.8),
-    0 0 30px rgba(255, 115, 0, 0.2);
+    0 0 30px color-mix(in srgb, var(--arf-accent) 20%, transparent);
 }
 
 .modal-header {
@@ -131,8 +131,8 @@ function ignore() {
   width: 56px;
   height: 56px;
   border-radius: 12px;
-  border: 2px solid #ff7300;
-  background: #261d31;
+  border: 2px solid var(--arf-accent);
+  background: var(--arf-surface);
   padding: 6px;
   box-sizing: border-box;
 }
@@ -146,7 +146,7 @@ function ignore() {
 .crash-exit {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
 }
 
 .crash-question {
@@ -159,7 +159,7 @@ function ignore() {
   margin: 0 0 18px;
   font-size: 13px;
   line-height: 1.5;
-  color: #d1c4e9;
+  color: var(--arf-color-plum-200);
 }
 
 .crash-label {
@@ -167,7 +167,7 @@ function ignore() {
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #ff7300;
+  color: var(--arf-accent);
 }
 
 .crash-comment {
@@ -177,7 +177,7 @@ function ignore() {
   min-height: 72px;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #3d2f4e;
+  border: 1px solid var(--arf-surface-raised);
   background: #120b18;
   color: #fff;
   font: inherit;
@@ -186,7 +186,7 @@ function ignore() {
 
 .crash-comment:focus {
   outline: none;
-  border-color: #ff7300;
+  border-color: var(--arf-accent);
 }
 
 .modal-footer {
@@ -212,16 +212,16 @@ function ignore() {
 }
 
 .btn-primary {
-  background: #ff7300;
+  background: var(--arf-accent);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #e06500;
+  background: var(--arf-accent-hover);
 }
 
 .btn-secondary {
-  background: #3d2f4e;
+  background: var(--arf-surface-raised);
   color: #fff;
 }
 

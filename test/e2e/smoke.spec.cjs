@@ -48,6 +48,10 @@ test('navigates across the main routes', async () => {
       if (name) await shot(window, name)
     }
     await expect(window.locator('.mediumPlayBtn')).toBeVisible()
+
+    await window.locator('a[href="#/profile/PlayerOne"]').click()
+    await expect(window).toHaveURL(/#\/profile\/PlayerOne$/)
+    await shot(window, 'profile')
     expect(errors).toEqual([])
   } finally {
     await app.close()

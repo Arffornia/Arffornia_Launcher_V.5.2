@@ -87,7 +87,7 @@ const modStatusText = computed(() => {
 
 .progress-fill {
   height: 100%;
-  background-color: #ff7300;
+  background-color: var(--arf-accent);
   transition: width 0.3s ease;
 }
 

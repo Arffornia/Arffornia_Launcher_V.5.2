@@ -88,8 +88,8 @@ function getCurrentTime() {
 .notification-content {
   width: 300px;
   min-height: 90px;
-  background-color: #261d31;
-  border: 2px solid #ff7300;
+  background-color: var(--arf-surface);
+  border: 2px solid var(--arf-accent);
   border-radius: 2em 20px 2.5em 0.2in;
   display: flex;
   position: relative;
@@ -124,7 +124,7 @@ function getCurrentTime() {
   padding: 3px 12px;
   color: #fff;
   font-weight: 700;
-  background-color: #ff7300;
+  background-color: var(--arf-accent);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -138,11 +138,11 @@ function getCurrentTime() {
   right: 0;
   color: #fff;
   font-weight: 700;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
   border-radius: 50%;
   text-align: center;
   cursor: pointer;
-  background-color: #261d31;
+  background-color: var(--arf-surface);
 }
 
 @keyframes slideIn {

@@ -62,7 +62,7 @@ onMounted(async () => {
   width: 80%;
   height: 300px;
   border-radius: 30px;
-  background-color: #261d31;
+  background-color: var(--arf-surface);
   box-shadow:
     rgba(17, 17, 26, 0.7) 0px 4px 16px,
     rgba(17, 17, 26, 0.35) 0px 8px 32px;
