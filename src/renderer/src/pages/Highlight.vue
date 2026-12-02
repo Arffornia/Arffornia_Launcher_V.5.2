@@ -1,6 +1,6 @@
 <template>
   <div class="highlight-content">
-    <div v-if="isLoading" class="loading-container">
+    <div v-if="isLoading" class="loading-container panel-surface">
       <p>{{ t('highlight.loading') }}</p>
     </div>
 
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div v-else class="no-images-container">
+    <div v-else class="no-images-container panel-surface">
       <p>{{ t('highlight.empty') }}</p>
     </div>
   </div>
@@ -157,7 +157,7 @@ onUnmounted(() => {
 
 .loading-container,
 .no-images-container {
-  color: white;
+  padding: 10px 30px;
   font-size: 1.5em;
 }
 
