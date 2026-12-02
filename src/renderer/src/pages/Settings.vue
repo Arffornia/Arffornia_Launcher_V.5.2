@@ -1,6 +1,6 @@
 <template>
   <div class="settings-content">
-    <p id="page-title">{{ t('settings.title') }}</p>
+    <p id="page-title" class="panel-surface">{{ t('settings.title') }}</p>
     <div class="section-container">
       <div class="section-box">
         <p class="title">{{ t('settings.game.title') }}</p>
@@ -231,9 +231,9 @@ select {
 #page-title {
   font-size: 250%;
   font-weight: 800;
-  margin: 0%;
-  margin-top: 60px;
-  margin: 60px 0px 10px 0px;
+  display: inline-block;
+  padding: 0 25px;
+  margin: 50px 0px 10px 0px;
 }
 
 #minecraftDisclaimer {

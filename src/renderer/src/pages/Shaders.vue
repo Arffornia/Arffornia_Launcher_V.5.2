@@ -2,7 +2,7 @@
   <div class="shaders-page">
     <!-- Header -->
     <div class="top-header">
-      <div class="title-block">
+      <div class="title-block panel-surface">
         <h1 class="page-title">{{ t('shaders.title') }}</h1>
         <p class="subtitle">{{ t('shaders.subtitle') }}</p>
       </div>
@@ -141,7 +141,7 @@
 
       <!-- Tab 3: Installed Local Shaders -->
       <div v-else-if="activeTab === 'installed'" class="installed-view">
-        <div v-if="shaderStore.installedShaders.length === 0" class="empty-state">
+        <div v-if="shaderStore.installedShaders.length === 0" class="empty-state panel-surface">
           {{ t('shaders.no_installed') }}
         </div>
 
@@ -365,6 +365,10 @@ const deleteShaderProject = (shader) => {
   margin: 0;
   border-left: 5px solid #ff7300;
   padding-left: 15px;
+}
+
+.title-block {
+  padding: 15px 25px;
 }
 
 .subtitle {
