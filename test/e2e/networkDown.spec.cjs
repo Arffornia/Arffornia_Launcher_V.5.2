@@ -19,8 +19,8 @@ test.afterEach(() => {
 test.setTimeout(90_000)
 
 for (const [lang, message] of [
-  ['en', /No connection to [a-z0-9.-]+\. Check your connection, then try again\./],
-  ['fr', /Pas de connexion à [a-z0-9.-]+/]
+  ['en', /The Java download server is unreachable\. Check your connection, then try again\./],
+  ['fr', /Le serveur de téléchargement de Java est injoignable\./]
 ]) {
   test(`launch with no network shows a retryable ${lang} message instead of a DNS error`, async () => {
     const { app, window } = await launchApp(workDir, { mockMainProcess: true, networkDown: true })
@@ -39,6 +39,7 @@ for (const [lang, message] of [
       await expect(notification.locator('.action-btn')).toBeVisible()
       const page = await window.locator('body').innerText()
       expect(page).not.toMatch(/getaddrinfo|ENOTFOUND|EAI_AGAIN/)
+      expect(page).not.toMatch(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|io|eu)\b/)
       await expect(window.locator('.progress-container')).toBeHidden()
       // The toast slides in for 1 s.
       await window.waitForTimeout(1200)

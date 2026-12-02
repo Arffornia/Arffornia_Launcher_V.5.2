@@ -3,7 +3,7 @@
     <a class="close-btn" :title="t('common.close')" @click.stop="closeEvent">×</a>
     <img class="image" :src="imageSrc" :alt="t('notification.icon_alt')" />
     <div class="body">
-      <p class="title">{{ t(props.messageKey, props.params) }}</p>
+      <p class="title">{{ t(props.messageKey, messageParams) }}</p>
       <button v-if="props.action === 'retry_launch'" class="action-btn" @click.stop="retryLaunch">
         {{ t('notification.retry') }}
       </button>
@@ -15,6 +15,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { hostLabelKey } from '../../../shared/hostLabels'
 
 const { t } = useI18n()
 
@@ -48,6 +49,12 @@ const imageMap = {
   update: new URL('../../../../resources/img/icon/update/update_white.png', import.meta.url).href,
   error: new URL('../../../../resources/img/icon/error/circle.png', import.meta.url).href
 }
+
+const messageParams = computed(() =>
+  props.params.host === undefined
+    ? props.params
+    : { ...props.params, host: t(hostLabelKey(props.params.host)) }
+)
 
 const imageSrc = computed(() => {
   return imageMap[props.type] || imageMap['msg']
@@ -106,7 +113,7 @@ function getCurrentTime() {
 .title {
   margin: 0;
   color: #fff;
-  padding-left: 15px;
+  padding: 0 22px 0 15px;
   font-size: 100%;
   line-height: 130%;
   white-space: pre-line;

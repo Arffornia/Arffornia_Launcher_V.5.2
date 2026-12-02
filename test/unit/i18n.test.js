@@ -95,7 +95,8 @@ describe('launcher i18n', () => {
       'settings.environment.', // Settings.vue: t(`settings.environment.${env.id}`), checked below
       'stepKey', // GlobalProgressBar.vue: `progress.steps.${stepName}`, covered by the step test
       'performanceTag.labelKey', // ShaderCard.vue: literal keys checked above
-      'props.messageKey' // Notification.vue: keys from addNotification, checked above
+      'props.messageKey', // Notification.vue: keys from addNotification, checked above
+      'hostLabelKey(' // always a hosts.* key, checked in hostLabels.test.js
     ]
     const offenders = []
     for (const file of sourceFiles(join(SRC, 'renderer'))) {
