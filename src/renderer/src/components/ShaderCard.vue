@@ -117,9 +117,9 @@ const onImageError = () => {
 
 <style scoped>
 .shader-card {
-  background: rgba(38, 29, 49, 0.75);
+  background: color-mix(in srgb, var(--arf-surface) 75%, transparent);
   backdrop-filter: blur(12px);
-  border: 2px solid rgba(255, 115, 0, 0.15);
+  border: 2px solid color-mix(in srgb, var(--arf-accent) 15%, transparent);
   border-radius: 16px;
   overflow: hidden;
   cursor: pointer;
@@ -130,13 +130,13 @@ const onImageError = () => {
 
 .shader-card:hover {
   transform: translateY(-4px);
-  border-color: #ff7300;
-  box-shadow: 0 10px 25px rgba(255, 115, 0, 0.25);
+  border-color: var(--arf-accent);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--arf-accent) 25%, transparent);
 }
 
 .shader-card.is-active {
-  border-color: #ff7300;
-  box-shadow: 0 0 20px rgba(255, 115, 0, 0.4);
+  border-color: var(--arf-accent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--arf-accent) 40%, transparent);
 }
 
 .cover-wrapper {
@@ -144,7 +144,7 @@ const onImageError = () => {
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background-color: #09070a;
+  background-color: var(--arf-bg);
 }
 
 .cover-image {
@@ -161,7 +161,11 @@ const onImageError = () => {
 .gradient-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(38, 29, 49, 0.95) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 40%,
+    color-mix(in srgb, var(--arf-surface) 95%, transparent) 100%
+  );
 }
 
 .badge-tag {
@@ -179,12 +183,12 @@ const onImageError = () => {
 .badge-tag.featured {
   top: 10px;
   right: 10px;
-  background: #ff7300;
+  background: var(--arf-accent);
 }
 .badge-tag.active-tag {
   top: 10px;
   right: 10px;
-  background: #27ae60;
+  background: var(--arf-color-state-success);
 }
 .badge-tag.installed {
   top: 10px;
@@ -208,7 +212,7 @@ const onImageError = () => {
 }
 
 .badge-tag.perf-tag.fps {
-  background: rgba(39, 174, 96, 0.85);
+  background: color-mix(in srgb, var(--arf-color-state-success) 85%, transparent);
   border: 1px solid rgba(46, 204, 113, 0.6);
 }
 
@@ -252,7 +256,7 @@ const onImageError = () => {
 }
 
 .shader-desc {
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
   font-size: 12px;
   line-height: 1.4;
   margin: 0 0 16px 0;
@@ -275,21 +279,21 @@ const onImageError = () => {
 }
 
 .btn-action.install {
-  background: #ff7300;
+  background: var(--arf-accent);
   color: #fff;
 }
 .btn-action.install:hover {
-  background: #e06500;
+  background: var(--arf-accent-hover);
 }
 .btn-action.activate {
-  background: #3d2f4e;
+  background: var(--arf-surface-raised);
   color: #fff;
 }
 .btn-action.activate:hover {
-  background: #ff7300;
+  background: var(--arf-accent);
 }
 .btn-action.active-btn {
-  background: #27ae60;
+  background: var(--arf-color-state-success);
   color: #fff;
 }
 .btn-action.update-btn {
@@ -316,7 +320,7 @@ const onImageError = () => {
   left: 0;
   top: 0;
   height: 100%;
-  background: #ff7300;
+  background: var(--arf-accent);
 }
 
 .progress-text {

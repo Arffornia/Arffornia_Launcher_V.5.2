@@ -133,7 +133,7 @@ onUnmounted(() => {
   position: relative;
   overflow: hidden;
   border-radius: 15px;
-  border: 3px solid #ff7300;
+  border: 3px solid var(--arf-accent);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -174,8 +174,8 @@ onUnmounted(() => {
 }
 
 .nav-button {
-  background-color: #09070a;
-  border: 2px solid #ff7300;
+  background-color: var(--arf-bg);
+  border: 2px solid var(--arf-accent);
   color: white;
   cursor: pointer;
   border-radius: 50%;
@@ -192,7 +192,7 @@ onUnmounted(() => {
 }
 
 .nav-button:hover {
-  background-color: #ff7300;
+  background-color: var(--arf-accent);
   transform: scale(1.1);
 }
 

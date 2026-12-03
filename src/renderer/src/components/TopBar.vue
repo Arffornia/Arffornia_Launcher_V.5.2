@@ -42,8 +42,8 @@ function openWebsite() {
   position: absolute;
   top: 3%;
   right: 3%;
-  border: solid 3px #ff7300;
-  background-color: #09070a;
+  border: solid 3px var(--arf-accent);
+  background-color: var(--arf-bg);
   border-radius: 15px;
   display: flex;
   gap: 20px;

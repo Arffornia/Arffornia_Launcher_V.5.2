@@ -150,23 +150,23 @@ nav a {
   margin-top: auto;
   margin-bottom: auto;
   border-radius: 15px;
-  border: solid 10px #09070a;
-  background-color: #09070a;
+  border: solid 10px var(--arf-bg);
+  background-color: var(--arf-bg);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .nav-link {
-  background-color: #261d31;
+  background-color: var(--arf-surface);
 }
 
 .nav-link:hover {
-  background-color: #b74512;
+  background-color: var(--arf-color-brand-orange-deep);
 }
 
 .nav-link.router-link-exact-active {
-  background-color: #b74512;
+  background-color: var(--arf-color-brand-orange-deep);
 }
 
 nav img {

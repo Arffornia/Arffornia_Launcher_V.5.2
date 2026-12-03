@@ -192,7 +192,7 @@ function refreshSkinViewers() {
   text-align: center;
   color: #fff;
   background-color: #160020d1;
-  border: solid 2px #ff7300;
+  border: solid 2px var(--arf-accent);
   border-radius: 10px;
 }
 
@@ -221,7 +221,7 @@ function refreshSkinViewers() {
 .podium .shape {
   background-color: #160020d1;
   border-radius: 10px;
-  border: solid 2px #ff7300;
+  border: solid 2px var(--arf-accent);
   position: relative;
   padding: 20px 25px;
 }

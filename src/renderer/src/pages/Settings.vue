@@ -208,7 +208,7 @@ select {
 
 .select:hover {
   transition: 0.25s all ease;
-  border: 2px solid #f39c12;
+  border: 2px solid var(--arf-color-state-warning);
 }
 
 /* Arrow */
@@ -225,7 +225,7 @@ select {
 
 /* Transition */
 .select:hover::after {
-  color: #f39c12;
+  color: var(--arf-color-state-warning);
 }
 
 #page-title {
@@ -250,7 +250,7 @@ select {
 #launcherVersion {
   font-weight: 700;
   font-size: 125%;
-  color: #ff7300;
+  color: var(--arf-accent);
 }
 
 .info-list {
@@ -283,7 +283,7 @@ select {
 
 .section-box {
   padding: 20px 25px;
-  border: solid 3px #ff7300;
+  border: solid 3px var(--arf-accent);
   border-radius: 10px;
   background-color: #160020d1;
 }
@@ -302,7 +302,7 @@ select {
   border-radius: 5px;
   padding: 2px 10px;
   transition: 0.3s all ease;
-  background-color: #ff7300;
+  background-color: var(--arf-accent);
   display: block;
   outline: none;
   border: none;
@@ -312,7 +312,7 @@ select {
 
 .mediumBtn:hover {
   font-size: 140%;
-  box-shadow: 0px 15px 20px #ff730097;
+  box-shadow: 0px 15px 20px color-mix(in srgb, var(--arf-accent) 59.2%, transparent);
   transform: translateY(-3px);
 }
 </style>

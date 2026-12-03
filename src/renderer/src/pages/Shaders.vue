@@ -363,7 +363,7 @@ const deleteShaderProject = (shader) => {
   font-size: 36px;
   font-weight: 800;
   margin: 0;
-  border-left: 5px solid #ff7300;
+  border-left: 5px solid var(--arf-accent);
   padding-left: 15px;
 }
 
@@ -372,7 +372,7 @@ const deleteShaderProject = (shader) => {
 }
 
 .subtitle {
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
   margin: 6px 0 0 20px;
   font-size: 14px;
 }
@@ -387,16 +387,16 @@ const deleteShaderProject = (shader) => {
 .pills-group {
   display: flex;
   gap: 12px;
-  background: #09070a;
+  background: var(--arf-bg);
   padding: 6px;
   border-radius: 14px;
-  border: 1px solid #261d31;
+  border: 1px solid var(--arf-surface);
 }
 
 .pill-btn {
   background: none;
   border: none;
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
   padding: 10px 22px;
   border-radius: 10px;
   font-weight: 700;
@@ -406,7 +406,7 @@ const deleteShaderProject = (shader) => {
 }
 
 .pill-btn.active {
-  background: #ff7300;
+  background: var(--arf-accent);
   color: #fff;
 }
 
@@ -416,8 +416,8 @@ const deleteShaderProject = (shader) => {
 }
 
 .sort-select {
-  background: #09070a;
-  border: 2px solid #261d31;
+  background: var(--arf-bg);
+  border: 2px solid var(--arf-surface);
   border-radius: 12px;
   color: #fff;
   padding: 10px 16px;
@@ -428,14 +428,14 @@ const deleteShaderProject = (shader) => {
 }
 
 .sort-select:hover {
-  border-color: #ff7300;
+  border-color: var(--arf-accent);
 }
 
 .search-box {
   display: flex;
   gap: 8px;
-  background: #09070a;
-  border: 2px solid #261d31;
+  background: var(--arf-bg);
+  border: 2px solid var(--arf-surface);
   border-radius: 12px;
   padding: 4px 12px;
 }
@@ -457,8 +457,8 @@ const deleteShaderProject = (shader) => {
 }
 
 .btn-open-folder {
-  background: #261d31;
-  border: 2px solid #ff7300;
+  background: var(--arf-surface);
+  border: 2px solid var(--arf-accent);
   color: #fff;
   padding: 10px 18px;
   border-radius: 12px;
@@ -469,7 +469,7 @@ const deleteShaderProject = (shader) => {
 }
 
 .btn-open-folder:hover {
-  background: #ff7300;
+  background: var(--arf-accent);
 }
 
 .shaders-grid {
@@ -489,7 +489,7 @@ const deleteShaderProject = (shader) => {
 
 .btn-page {
   background: #1a1224;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
   color: #fff;
   padding: 10px 20px;
   border-radius: 10px;
@@ -500,25 +500,25 @@ const deleteShaderProject = (shader) => {
 }
 
 .btn-page:hover:not(:disabled) {
-  background: #ff7300;
+  background: var(--arf-accent);
   transform: translateY(-2px);
 }
 
 .btn-page:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  border-color: #3d2f4e;
+  border-color: var(--arf-surface-raised);
 }
 
 .page-indicator {
   font-size: 14px;
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
 }
 
 .empty-state {
   text-align: center;
   padding: 40px;
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
   font-size: 16px;
 }
 </style>

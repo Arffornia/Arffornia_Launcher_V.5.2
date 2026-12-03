@@ -7,6 +7,7 @@ import router from './router'
 import i18n from './i18n/translator'
 import { loadEnvironment } from './js/environment'
 
+import './assets/tokens.css'
 import './assets/global.css'
 
 const app = createApp(App)

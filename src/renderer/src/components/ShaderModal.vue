@@ -249,7 +249,7 @@ const formatNumber = (num) =>
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(9, 7, 10, 0.85);
+  background: color-mix(in srgb, var(--arf-bg) 85%, transparent);
   backdrop-filter: blur(8px);
   z-index: 1000;
   display: flex;
@@ -259,7 +259,7 @@ const formatNumber = (num) =>
 
 .modal-window {
   background: #1a1224;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
   border-radius: 20px;
   width: 90%;
   max-width: 680px;
@@ -269,7 +269,7 @@ const formatNumber = (num) =>
   position: relative;
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.8),
-    0 0 30px rgba(255, 115, 0, 0.2);
+    0 0 30px color-mix(in srgb, var(--arf-accent) 20%, transparent);
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -282,8 +282,8 @@ const formatNumber = (num) =>
   position: absolute;
   top: 18px;
   right: 18px;
-  background: #261d31;
-  border: 1px solid #ff7300;
+  background: var(--arf-surface);
+  border: 1px solid var(--arf-accent);
   color: #fff;
   width: 32px;
   height: 32px;
@@ -305,7 +305,7 @@ const formatNumber = (num) =>
   height: 80px;
   border-radius: 12px;
   object-fit: cover;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
 }
 
 .shader-title {
@@ -316,13 +316,13 @@ const formatNumber = (num) =>
 }
 
 .shader-author {
-  color: #b3a7c2;
+  color: var(--arf-text-muted);
   font-size: 14px;
   margin: 4px 0 8px 0;
 }
 
 .shader-author span {
-  color: #ff7300;
+  color: var(--arf-accent);
   font-weight: 600;
 }
 
@@ -330,13 +330,13 @@ const formatNumber = (num) =>
   display: flex;
   gap: 16px;
   font-size: 13px;
-  color: #d1c4e9;
+  color: var(--arf-color-plum-200);
 }
 
 .gallery-loading {
   text-align: center;
   padding: 30px;
-  color: #ff7300;
+  color: var(--arf-accent);
   font-weight: bold;
 }
 
@@ -350,7 +350,7 @@ const formatNumber = (num) =>
   height: 280px;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid #3d2f4e;
+  border: 1px solid var(--arf-surface-raised);
 }
 
 .preview-img {
@@ -363,8 +363,8 @@ const formatNumber = (num) =>
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(9, 7, 10, 0.6);
-  border: 1px solid rgba(255, 115, 0, 0.4);
+  background: color-mix(in srgb, var(--arf-bg) 60%, transparent);
+  border: 1px solid color-mix(in srgb, var(--arf-accent) 40%, transparent);
   color: #fff;
   width: 42px;
   height: 42px;
@@ -381,8 +381,8 @@ const formatNumber = (num) =>
 }
 
 .nav-arrow:hover {
-  background: #ff7300;
-  border-color: #ff7300;
+  background: var(--arf-accent);
+  border-color: var(--arf-accent);
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -420,11 +420,11 @@ const formatNumber = (num) =>
 .thumb-img.active,
 .thumb-img:hover {
   opacity: 1;
-  border: 2px solid #ff7300;
+  border: 2px solid var(--arf-accent);
 }
 
 .description-section {
-  color: #d1c4e9;
+  color: var(--arf-color-plum-200);
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 24px;
@@ -451,14 +451,14 @@ const formatNumber = (num) =>
 }
 
 .btn-primary {
-  background: #ff7300;
+  background: var(--arf-accent);
   color: #fff;
 }
 .btn-primary:hover {
-  background: #e06500;
+  background: var(--arf-accent-hover);
 }
 .btn-secondary {
-  background: #3d2f4e;
+  background: var(--arf-surface-raised);
   color: #fff;
 }
 .btn-danger {
@@ -485,7 +485,7 @@ const formatNumber = (num) =>
   left: 0;
   top: 0;
   height: 100%;
-  background: #ff7300;
+  background: var(--arf-accent);
   transition: width 0.2s ease;
 }
 

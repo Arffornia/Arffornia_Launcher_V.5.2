@@ -10,3 +10,4 @@ tsconfig.*.json
 *.md
 risk.yml
 package.json
+src/renderer/src/assets/tokens.css
