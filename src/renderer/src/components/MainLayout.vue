@@ -1,86 +1,212 @@
 <template>
-  <div class="main-layout">
-    <nav>
-      <!-- Profile btn management section -->
-      <div class="top-nav-link">
+  <div
+    class="lf"
+    :class="{
+      'is-opening': opening,
+      'is-scrolled': scrolled,
+      'is-full': shell.fullscreen,
+      'is-idle': idle,
+      'is-paused': shell.gameRunning,
+      'rv-wait': revealsOn
+    }"
+    :data-cur="current"
+    :data-server="server.state === 'closed' ? 'closed' : 'open'"
+    @mousemove="wake"
+  >
+    <BackgroundScenes />
+
+    <nav class="lf-rail" :aria-label="t('nav.label')">
+      <div class="lf-nav lf-nav--top">
         <router-link
           v-if="userStore.isAuth && userStore.username"
-          class="nav-link"
+          class="lf-nav__it"
           :to="`/profile/${userStore.username}`"
-          exact
+          active-class=""
+          exact-active-class="is-on"
+          :title="t('nav.profile_title')"
         >
-          <img :src="userStore.profileImg" :alt="t('nav.profile')" :title="t('nav.profile')" />
+          <span class="lf-tile lf-tile--me">
+            <McPlayer class="lf-me__head" :name="userStore.username" :px="3" />
+          </span>
+          <small>{{ t('nav.profile') }}</small>
         </router-link>
-
-        <a v-else class="nav-link" @click.prevent="userStore.login">
-          <img :src="userStore.profileImg" :alt="t('nav.login')" :title="t('nav.login')" />
+        <a
+          v-else
+          class="lf-nav__it"
+          href="#"
+          :title="t('nav.login')"
+          @click.prevent="userStore.login"
+        >
+          <span class="lf-tile lf-tile--me">
+            <McPlayer class="lf-me__head" :px="3" />
+          </span>
+          <small>{{ t('nav.profile') }}</small>
         </a>
       </div>
-      <!-- End profile btn management section -->
-
-      <div class="middle-nav-link">
-        <router-link class="nav-link" to="/" exact :title="t('nav.home')">
-          <img src="@res/img/Crafting_Table.png" :alt="t('nav.home')" />
-        </router-link>
-
-        <router-link class="nav-link" to="/highlight" exact :title="t('nav.highlight')">
-          <img src="@res/img/icon/photo/photo.png" :alt="t('nav.highlight')" />
-        </router-link>
-
-        <router-link class="nav-link" to="/notification" exact :title="t('nav.notifications')">
-          <img src="@res/img/icon/bell/bell.png" :alt="t('nav.notifications')" />
-        </router-link>
-
-        <router-link class="nav-link" to="/shaders" exact :title="t('nav.shaders')">
-          <img src="@res/img/icon/shader/shader-icon.webp" :alt="t('nav.shaders')" />
+      <div class="lf-nav">
+        <router-link
+          v-for="item in navItems"
+          :key="item.to"
+          class="lf-nav__it"
+          :to="item.to"
+          active-class=""
+          exact-active-class="is-on"
+        >
+          <span class="lf-tile">
+            <img :class="{ iso: item.iso }" :src="item.icon" alt="" />
+            <b v-if="item.badge" class="lf-badge">{{ item.badge }}</b>
+          </span>
+          <small>{{ item.label }}</small>
         </router-link>
       </div>
-
-      <div class="bottom-nav-link">
-        <router-link class="nav-link" to="/settings" exact :title="t('nav.settings')">
-          <img src="@res/img/icon/settings/labour-day.png" :alt="t('nav.settings')" />
+      <div class="lf-nav lf-nav--bottom">
+        <router-link class="lf-nav__it" to="/settings" active-class="" exact-active-class="is-on">
+          <span class="lf-tile"><img src="@res/img/icon/settings/labour-day.png" alt="" /></span>
+          <small>{{ t('nav.settings') }}</small>
         </router-link>
       </div>
     </nav>
 
-    <span class="v-separator"></span>
+    <TopBar />
 
-    <div class="scroll-container">
-      <TopBar />
+    <div ref="scroll" class="lf-scroll" @scroll.passive="onScroll">
+      <router-view v-slot="{ Component, route: shown }">
+        <transition
+          mode="out-in"
+          leave-active-class="is-leaving"
+          enter-active-class="is-entering"
+          :duration="{ enter: 600, leave: 120 }"
+          @after-leave="onPageSwap"
+        >
+          <div
+            v-if="shown.meta.legacy"
+            :key="shown.path"
+            class="lf-page lf-legacy"
+            data-theme="dark"
+          >
+            <component :is="Component" />
+          </div>
+          <div v-else :key="shown.path" class="lf-page">
+            <component :is="Component" />
+          </div>
+        </transition>
+      </router-view>
+    </div>
+
+    <div class="lf-full" :aria-label="t('frame.scene.fullscreen')">
+      <SceneControls class="lf-full__bar" exit />
+      <p class="lf-full__hint">{{ t('frame.scene.hint') }}</p>
+    </div>
+
+    <div class="lf-legacy-overlays" data-theme="dark">
       <NotificationContainer />
       <CrashReportModal />
       <GlobalProgressBar />
-
-      <transition name="fade" mode="out-in">
-        <router-view />
-      </transition>
     </div>
   </div>
 </template>
 
 <script setup>
-import { useUserStore } from '../stores/userStore'
-import { onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
+import BackgroundScenes from './BackgroundScenes.vue'
+import TopBar from './TopBar.vue'
+import SceneControls from './SceneControls.vue'
+import McPlayer from './McPlayer.vue'
 import NotificationContainer from './NotificationContainer.vue'
 import CrashReportModal from './CrashReportModal.vue'
-import { useNotificationStore } from '../stores/notificationStore'
-import TopBar from './TopBar.vue'
 import GlobalProgressBar from './GlobalProgressBar.vue'
-import { useI18n } from 'vue-i18n'
+import { useUserStore } from '../stores/userStore'
+import { useNotificationStore } from '../stores/notificationStore'
+import { useShellStore } from '../stores/shellStore'
+import { useServerStore } from '../stores/serverStore'
+import { reducedMotion, startReveals } from '../js/reveal'
+import homeIcon from '@res/img/Crafting_Table.png'
+import stagesIcon from '@res/img/icon/stages/stages-tree.svg'
+import shaderIcon from '@res/img/icon/shader/shader.png'
+import lanternIcon from '@res/img/icon/lantern/lantern_lit.png'
+
+const IDLE_MS = 2500
+const OPENING_MS = 1000
 
 const { t } = useI18n()
-
+const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 const notificationStore = useNotificationStore()
+const shell = useShellStore()
+const server = useServerStore()
 
-const router = useRouter()
-
-const handleKeydown = (event) => {
-  if (event.key === 'Escape') {
-    console.info('Escape btn pressed.')
-    router.back()
+const navItems = computed(() => [
+  { to: '/', icon: homeIcon, label: t('nav.home') },
+  { to: '/stages', icon: stagesIcon, label: t('nav.stages') },
+  { to: '/shaders', icon: shaderIcon, label: t('nav.shaders') },
+  {
+    to: '/notification',
+    icon: lanternIcon,
+    iso: true,
+    label: t('nav.notifications'),
+    badge: notificationStore.notifications.length || null
   }
+])
+
+const current = computed(() => route.name || 'home')
+const scroll = ref(null)
+const scrolled = ref(false)
+const opening = ref(true)
+const idle = ref(false)
+const revealsOn = !reducedMotion()
+let idleTimer = null
+let stopReveals = () => {}
+let colorScheme = null
+
+function onScroll() {
+  scrolled.value = scroll.value.scrollTop > 40
+}
+
+function onPageSwap() {
+  scroll.value.scrollTop = 0
+  onScroll()
+}
+
+function wake() {
+  idle.value = false
+  clearTimeout(idleTimer)
+  if (shell.fullscreen) idleTimer = setTimeout(() => (idle.value = true), IDLE_MS)
+}
+
+watch(
+  () => shell.fullscreen,
+  () => wake()
+)
+
+watch(
+  () => shell.theme,
+  (theme) => (document.documentElement.dataset.theme = theme),
+  { immediate: true }
+)
+
+const syncColorScheme = () => (shell.systemLight = colorScheme.matches)
+
+function handleKeydown(event) {
+  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  if (event.key === 'Escape') {
+    if (shell.fullscreen) shell.fullscreen = false
+    else router.back()
+  } else if (event.key === 'f' || event.key === 'F') {
+    shell.fullscreen = !shell.fullscreen
+  } else if (!shell.fullscreen) {
+    return
+  } else if (event.key === 'ArrowLeft') {
+    shell.prevScene()
+  } else if (event.key === 'ArrowRight') {
+    shell.nextScene()
+  } else if (event.key === ' ') {
+    event.preventDefault()
+    shell.setSlideshow(!shell.slideshow)
+  }
+  wake()
 }
 
 onMounted(() => {
@@ -91,102 +217,26 @@ onMounted(() => {
     notificationStore.addNotification(messageKey, type, params, options)
   })
 
+  colorScheme = matchMedia('(prefers-color-scheme: light)')
+  syncColorScheme()
+  colorScheme.addEventListener('change', syncColorScheme)
+
+  shell.loadTheme()
+  shell.watchGameState()
+  shell.restartSlideshow()
+  server.startPolling()
+  stopReveals = startReveals(scroll.value)
+  setTimeout(() => (opening.value = false), OPENING_MS)
+
   window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeydown)
+  colorScheme?.removeEventListener('change', syncColorScheme)
+  clearTimeout(idleTimer)
+  stopReveals()
+  shell.stop()
+  server.stopPolling()
 })
 </script>
-
-<style scoped>
-.main-layout {
-  display: flex;
-  height: 100vh;
-  background-image: url('@res/img/bg/mainBG.webp');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center center;
-  font-family: Montserrat, sans-serif;
-  overflow: hidden;
-}
-
-nav {
-  margin: 0 10px;
-  width: 80px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px;
-  box-sizing: border-box;
-}
-
-nav a {
-  padding: 5px;
-  display: flex;
-  gap: 5px;
-  border-radius: 10px;
-  transition: background-color 0.3s;
-}
-
-.scroll-container {
-  height: 100vh;
-  width: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  position: relative;
-}
-
-.top-nav-link {
-  margin-top: 10%;
-}
-
-.bottom-nav-link {
-  margin-bottom: 10%;
-}
-
-.middle-nav-link {
-  margin-top: auto;
-  margin-bottom: auto;
-  border-radius: 15px;
-  border: solid 10px var(--arf-bg);
-  background-color: var(--arf-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.nav-link {
-  background-color: var(--arf-surface);
-}
-
-.nav-link:hover {
-  background-color: var(--arf-color-brand-orange-deep);
-}
-
-.nav-link.router-link-exact-active {
-  background-color: var(--arf-color-brand-orange-deep);
-}
-
-nav img {
-  width: 60px;
-  height: 60px;
-  border-radius: 10px;
-  transition: transform 0.3s;
-  transform: scale(0.85);
-}
-
-nav .nav-link:hover img {
-  transform: scale(0.925);
-}
-
-.v-separator {
-  width: 3px;
-  height: 75%;
-  border-radius: 30px;
-  background-color: #fff;
-  margin-top: auto;
-  margin-bottom: auto;
-}
-</style>

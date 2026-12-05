@@ -1,4 +1,4 @@
-import { shell } from 'electron'
+import { BrowserWindow, shell } from 'electron'
 import { handle } from '../ipc'
 import { isAllowedExternalUrl } from '../ipcValidation'
 import { logger } from '..'
@@ -24,4 +24,8 @@ export function registerUtilsManagerHandlers() {
   handle('open-discord', () => openExternalSafe(DISCORD_URL))
 
   handle('open-website', (event, url) => openExternalSafe(url))
+
+  // The window is frameless: the renderer draws its own minimize and close buttons.
+  handle('window-minimize', (event) => BrowserWindow.fromWebContents(event.sender)?.minimize())
+  handle('window-close', (event) => BrowserWindow.fromWebContents(event.sender)?.close())
 }

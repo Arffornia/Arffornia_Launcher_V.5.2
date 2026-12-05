@@ -17,10 +17,16 @@ test('boots and renders Home from mocked endpoints', async () => {
   const { app, window, errors, unexpected } = await launchApp(workDir)
   try {
     await expect(window).toHaveTitle('Arffornia Launcher')
-    await expect(window.locator('.mediumPlayBtn')).toBeVisible()
-    await expect(window.getByText('Newest Item')).toBeVisible()
-    await expect(window.getByText('Sale Item')).toBeVisible()
-    await expect(window.getByText('Best Seller Item')).toBeVisible()
+    await expect(window.locator('.lb-play')).toBeEnabled()
+    await expect(window.locator('.home-post').getByText('News Item')).toBeAttached()
+    await expect(window.locator('.lh-item').getByText('Newest Item')).toBeAttached()
+    await window.getByRole('button', { name: 'Deals of the week' }).click()
+    await expect(window.locator('.lh-item').getByText('Sale Item')).toBeAttached()
+    await window.getByRole('button', { name: 'Best sellers' }).click()
+    await expect(window.locator('.lh-item').getByText('Best Seller Item')).toBeAttached()
+    await expect(window.locator('.home-pl__plate').getByText('PlayerOne')).toBeAttached()
+    await expect(window.locator('.lh-friends li').getByText('PlayerOne')).toBeAttached()
+    await expect(window.locator('.lf-srv__on')).toHaveText('1 / 100')
     await shot(window, 'home')
     expect(errors).toEqual([])
     expect(unexpected).toEqual([])
@@ -38,7 +44,7 @@ test('navigates across the main routes', async () => {
     await shot(window, 'settings')
 
     for (const [href, name] of [
-      ['/highlight', 'highlight'],
+      ['/stages', 'stages'],
       ['/notification', 'notifications'],
       ['/shaders', 'shaders'],
       ['/', null]
@@ -47,14 +53,47 @@ test('navigates across the main routes', async () => {
       await expect(window).toHaveURL(new RegExp(`#${href.replace('/', '\\/')}$`))
       if (name) await shot(window, name)
     }
-    await expect(window.locator('.mediumPlayBtn')).toBeVisible()
+    await expect(window.locator('.lb-play')).toBeVisible()
 
-    await window.locator('a[href="#/profile/PlayerOne"]').click()
+    await window.locator('a.home-pl__plate[href="#/profile/PlayerOne"]').click()
     await expect(window).toHaveURL(/#\/profile\/PlayerOne$/)
     await shot(window, 'profile')
     expect(errors).toEqual([])
   } finally {
     await app.close()
+  }
+})
+
+test('the background goes full screen and comes back with Escape', async () => {
+  const { app, window, errors } = await launchApp(workDir)
+  try {
+    const frame = window.locator('.lf')
+    await window.locator('.lf-top [data-bg="full"]').click()
+    await expect(frame).toHaveClass(/is-full/)
+    await expect(window.locator('.lf-full__bar')).toBeVisible()
+    await window.keyboard.press('Escape')
+    await expect(frame).not.toHaveClass(/is-full/)
+    expect(errors).toEqual([])
+  } finally {
+    await app.close()
+  }
+})
+
+test('theme choice applies and persists across restarts', async () => {
+  let run = await launchApp(workDir)
+  try {
+    await run.window.locator('nav a[href="#/settings"]').click()
+    await run.window.locator('#theme-select').selectOption('light')
+    await expect(run.window.locator('html')).toHaveAttribute('data-theme', 'light')
+  } finally {
+    await run.app.close()
+  }
+
+  run = await launchApp(workDir)
+  try {
+    await expect(run.window.locator('html')).toHaveAttribute('data-theme', 'light')
+  } finally {
+    await run.app.close()
   }
 })
 

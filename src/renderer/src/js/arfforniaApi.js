@@ -33,22 +33,6 @@ export async function fetchPlayerProfile(pseudo) {
   }
 }
 
-export async function fetchBestPlayersByVote(size) {
-  try {
-    const response = await api.get(`${endpoint()}best_player_vote/${size}`)
-    return response.data
-  } catch (err) {
-    if (err.response && err.response.data) {
-      throw new Error(
-        err.response.data.error || 'An error occurred while fetching best players by vote.',
-        { cause: err }
-      )
-    } else {
-      throw new Error('An error occurred while fetching best players by vote.', { cause: err })
-    }
-  }
-}
-
 export async function fetchBestPlayersByPoint(size) {
   try {
     const response = await api.get(`${endpoint()}best_player_point/${size}`)
@@ -123,5 +107,21 @@ export async function fetchLauncherImages() {
     } else {
       throw new Error('An error occurred while fetching launcher images.', { cause: err })
     }
+  }
+}
+
+/**
+ * Latest news for the home page, in the UI language. Items without a title or a link are dropped.
+ * @returns {Promise<Array<{id: number, title: string, excerpt: string, image_url: string, published_at: string, url: string}>>}
+ */
+export async function fetchLatestNews(size) {
+  try {
+    const response = await api.get(`${endpoint()}news/latest/${size}`)
+    const items = Array.isArray(response.data) ? response.data : []
+    return items.filter(
+      (n) => n && typeof n.title === 'string' && n.title && typeof n.url === 'string' && n.url
+    )
+  } catch (err) {
+    throw new Error('An error occurred while fetching the latest news.', { cause: err })
   }
 }

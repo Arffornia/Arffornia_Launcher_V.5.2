@@ -6,11 +6,13 @@ import path from 'path'
 
 const RENDERER = path.resolve(__dirname, '../../../src/renderer/src')
 const TOKENS = path.join(RENDERER, 'assets/tokens.css')
+// ui.css and home.css are copied byte for byte from Arffornia_Website (public/css), like tokens.css.
+const SITE_CSS = path.join(RENDERER, 'assets/site')
 
 function styleFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) return styleFiles(full)
+    if (entry.isDirectory()) return full === SITE_CSS ? [] : styleFiles(full)
     return /\.(vue|css)$/.test(entry.name) && full !== TOKENS ? [full] : []
   })
 }

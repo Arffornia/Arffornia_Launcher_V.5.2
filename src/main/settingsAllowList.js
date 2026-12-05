@@ -2,6 +2,7 @@
 // settings file (credentials in particular) stays main-process only.
 
 const SUPPORTED_LANGS = ['en', 'fr']
+const THEMES = ['dark', 'light', 'system']
 
 /** @type {Record<string, (value: unknown) => boolean>} */
 export const RENDERER_SETTINGS = Object.freeze({
@@ -9,7 +10,8 @@ export const RENDERER_SETTINGS = Object.freeze({
   allocatedRam: (value) => {
     const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value
     return Number.isInteger(n) && n >= 1 && n <= 1024
-  }
+  },
+  theme: (value) => typeof value === 'string' && THEMES.includes(value)
 })
 
 /**

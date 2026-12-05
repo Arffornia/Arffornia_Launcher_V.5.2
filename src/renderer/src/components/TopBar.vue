@@ -1,64 +1,52 @@
 <template>
-  <div class="info-bar">
-    <img
-      class="info-btn"
-      src="@res/img/icon/internet/internet.png"
-      :alt="t('nav.website')"
-      :title="t('nav.website')"
-      @click="openWebsite"
-    />
-    <img
-      class="info-btn"
-      src="@res/img/icon/discord/discord.png"
-      :alt="t('nav.discord')"
-      :title="t('nav.discord')"
-      @click="openDiscord"
-    />
-    <ServerStatue />
-  </div>
+  <header class="lf-top">
+    <SceneControls />
+    <div class="lf-grp lf-links">
+      <button class="lf-link" :title="t('nav.website')" @click="openWebsite">
+        <img class="px" src="@res/img/icon/internet/globe.svg" alt="" />
+      </button>
+      <button class="lf-link" :title="t('nav.discord')" @click="openDiscord">
+        <img src="@res/img/icon/discord/discord.png" alt="" />
+      </button>
+      <span class="lf-link lf-srv" :title="serverTitle">
+        <img src="@res/img/icon/server/server.png" alt="" />
+        <b v-if="server.state === 'open'" class="lf-srv__on"
+          >{{ server.online }}<small>{{ t('server_status.of_max', { max: server.max }) }}</small></b
+        >
+        <b v-if="server.state === 'closed'" class="lf-srv__off">{{ t('server_status.closed') }}</b>
+      </span>
+    </div>
+    <div class="lf-grp lf-grp--win">
+      <button class="lf-win" :title="t('frame.window.minimize')" @click="minimize">
+        <svg viewBox="0 0 16 16"><path d="M3 8.5h10" /></svg>
+      </button>
+      <button class="lf-win lf-win--x" :title="t('frame.window.close')" @click="close">
+        <svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+      </button>
+    </div>
+  </header>
 </template>
 
 <script setup>
-import ServerStatue from '../components/ServerStatue.vue'
-import { currentEnvironment } from '../js/environment'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import SceneControls from './SceneControls.vue'
+import { useServerStore } from '../stores/serverStore'
+import { currentEnvironment } from '../js/environment'
 
 const { t } = useI18n()
+const server = useServerStore()
 
-function openDiscord() {
-  window.api.openDiscord()
-}
+const serverTitle = computed(() =>
+  server.state === 'open'
+    ? t('server_status.title_open', { online: server.online, max: server.max })
+    : server.state === 'closed'
+      ? t('server_status.title_closed')
+      : t('server_status.title_unknown')
+)
 
-function openWebsite() {
-  window.api.openWebsite(currentEnvironment().website)
-}
+const openDiscord = () => window.api.openDiscord()
+const openWebsite = () => window.api.openWebsite(currentEnvironment().website)
+const minimize = () => window.api.minimizeWindow()
+const close = () => window.api.closeWindow()
 </script>
-
-<style scoped>
-.info-bar {
-  transform: scale(0.73);
-  transform-origin: top right;
-
-  position: absolute;
-  top: 3%;
-  right: 3%;
-  border: solid 3px var(--arf-accent);
-  background-color: var(--arf-bg);
-  border-radius: 15px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-
-  padding: 0 20px;
-  z-index: 500;
-}
-
-.info-btn {
-  width: 30px;
-  height: 30%;
-}
-
-.info-btn:hover {
-  cursor: pointer;
-}
-</style>

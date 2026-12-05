@@ -102,8 +102,9 @@ describe('secretStore', () => {
 })
 
 describe('renderer settings allow-list', () => {
-  it('allows lang and allocatedRam only', () => {
+  it('allows lang, allocatedRam and theme only', () => {
     expect(isRendererSettingKey('lang')).toBe(true)
+    expect(isRendererSettingKey('theme')).toBe(true)
     expect(isRendererSettingKey('allocatedRam')).toBe(true)
     expect(isRendererSettingKey('refresh-token')).toBe(false)
     expect(isRendererSettingKey('__proto__')).toBe(false)
@@ -119,6 +120,8 @@ describe('renderer settings allow-list', () => {
     expect(isValidRendererSetting('allocatedRam', 0)).toBe(false)
     expect(isValidRendererSetting('allocatedRam', 1.5)).toBe(false)
     expect(isValidRendererSetting('allocatedRam', 'abc')).toBe(false)
+    expect(isValidRendererSetting('theme', 'light')).toBe(true)
+    expect(isValidRendererSetting('theme', 'neon')).toBe(false)
     expect(isValidRendererSetting('refresh-token', 'x')).toBe(false)
   })
 })
