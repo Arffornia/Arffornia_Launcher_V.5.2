@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { SCENES } from '../js/scenes'
+import { fromFlag, toFlag } from '../../../shared/defaults'
 
 export const SLIDE_INTERVAL_MS = 8000
 export const THEMES = ['dark', 'light', 'system']
@@ -14,12 +15,15 @@ export const useShellStore = defineStore('shell', () => {
   )
 
   const gameRunning = ref(false)
+  const animations = ref(true)
   const sceneIndex = ref(0)
   const slideshow = ref(true)
   const fullscreen = ref(false)
   // Bumped on every scene change, so the slideshow progress bar restarts.
   const slideTick = ref(0)
-  const slideRunning = computed(() => slideshow.value && !gameRunning.value)
+  // Videos, slideshow and Ken Burns stop while the game runs or when the player turned animations off.
+  const motionPaused = computed(() => gameRunning.value || !animations.value)
+  const slideRunning = computed(() => slideshow.value && !motionPaused.value)
   let timer = null
 
   function restartSlideshow() {
@@ -37,23 +41,56 @@ export const useShellStore = defineStore('shell', () => {
   const prevScene = () => showScene(sceneIndex.value - 1)
 
   function setSlideshow(on) {
-    slideshow.value = on
+    slideshow.value = !!on
     restartSlideshow()
+    return save('slideshow', toFlag(slideshow.value))
+  }
+
+  function setAnimations(on) {
+    animations.value = !!on
+    restartSlideshow()
+    return save('animations', toFlag(animations.value))
+  }
+
+  /** The player picked a background: it becomes the one the launcher opens with. */
+  function pickScene(index) {
+    showScene(index)
+    return save('scene', SCENES[sceneIndex.value].id)
+  }
+
+  function save(key, value) {
+    return Promise.resolve(window.api.saverSave(key, value)).catch((error) => {
+      window.api.logger('error', `Failed to save ${key}: ${error}`)
+      throw error
+    })
   }
 
   function setTheme(value) {
-    if (!THEMES.includes(value)) return
+    if (!THEMES.includes(value)) return Promise.resolve()
     themePref.value = value
-    window.api.saverSave('theme', value)
+    return save('theme', value)
   }
 
-  async function loadTheme() {
+  async function load(key) {
     try {
-      const saved = await window.api.saverLoad('theme')
-      if (THEMES.includes(saved)) themePref.value = saved
+      return await window.api.saverLoad(key)
     } catch (error) {
-      window.api.logger('error', `Failed to read the theme: ${error}`)
+      window.api.logger('error', `Failed to read ${key}: ${error}`)
+      return ''
     }
+  }
+
+  /** Theme, animations, slideshow and background saved by the player; '' means never set. */
+  async function loadPreferences() {
+    const [theme, anim, slides, scene] = await Promise.all(
+      ['theme', 'animations', 'slideshow', 'scene'].map(load)
+    )
+    if (THEMES.includes(theme)) themePref.value = theme
+    animations.value = fromFlag(anim, true)
+    slideshow.value = fromFlag(slides, true)
+    const savedScene = SCENES.findIndex((s) => s.id === scene)
+    if (savedScene >= 0) sceneIndex.value = savedScene
+    restartSlideshow()
   }
 
   function setGameRunning(running) {
@@ -83,6 +120,8 @@ export const useShellStore = defineStore('shell', () => {
     systemLight,
     theme,
     gameRunning,
+    animations,
+    motionPaused,
     sceneIndex,
     slideshow,
     fullscreen,
@@ -92,8 +131,10 @@ export const useShellStore = defineStore('shell', () => {
     nextScene,
     prevScene,
     setSlideshow,
+    setAnimations,
+    pickScene,
     setTheme,
-    loadTheme,
+    loadPreferences,
     setGameRunning,
     restartSlideshow,
     watchGameState,

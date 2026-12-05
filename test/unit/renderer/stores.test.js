@@ -13,7 +13,8 @@ const modrinth = vi.hoisted(() => ({
 vi.mock('../../../src/renderer/src/js/modrinthApi', () => ({ modrinthApi: modrinth }))
 
 const { useUserStore } = await import('../../../src/renderer/src/stores/userStore')
-const { useNotificationStore } = await import('../../../src/renderer/src/stores/notificationStore')
+const { useNotificationStore, TOAST_MS } =
+  await import('../../../src/renderer/src/stores/notificationStore')
 const { useShaderStore } = await import('../../../src/renderer/src/stores/shaderStore')
 
 let api
@@ -130,6 +131,38 @@ describe('notificationStore', () => {
     store.removeNotification(store.notifications[0].id)
 
     expect(store.notifications.map((n) => n.messageKey)).toEqual(['b'])
+  })
+
+  it('slides a message toast away after a while but keeps it listed', () => {
+    vi.useFakeTimers()
+    const store = useNotificationStore()
+    store.addNotification('a')
+
+    vi.advanceTimersByTime(TOAST_MS)
+
+    expect([store.notifications.length, store.toasts.length]).toEqual([1, 0])
+    vi.useRealTimers()
+  })
+
+  it('keeps an error toast on screen until it is closed', () => {
+    vi.useFakeTimers()
+    const store = useNotificationStore()
+    store.addNotification('a', 'error')
+
+    vi.advanceTimersByTime(TOAST_MS * 3)
+
+    expect(store.toasts).toHaveLength(1)
+    vi.useRealTimers()
+  })
+
+  it('clears every notification', () => {
+    const store = useNotificationStore()
+    store.addNotification('a')
+    store.addNotification('b', 'error')
+
+    store.clear()
+
+    expect(store.notifications).toEqual([])
   })
 
   it('ignores the removal of an unknown id', () => {

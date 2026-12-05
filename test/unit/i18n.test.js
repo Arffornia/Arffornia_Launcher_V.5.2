@@ -37,6 +37,24 @@ const flat = Object.fromEntries(
 )
 const namespaces = Object.keys(en)
 
+// t(`<prefix>${value}`) calls and every value they can take.
+const DYNAMIC_FAMILIES = {
+  'notification.type.': ['msg', 'update', 'error'],
+  'profile.state.': ['signed_out', 'not_found', 'error'],
+  'settings.display.themes.': ['dark', 'light', 'system'],
+  'scenes.': ['kiln', 'beehive', 'mill', 'workshop'],
+  'stages.state.': [
+    'signed_out.title',
+    'signed_out.text',
+    'no_progression.title',
+    'no_progression.text',
+    'error.title',
+    'error.text'
+  ],
+  'stages.status.': ['done', 'current', 'locked'],
+  'stages.milestone.': ['available', 'done', 'locked']
+}
+
 /** Collects quoted strings that look like translation keys ("<namespace>.<a>[.<b>...]"). */
 function referencedKeys() {
   const nsAlt = namespaces.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
@@ -96,7 +114,9 @@ describe('launcher i18n', () => {
       'stepKey', // GlobalProgressBar.vue: `progress.steps.${stepName}`, covered by the step test
       'performanceTag.labelKey', // ShaderCard.vue: literal keys checked above
       'props.messageKey', // Notification.vue: keys from addNotification, checked above
-      'hostLabelKey(' // always a hosts.* key, checked in hostLabels.test.js
+      'hostLabelKey(', // always a hosts.* key, checked in hostLabels.test.js
+      ...Object.keys(DYNAMIC_FAMILIES),
+      'profile.grades.' // guarded by te(): unknown grades show as sent by the API
     ]
     const offenders = []
     for (const file of sourceFiles(join(SRC, 'renderer'))) {
@@ -108,6 +128,16 @@ describe('launcher i18n', () => {
       }
     }
     expect(offenders).toEqual([])
+  })
+
+  it('has a label for every value of the dynamic key families', () => {
+    for (const [prefix, values] of Object.entries(DYNAMIC_FAMILIES)) {
+      for (const value of values) {
+        for (const locale of Object.keys(LOCALES)) {
+          expect(flat[locale][`${prefix}${value}`], `${locale}: ${prefix}${value}`).toBeTruthy()
+        }
+      }
+    }
   })
 
   it('has a label for every beta environment', () => {

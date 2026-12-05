@@ -78,7 +78,7 @@ describe('crash report modal', () => {
     textarea.dispatchEvent(new Event('input'))
 
     // Act
-    dialog().querySelector('.btn-primary').click()
+    dialog().querySelector('.ui-btn--primary').click()
     await flushPromises()
 
     // Assert
@@ -92,7 +92,7 @@ describe('crash report modal', () => {
     await crashed()
 
     // Act
-    dialog().querySelector('.btn-secondary').click()
+    dialog().querySelector('.ui-btn--ghost').click()
     await flushPromises()
 
     // Assert

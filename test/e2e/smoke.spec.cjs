@@ -40,7 +40,7 @@ test('navigates across the main routes', async () => {
   try {
     await window.locator('nav a[href="#/settings"]').click()
     await expect(window.locator('#page-title')).toBeVisible()
-    await expect(window.locator('#lang-select')).toBeVisible()
+    await expect(window.locator('[data-lang="fr"]')).toBeVisible()
     await shot(window, 'settings')
 
     for (const [href, name] of [
@@ -83,7 +83,7 @@ test('theme choice applies and persists across restarts', async () => {
   let run = await launchApp(workDir)
   try {
     await run.window.locator('nav a[href="#/settings"]').click()
-    await run.window.locator('#theme-select').selectOption('light')
+    await run.window.locator('[data-theme-choice="light"]').click()
     await expect(run.window.locator('html')).toHaveAttribute('data-theme', 'light')
   } finally {
     await run.app.close()
@@ -101,8 +101,8 @@ test('language choice persists across restarts', async () => {
   let run = await launchApp(workDir)
   try {
     await run.window.locator('nav a[href="#/settings"]').click()
-    await run.window.locator('#lang-select').selectOption('fr')
-    await expect(run.window.locator('#page-title')).toHaveText(/Paramètres/)
+    await run.window.locator('[data-lang="fr"]').click()
+    await expect(run.window.locator('#page-title')).toHaveText('Tes réglages')
   } finally {
     await run.app.close()
   }
@@ -110,8 +110,8 @@ test('language choice persists across restarts', async () => {
   run = await launchApp(workDir)
   try {
     await run.window.locator('nav a[href="#/settings"]').click()
-    await expect(run.window.locator('#page-title')).toHaveText(/Paramètres/)
-    await expect(run.window.locator('#lang-select')).toHaveValue('fr')
+    await expect(run.window.locator('#page-title')).toHaveText('Tes réglages')
+    await expect(run.window.locator('[data-lang="fr"]')).toHaveAttribute('aria-pressed', 'true')
   } finally {
     await run.app.close()
   }
@@ -131,6 +131,52 @@ test('allocated RAM persists across restarts', async () => {
   try {
     await run.window.locator('nav a[href="#/settings"]').click()
     await expect(run.window.locator('#ram-select')).toHaveValue('2')
+  } finally {
+    await run.app.close()
+  }
+})
+
+test('a new install preselects 6 GB and keeps the launcher open while playing', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await window.locator('nav a[href="#/settings"]').click()
+
+    await expect(window.locator('#ram-select')).toHaveValue(/^[1-6]$/)
+    const max = await window.locator('#ram-select option').count()
+    await expect(window.locator('#ram-select')).toHaveValue(String(Math.min(6, max)))
+    await expect(window.locator('#keep-open')).toBeChecked()
+  } finally {
+    await app.close()
+  }
+})
+
+test('game, display and background settings save at once and persist', async () => {
+  let run = await launchApp(workDir)
+  try {
+    const { window } = run
+    await window.locator('nav a[href="#/settings"]').click()
+    await window.locator('#keep-open').click()
+    await expect(window.locator('#keep-open').locator('xpath=..').locator('.ls-saved')).toHaveClass(
+      /is-on/
+    )
+    await window.locator('[data-scene="mill"]').click()
+    await expect(window.locator('[data-scene="mill"]')).toHaveAttribute('aria-checked', 'true')
+    await window.locator('#animations').click()
+    await expect(window.locator('.lf')).toHaveClass(/is-still/)
+    await expect(window.locator('#slideshow')).toBeDisabled()
+    await expect(window.locator('.lf-scene-layer video')).toHaveCount(0)
+  } finally {
+    await run.app.close()
+  }
+
+  run = await launchApp(workDir)
+  try {
+    const { window } = run
+    await expect(window.locator('.lf')).toHaveClass(/is-still/)
+    await window.locator('nav a[href="#/settings"]').click()
+    await expect(window.locator('#keep-open')).not.toBeChecked()
+    await expect(window.locator('#animations')).not.toBeChecked()
+    await expect(window.locator('[data-scene="mill"]')).toHaveAttribute('aria-checked', 'true')
   } finally {
     await run.app.close()
   }

@@ -1,13 +1,21 @@
 <template>
-  <transition name="fade" appear>
-    <div v-if="retry || (progress > 0 && progress < 1)" class="progress-container">
-      <div class="progress-bar">
-        <div class="progress-fill" :style="{ width: progress * 100 + '%' }"></div>
-        <div class="progress-text">
-          <span>{{ retry ? retryText : overallStatusText }}</span>
-          <span v-if="modStatusText" class="mod-status">{{ modStatusText }}</span>
-        </div>
+  <transition name="lg-slide" appear>
+    <div
+      v-if="retry || (progress > 0 && progress < 1)"
+      class="progress-container lg"
+      :class="{ 'is-retry': retry }"
+      role="progressbar"
+      :aria-valuenow="Math.floor(progress * 100)"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      :aria-valuetext="retry ? retryText : overallStatusText"
+    >
+      <div class="lg-cap">
+        <span class="lg-step">{{ retry ? retryText : stepLabel }}</span>
+        <span v-if="modStatusText" class="mod-status">{{ modStatusText }}</span>
+        <b v-if="!retry">{{ Math.floor(progress * 100) }} %</b>
       </div>
+      <div class="ui-bar lg-bar"><i :style="{ width: progress * 100 + '%' }"></i></div>
     </div>
   </transition>
 </template>
@@ -45,6 +53,11 @@ onBeforeUnmount(() => {
   unsubscribe?.()
 })
 
+const stepLabel = computed(() => {
+  const stepKey = `progress.steps.${stepName.value}`
+  return te(stepKey) ? t(stepKey) : stepName.value
+})
+
 const overallStatusText = computed(() => {
   // Step labels live in the locale files (progress.steps.<STEP_NAME>); main only sends the step name.
   const stepKey = `progress.steps.${stepName.value}`
@@ -66,54 +79,3 @@ const modStatusText = computed(() => {
   return ''
 })
 </script>
-
-<style scoped>
-.progress-container {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  background-color: transparent;
-  z-index: 999;
-}
-
-.progress-bar {
-  position: relative;
-  width: 100%;
-  height: 24px;
-  background-color: #1600208c;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background-color: var(--arf-accent);
-  transition: width 0.3s ease;
-}
-
-.progress-text {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  font-size: 13px;
-  font-weight: 550;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 15px;
-  box-sizing: border-box;
-  pointer-events: none;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-.mod-status {
-  max-width: 50%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
-}
-</style>

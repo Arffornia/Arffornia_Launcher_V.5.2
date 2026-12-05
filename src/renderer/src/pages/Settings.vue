@@ -1,183 +1,437 @@
 <template>
-  <div class="settings-content">
-    <p id="page-title" class="panel-surface">{{ t('settings.title') }}</p>
-    <div class="section-container">
-      <div class="section-box">
-        <p class="title">{{ t('settings.game.title') }}</p>
-        <div class="info">
-          <div class="info-list">
-            <div class="content">
-              {{ t('settings.game.ram') }}
-              <div class="container">
-                <div class="select">
-                  <select
-                    v-if="ramOptions.length"
-                    id="ram-select"
-                    v-model="selectedRAM"
-                    @change="onRamChangeEvent"
-                  >
-                    <option v-for="ram in ramOptions" :key="ram" :value="ram">
-                      {{ t('settings.game.ram_value', { amount: ram }) }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div class="content">
-              {{ t('settings.game.language') }}
-              <div class="select">
-                <select
-                  id="lang-select"
-                  v-model="userStore.selectedLang"
-                  @change="onLangChangeEvent"
-                >
-                  <option v-for="lang in userStore.availableLangs" :key="lang" :value="lang">
-                    {{ t(`languages.${lang}`) }}
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <div class="content">
-              {{ t('settings.game.logout') }}
-              <input
-                class="mediumBtn"
-                type="button"
-                :value="t('settings.game.logout_btn')"
-                @click="logoutMSEvent"
-              />
-            </div>
-          </div>
-        </div>
+  <div class="ui-wrap lp ls">
+    <div class="ui-sec-h" data-open>
+      <div>
+        <div class="ui-eyebrow">{{ t('settings.eyebrow') }}</div>
+        <h2 id="page-title" class="ui-h2">{{ t('settings.title') }}</h2>
       </div>
+      <p class="ls-autosave">{{ t('settings.autosave') }}</p>
+    </div>
 
-      <div class="section-box">
-        <p class="title">{{ t('settings.launcher.title') }}</p>
-        <div class="info">
-          <div class="info-list">
-            <div class="content">
-              {{ t('settings.launcher.theme.label') }}
-              <div class="select">
-                <select
-                  id="theme-select"
-                  :value="shell.themePref"
-                  @change="shell.setTheme($event.target.value)"
-                >
-                  <option v-for="option in themeOptions" :key="option.value" :value="option.value">
-                    {{ option.label }}
-                  </option>
-                </select>
-              </div>
-            </div>
+    <nav class="ls-jump" data-open :aria-label="t('settings.jump')">
+      <button
+        v-for="group in groups"
+        :key="group.id"
+        class="ui-chip"
+        :aria-pressed="String(activeGroup === group.id)"
+        @click="jump(group.id)"
+      >
+        {{ group.label }}
+      </button>
+    </nav>
 
-            <div class="content">
-              {{ t('settings.launcher.game_file') }}
-              <input
-                class="mediumBtn"
-                type="button"
-                :value="t('settings.launcher.game_file_btn')"
-                @click="openLocalGameFileEvent"
-              />
-            </div>
+    <div class="lp-grid">
+      <section id="set-game" class="ui-panel lp-card" data-open aria-labelledby="set-game-h">
+        <h3 id="set-game-h" class="ui-h3">{{ t('settings.game.title') }}</h3>
 
-            <div class="content">
-              {{ t('settings.launcher.launcher_version') }}
-              <p v-if="beta" id="launcherVersion">
-                {{ t('settings.launcher.version_value_beta', { version: launcherVersion }) }}
-              </p>
-              <p v-else id="launcherVersion">
-                {{ t('settings.launcher.version_value', { version: launcherVersion }) }}
-              </p>
-            </div>
-          </div>
-          <p id="minecraftDisclaimer">{{ t('settings.launcher.disclaimer') }}</p>
+        <div class="lp-row">
+          <label class="lp-row__txt" for="ram-select">
+            {{ t('settings.game.ram') }}
+            <small>{{ ramHint }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'ram'" />
+            <select
+              v-if="ramOptions.length"
+              id="ram-select"
+              v-model.number="selectedRAM"
+              class="lp-select"
+              @change="saveRam"
+            >
+              <option v-for="ram in ramOptions" :key="ram" :value="ram">
+                {{
+                  ram === recommendedRAM
+                    ? t('settings.game.ram_recommended', { amount: ram })
+                    : t('settings.game.ram_value', { amount: ram })
+                }}
+              </option>
+            </select>
+          </span>
         </div>
-      </div>
-
-      <!-- Beta builds only (spec 016): which server, website API and mod list the game uses. -->
-      <div v-if="beta" class="section-box">
-        <p class="title">{{ t('settings.environment.title') }}</p>
-        <div class="info">
-          <div class="info-list">
-            <div class="content">
-              {{ t('settings.environment.label') }}
-              <div class="select">
-                <select
-                  id="env-select"
-                  v-model="selectedEnvironment"
-                  @change="onEnvironmentChangeEvent"
-                >
-                  <option
-                    v-for="env in ENVIRONMENTS"
-                    :key="env.id"
-                    :value="env.id"
-                    :disabled="!env.enabled"
-                  >
-                    {{ t(`settings.environment.${env.id}`) }}
-                  </option>
-                </select>
-              </div>
-            </div>
-          </div>
-          <p id="environmentHint">{{ t('settings.environment.hint') }}</p>
+        <div v-if="totalRAM" class="ls-ram" aria-hidden="true">
+          <div class="ui-bar"><i :style="{ width: `${ramShare}%` }"></i></div>
+          <span>{{ t('settings.game.ram_share', { used: selectedRAM, total: totalRAM }) }}</span>
         </div>
-      </div>
+
+        <div class="lp-row">
+          <label class="lp-row__txt" for="keep-open">
+            {{ t('settings.game.keep_open') }}
+            <small>{{
+              keepOpen ? t('settings.game.keep_open_on') : t('settings.game.keep_open_off')
+            }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'keepOpen'" />
+            <input
+              id="keep-open"
+              v-model="keepOpen"
+              type="checkbox"
+              role="switch"
+              class="ui-switch"
+              @change="saveKeepOpen"
+            />
+          </span>
+        </div>
+      </section>
+
+      <section id="set-display" class="ui-panel lp-card" data-open aria-labelledby="set-display-h">
+        <h3 id="set-display-h" class="ui-h3">{{ t('settings.display.title') }}</h3>
+
+        <div class="lp-row" role="group" aria-labelledby="set-lang-l">
+          <span id="set-lang-l" class="lp-row__txt">
+            {{ t('settings.display.language') }}
+            <small>{{ t('settings.display.language_hint') }}</small>
+          </span>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'lang'" />
+            <span class="lp-chips">
+              <button
+                v-for="lang in userStore.availableLangs"
+                :key="lang"
+                class="ui-chip"
+                :data-lang="lang"
+                :lang="lang"
+                :aria-pressed="String(userStore.selectedLang === lang)"
+                @click="chooseLang(lang)"
+              >
+                {{ t(`languages.${lang}`) }}
+              </button>
+            </span>
+          </span>
+        </div>
+
+        <div class="lp-row" role="group" aria-labelledby="set-theme-l">
+          <span id="set-theme-l" class="lp-row__txt">
+            {{ t('settings.display.theme') }}
+            <small>{{ themeHint }}</small>
+          </span>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'theme'" />
+            <span class="lp-chips">
+              <button
+                v-for="option in THEMES"
+                :key="option"
+                class="ui-chip"
+                :data-theme-choice="option"
+                :aria-pressed="String(shell.themePref === option)"
+                @click="chooseTheme(option)"
+              >
+                {{ t(`settings.display.themes.${option}`) }}
+              </button>
+            </span>
+          </span>
+        </div>
+
+        <div class="lp-row">
+          <label class="lp-row__txt" for="animations">
+            {{ t('settings.display.animations') }}
+            <small>{{
+              shell.animations
+                ? t('settings.display.animations_on')
+                : t('settings.display.animations_off')
+            }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'animations'" />
+            <input
+              id="animations"
+              type="checkbox"
+              role="switch"
+              class="ui-switch"
+              :checked="shell.animations"
+              @change="toggle('animations', () => shell.setAnimations($event.target.checked))"
+            />
+          </span>
+        </div>
+      </section>
+
+      <section
+        id="set-background"
+        class="ui-panel lp-card lp-wide"
+        data-open
+        aria-labelledby="set-background-h"
+      >
+        <h3 id="set-background-h" class="ui-h3">{{ t('settings.background.title') }}</h3>
+
+        <div class="lp-row">
+          <label class="lp-row__txt" for="slideshow">
+            {{ t('settings.background.slideshow') }}
+            <small>{{ slideshowHint }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'slideshow'" />
+            <input
+              id="slideshow"
+              type="checkbox"
+              role="switch"
+              class="ui-switch"
+              :checked="shell.slideshow"
+              :disabled="!shell.animations"
+              @change="toggle('slideshow', () => shell.setSlideshow($event.target.checked))"
+            />
+          </span>
+        </div>
+
+        <div class="lp-bgs" role="radiogroup" :aria-label="t('settings.background.pick')">
+          <button
+            v-for="(scene, index) in SCENES"
+            :key="scene.id"
+            class="lp-bg"
+            role="radio"
+            :data-scene="scene.id"
+            :aria-checked="String(shell.sceneIndex === index)"
+            :class="{ 'is-on': shell.sceneIndex === index }"
+            @click="pick(index)"
+          >
+            <img :src="sceneMedia(scene, shell.theme).image" alt="" />
+            <i v-if="shell.sceneIndex === index" class="lp-bg__now">{{
+              t('settings.background.current')
+            }}</i>
+            <i v-if="!scene.photo" class="lp-bg__kind">{{ t('settings.background.animated') }}</i>
+            <span>{{ t(`scenes.${scene.id}`) }}</span>
+          </button>
+        </div>
+        <p class="lp-foot">
+          <SavedMark :on="flash === 'scene'" />{{ t('settings.background.hint') }}
+        </p>
+      </section>
+
+      <section id="set-account" class="ui-panel lp-card" data-open aria-labelledby="set-account-h">
+        <h3 id="set-account-h" class="ui-h3">{{ t('settings.account.title') }}</h3>
+        <div class="ls-account">
+          <span class="ls-account__head">
+            <McPlayer :name="userStore.username || undefined" :px="5" />
+          </span>
+          <span class="ls-account__who">
+            <b>{{ userStore.isAuth ? userStore.username : t('settings.account.signed_out') }}</b>
+            <small>{{
+              userStore.isAuth
+                ? t('settings.account.microsoft')
+                : t('settings.account.signed_out_hint')
+            }}</small>
+          </span>
+        </div>
+        <div class="lp-actions">
+          <button
+            v-if="userStore.isAuth"
+            id="logout-btn"
+            class="ui-btn ui-btn--ghost ui-btn--sm"
+            @click="logout"
+          >
+            {{ t('settings.account.logout') }}
+          </button>
+          <button v-else class="ui-btn ui-btn--primary ui-btn--sm" @click="userStore.login()">
+            {{ t('settings.account.login') }}
+          </button>
+        </div>
+      </section>
+
+      <section id="set-storage" class="ui-panel lp-card" data-open aria-labelledby="set-storage-h">
+        <h3 id="set-storage-h" class="ui-h3">{{ t('settings.storage.title') }}</h3>
+        <div class="lp-row">
+          <span class="lp-row__txt">
+            {{ t('settings.storage.game_dir') }}
+            <small>{{ t('settings.storage.game_dir_hint') }}</small>
+          </span>
+          <button id="open-game-dir" class="ui-btn ui-btn--ghost ui-btn--sm" @click="openGameDir">
+            {{ t('settings.storage.open') }}
+          </button>
+        </div>
+        <div class="lp-row">
+          <span class="lp-row__txt">
+            {{ t('settings.storage.shaders_dir') }}
+            <small>{{ t('settings.storage.shaders_dir_hint') }}</small>
+          </span>
+          <button class="ui-btn ui-btn--ghost ui-btn--sm" @click="openShaders">
+            {{ t('settings.storage.open') }}
+          </button>
+        </div>
+        <p class="lp-foot">{{ t('settings.storage.crash_hint') }}</p>
+      </section>
+
+      <section
+        v-if="beta"
+        id="set-beta"
+        class="ui-panel lp-card lp-wide"
+        data-open
+        aria-labelledby="set-beta-h"
+      >
+        <h3 id="set-beta-h" class="ui-h3">{{ t('settings.environment.title') }}</h3>
+        <div class="lp-row">
+          <label class="lp-row__txt" for="env-select">
+            {{ t('settings.environment.label') }}
+            <small>{{ t('settings.environment.hint') }}</small>
+          </label>
+          <select
+            id="env-select"
+            v-model="selectedEnvironment"
+            class="lp-select"
+            @change="onEnvironmentChange"
+          >
+            <option
+              v-for="env in ENVIRONMENTS"
+              :key="env.id"
+              :value="env.id"
+              :disabled="!env.enabled"
+            >
+              {{ t(`settings.environment.${env.id}`) }}
+            </option>
+          </select>
+        </div>
+      </section>
+
+      <section
+        id="set-about"
+        class="ui-panel ui-panel--lines lp-card lp-wide"
+        data-open
+        aria-labelledby="set-about-h"
+      >
+        <h3 id="set-about-h" class="ui-h3">{{ t('settings.about.title') }}</h3>
+        <div class="ls-about">
+          <img class="ls-about__logo" :src="logo" alt="" />
+          <div class="ls-about__txt">
+            <b id="launcherVersion">{{
+              beta
+                ? t('settings.about.version_beta', { version: launcherVersion })
+                : t('settings.about.version', { version: launcherVersion })
+            }}</b>
+            <small>{{ t('settings.about.tagline') }}</small>
+          </div>
+          <span class="lp-actions">
+            <button class="ui-btn ui-btn--ghost ui-btn--sm" @click="openWebsite">
+              {{ t('settings.about.website') }}
+            </button>
+            <button class="ui-btn ui-btn--ghost ui-btn--sm" @click="openDiscord">
+              {{ t('settings.about.discord') }}
+            </button>
+          </span>
+        </div>
+        <p id="minecraftDisclaimer" class="lp-foot">{{ t('settings.about.disclaimer') }}</p>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
-import { useUserStore } from '../stores/userStore'
-import { useShellStore } from '../stores/shellStore'
-
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import McPlayer from '../components/McPlayer.vue'
+import SavedMark from '../components/SavedMark.vue'
+import { useUserStore } from '../stores/userStore'
+import { THEMES, useShellStore } from '../stores/shellStore'
+import { SCENES, sceneMedia } from '../js/scenes'
 import { ENVIRONMENTS, buildVersion, isBeta } from '../../../shared/channel'
+import { DEFAULT_RAM_GB, fromFlag, toFlag } from '../../../shared/defaults'
 import { currentEnvironment } from '../js/environment'
+import logo from '@res/img/Crafting_Table.png'
+
+const FLASH_MS = 1800
 
 const { t, locale } = useI18n()
+const userStore = useUserStore()
+const shell = useShellStore()
 
 const launcherVersion = buildVersion()
 const beta = isBeta()
 const selectedEnvironment = ref(currentEnvironment().id)
 
 const totalRAM = ref(0)
-const ramOptions = ref([])
-const selectedRAM = ref(5)
+const maxRAM = ref(0)
+const selectedRAM = ref(DEFAULT_RAM_GB)
+const keepOpen = ref(true)
+const flash = ref(null)
+let flashTimer = null
 
-const userStore = useUserStore()
-const shell = useShellStore()
-const themeOptions = computed(() => [
-  { value: 'dark', label: t('settings.launcher.theme.dark') },
-  { value: 'light', label: t('settings.launcher.theme.light') },
-  { value: 'system', label: t('settings.launcher.theme.system') }
+const ramOptions = computed(() => Array.from({ length: maxRAM.value }, (_, i) => i + 1))
+const recommendedRAM = computed(() => Math.min(DEFAULT_RAM_GB, maxRAM.value || DEFAULT_RAM_GB))
+const ramShare = computed(() =>
+  totalRAM.value ? Math.min(100, Math.round((selectedRAM.value / totalRAM.value) * 100)) : 0
+)
+const ramHint = computed(() =>
+  totalRAM.value
+    ? t('settings.game.ram_hint_pc', { total: totalRAM.value, amount: recommendedRAM.value })
+    : t('settings.game.ram_hint', { amount: recommendedRAM.value })
+)
+const themeHint = computed(() =>
+  shell.themePref === 'system'
+    ? t('settings.display.theme_system_hint', {
+        current: t(`settings.display.themes.${shell.theme}`).toLowerCase()
+      })
+    : t('settings.display.theme_hint')
+)
+const slideshowHint = computed(() =>
+  !shell.animations
+    ? t('settings.background.slideshow_still')
+    : shell.slideshow
+      ? t('settings.background.slideshow_on')
+      : t('settings.background.slideshow_off')
+)
+
+const groups = computed(() => [
+  { id: 'set-game', label: t('settings.game.title') },
+  { id: 'set-display', label: t('settings.display.title') },
+  { id: 'set-background', label: t('settings.background.title') },
+  { id: 'set-account', label: t('settings.account.title') },
+  { id: 'set-storage', label: t('settings.storage.title') },
+  ...(beta ? [{ id: 'set-beta', label: t('settings.environment.title') }] : []),
+  { id: 'set-about', label: t('settings.about.title') }
 ])
+const activeGroup = ref('set-game')
+let scroller = null
 
-onMounted(async () => {
-  await initRam()
-})
+function showSaved(key) {
+  flash.value = key
+  clearTimeout(flashTimer)
+  flashTimer = setTimeout(() => (flash.value = null), FLASH_MS)
+}
 
-async function initRam() {
-  const savedSelectedRam = Number(await window.api.saverLoad('allocatedRam'))
+async function saved(key, action) {
+  try {
+    await action()
+    showSaved(key)
+  } catch (error) {
+    window.api.logger('error', `Failed to save the ${key} setting: ${error}`)
+  }
+}
 
-  totalRAM.value = await window.api.getTotalRAM()
-  const maxRAM = await window.api.getMaxAllocatableRAM()
-  ramOptions.value = Array.from({ length: maxRAM }, (_, i) => i + 1)
+const toggle = (key, action) => saved(key, action)
+const saveRam = () => saved('ram', () => window.api.saverSave('allocatedRam', selectedRAM.value))
+const saveKeepOpen = () =>
+  saved('keepOpen', () => window.api.saverSave('keepLauncherOpen', toFlag(keepOpen.value)))
+const chooseTheme = (value) => saved('theme', () => shell.setTheme(value))
+const pick = (index) => saved('scene', () => shell.pickScene(index))
 
+function chooseLang(lang) {
+  if (userStore.selectedLang === lang) return
+  userStore.setLang(locale, lang)
+  showSaved('lang')
+}
+
+function jump(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+async function loadRam() {
+  const [saved, total, max] = await Promise.all([
+    window.api.saverLoad('allocatedRam'),
+    window.api.getTotalRAM(),
+    window.api.getMaxAllocatableRAM()
+  ])
+  totalRAM.value = total
+  maxRAM.value = max
   // Same rule as the main process: saved value (or default), capped by what the system allows.
-  const wanted =
-    Number.isInteger(savedSelectedRam) && savedSelectedRam >= 1
-      ? savedSelectedRam
-      : selectedRAM.value
-  selectedRAM.value = Math.min(wanted, maxRAM)
+  const wanted = Number(saved)
+  selectedRAM.value = Math.min(
+    Number.isInteger(wanted) && wanted >= 1 ? wanted : DEFAULT_RAM_GB,
+    max
+  )
 }
 
-const onLangChangeEvent = () => {
-  userStore.setLang(locale, userStore.selectedLang)
+async function loadKeepOpen() {
+  keepOpen.value = fromFlag(await window.api.saverLoad('keepLauncherOpen'), true)
 }
 
-async function onEnvironmentChangeEvent() {
+async function onEnvironmentChange() {
   try {
     await window.api.setEnvironment(selectedEnvironment.value)
   } catch {
@@ -185,156 +439,41 @@ async function onEnvironmentChangeEvent() {
   }
 }
 
-const onRamChangeEvent = () => {
-  window.api.saverSave('allocatedRam', selectedRAM.value)
+const openGameDir = () => window.api.openLocalGameFile()
+const openShaders = () => window.api.openShaderpacksFolder()
+const openDiscord = () => window.api.openDiscord()
+
+function openWebsite() {
+  window.api.openWebsite(currentEnvironment().website)
 }
 
-function openLocalGameFileEvent() {
-  window.api.openLocalGameFile()
-}
-
-function logoutMSEvent() {
+function logout() {
   window.api.logoutMS()
   userStore.logout()
 }
+
+function followScroll() {
+  const top = scroller.getBoundingClientRect().top + 120
+  const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4
+  const ids = groups.value.map((g) => g.id)
+  if (atBottom) return (activeGroup.value = ids[ids.length - 1])
+  activeGroup.value =
+    ids.filter((id) => document.getElementById(id)?.getBoundingClientRect().top <= top).pop() ??
+    ids[0]
+}
+
+onMounted(async () => {
+  scroller = document.querySelector('.lf-scroll')
+  scroller?.addEventListener('scroll', followScroll, { passive: true })
+  try {
+    await Promise.all([loadRam(), loadKeepOpen()])
+  } catch (error) {
+    window.api.logger('error', `Failed to read the settings: ${error}`)
+  }
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(flashTimer)
+  scroller?.removeEventListener('scroll', followScroll)
+})
 </script>
-
-<style scoped>
-select {
-  /* Reset Select */
-  appearance: none;
-  outline: 10px red;
-  border: 0;
-  box-shadow: none;
-  /* Personalize */
-  flex: 1;
-  padding: 0 1em;
-  color: #fff;
-  font-weight: 700;
-  font-size: 100%;
-  background-color: #2c3e50;
-  background-image: none;
-  cursor: pointer;
-}
-
-/* Custom Select wrapper */
-.select {
-  position: relative;
-  display: flex;
-  width: 10em;
-  height: 3em;
-  border-radius: 7px;
-  overflow: hidden;
-  border: 2px solid transparent;
-}
-
-.select:hover {
-  transition: 0.25s all ease;
-  border: 2px solid var(--arf-color-state-warning);
-}
-
-/* Arrow */
-.select::after {
-  content: '\25BC';
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 1em;
-  background-color: #34495e;
-  transition: 0.25s all ease;
-  pointer-events: none;
-}
-
-/* Transition */
-.select:hover::after {
-  color: var(--arf-color-state-warning);
-}
-
-#page-title {
-  font-size: 250%;
-  font-weight: 800;
-  display: inline-block;
-  padding: 0 25px;
-  margin: 50px 0px 10px 0px;
-}
-
-#minecraftDisclaimer {
-  margin-top: 12px;
-  font-size: 0.75em;
-  opacity: 0.7;
-}
-
-#environmentHint {
-  opacity: 0.7;
-  font-size: 0.85em;
-}
-
-#launcherVersion {
-  font-weight: 700;
-  font-size: 125%;
-  color: var(--arf-accent);
-}
-
-.info-list {
-  padding-left: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.info-list .content {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.info-list .content::before {
-  content: '⮚';
-}
-
-.section-container {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-}
-
-.settings-content {
-  padding: 0em 2em;
-  color: #fff;
-}
-
-.section-box {
-  padding: 20px 25px;
-  border: solid 3px var(--arf-accent);
-  border-radius: 10px;
-  background-color: #160020d1;
-}
-
-.section-box .title {
-  font-weight: 700;
-  font-size: 175%;
-  margin: 0px 0px 35px 0px;
-}
-
-.mediumBtn {
-  height: 50px;
-  font-weight: 1000;
-  min-width: 200px;
-  font-size: 125%;
-  border-radius: 5px;
-  padding: 2px 10px;
-  transition: 0.3s all ease;
-  background-color: var(--arf-accent);
-  display: block;
-  outline: none;
-  border: none;
-  width: fit-content;
-  color: white;
-}
-
-.mediumBtn:hover {
-  font-size: 140%;
-  box-shadow: 0px 15px 20px color-mix(in srgb, var(--arf-accent) 59.2%, transparent);
-  transform: translateY(-3px);
-}
-</style>

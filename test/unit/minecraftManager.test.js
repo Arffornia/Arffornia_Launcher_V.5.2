@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
   sent: [],
   notifications: [],
   allocatedRam: '',
+  keepLauncherOpen: '',
+  window: null,
   totalGb: 16,
   splash: { watch: vi.fn(), hide: vi.fn() },
   openLaunchSplash: vi.fn(),
@@ -24,15 +26,17 @@ vi.mock('../../src/main/index.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
   addNotification: (message, type, params = {}, options = {}) =>
     m.notifications.push({ message, type, params, options }),
-  getMainWindow: () => ({
-    webContents: { send: (channel, data) => m.sent.push({ channel, data }) }
-  })
+  getMainWindow: () => m.window
 }))
 vi.mock('../../src/main/ipc', () => ({ handle: vi.fn() }))
 vi.mock('../../src/main/launchSplash', () => ({ openLaunchSplash: m.openLaunchSplash }))
 vi.mock('../../src/main/user', () => ({ default: { getLang: () => 'fr' } }))
 vi.mock('../../src/main/ipcHandlers/nexusSaverHandler', () => ({
-  saver: { load: vi.fn(async (key) => (key === 'allocatedRam' ? m.allocatedRam : '')) }
+  saver: {
+    load: vi.fn(async (key) =>
+      key === 'allocatedRam' ? m.allocatedRam : key === 'keepLauncherOpen' ? m.keepLauncherOpen : ''
+    )
+  }
 }))
 vi.mock('os', async (importOriginal) => {
   const real = await importOriginal()
@@ -93,6 +97,15 @@ beforeEach(async () => {
   m.launchResult = null
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
+  m.keepLauncherOpen = ''
+  let minimized = false
+  m.window = {
+    webContents: { send: (channel, data) => m.sent.push({ channel, data }) },
+    isDestroyed: () => false,
+    isMinimized: () => minimized,
+    minimize: vi.fn(() => (minimized = true)),
+    restore: vi.fn(() => (minimized = false))
+  }
   m.totalGb = 16
   m.launchMSAuth.mockReset()
   m.downloadNeoforge.mockClear()
@@ -107,6 +120,27 @@ const runningStates = () =>
   m.sent.filter((s) => s.channel === 'gameRunningState').map((s) => s.data.isRunning)
 
 describe('launchMC', () => {
+  it('keeps the launcher open while playing when nothing is saved', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+
+    await launchMC()
+
+    expect(m.window.minimize).not.toHaveBeenCalled()
+  })
+
+  it('minimizes the launcher when the game starts and restores it when the game exits, if asked', async () => {
+    m.keepLauncherOpen = 'off'
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+
+    await launchMC()
+    expect(m.window.minimize).toHaveBeenCalledTimes(1)
+    m.clients[0].emit('close', 0)
+
+    expect(m.window.restore).toHaveBeenCalledTimes(1)
+  })
+
   it('aborts before any download when login fails', async () => {
     m.launchMSAuth.mockResolvedValue(null)
     await launchMC()

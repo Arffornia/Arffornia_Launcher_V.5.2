@@ -93,12 +93,18 @@
     "next": "Next highlight"
   },
   "notifications_page": {
-    "title": "Notifications",
-    "empty": "You have no notifications."
+    "eyebrow": "Notifications",
+    "title": "What happened",
+    "empty": "Nothing new for now. Messages from the launcher will show up here.",
+    "clear": "Clear all"
   },
   "notification": {
-    "icon_alt": "Notification icon",
-    "retry": "Retry"
+    "retry": "Retry",
+    "type": {
+      "msg": "Info",
+      "update": "Update",
+      "error": "Problem"
+    }
   },
   "notifications": {
     "game_already_running": "The game is already running!",
@@ -144,33 +150,79 @@
     }
   },
   "settings": {
-    "title": "Settings: ",
+    "eyebrow": "Settings",
+    "title": "Your settings",
+    "autosave": "Every change is saved right away.",
+    "jump": "Go to a section",
+    "saved": "Saved",
     "game": {
-      "title": "Game settings: ",
-      "ram": "Allocated RAM:",
+      "title": "Game",
+      "ram": "Allocated memory",
       "ram_value": "{amount} GB",
-      "language": "Launcher language:",
-      "logout": "Log out from your Minecraft account:",
-      "logout_btn": "Log out"
+      "ram_recommended": "{amount} GB (recommended)",
+      "ram_hint": "{amount} GB suits most PCs.",
+      "ram_hint_pc": "Your PC has {total} GB. {amount} GB suits most PCs.",
+      "ram_share": "{used} GB of {total} GB for the game",
+      "keep_open": "Keep the launcher open while playing",
+      "keep_open_on": "The launcher stays open next to the game.",
+      "keep_open_off": "The launcher minimizes when the game starts and comes back when you quit."
     },
-    "launcher": {
-      "title": "Launcher settings: ",
-      "game_file": "Game files",
-      "game_file_btn": "Open",
-      "launcher_version": "Launcher version:",
-      "version_value": "Alpha {version}",
-      "disclaimer": "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.",
-      "version_value_beta": "Beta {version}",
-      "theme": {
-        "label": "Theme:",
+    "display": {
+      "title": "Display",
+      "language": "Language",
+      "language_hint": "The language of the launcher and of the game loading screen.",
+      "theme": "Theme",
+      "theme_hint": "Dark or light, for the whole launcher.",
+      "theme_system_hint": "Follows your computer's setting (right now: {current}).",
+      "themes": {
         "dark": "Dark",
         "light": "Light",
         "system": "System"
-      }
+      },
+      "animations": "Animations",
+      "animations_on": "Animated backgrounds, transitions and hover effects.",
+      "animations_off": "Still background: no video, slideshow or transition."
+    },
+    "background": {
+      "title": "Background",
+      "slideshow": "Change the background automatically",
+      "slideshow_on": "A new background every 8 seconds.",
+      "slideshow_off": "The chosen background stays.",
+      "slideshow_still": "Unavailable while animations are off.",
+      "pick": "Pick the background",
+      "current": "Current",
+      "animated": "Animated",
+      "hint": "Click a background to show it. The launcher will open on it next time."
+    },
+    "account": {
+      "title": "Account",
+      "microsoft": "Signed in with your Microsoft account.",
+      "signed_out": "Not signed in",
+      "signed_out_hint": "Sign in to play and see your progress.",
+      "logout": "Sign out",
+      "login": "Sign in"
+    },
+    "storage": {
+      "title": "Storage and troubleshooting",
+      "game_dir": "Game folder",
+      "game_dir_hint": "Mods, worlds, screenshots and game logs.",
+      "shaders_dir": "Shaders folder",
+      "shaders_dir_hint": "To add a shader pack by hand.",
+      "open": "Open",
+      "crash_hint": "If the game crashes, the launcher offers to send the report to the team."
+    },
+    "about": {
+      "title": "About",
+      "version": "Launcher Alpha {version}",
+      "version_beta": "Launcher Beta {version}",
+      "tagline": "The official launcher of the Arffornia server.",
+      "website": "Website",
+      "discord": "Discord",
+      "disclaimer": "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
     },
     "environment": {
-      "title": "Environment: ",
-      "label": "Game environment:",
+      "title": "Environment",
+      "label": "Game environment",
       "hint": "Changing it restarts the launcher. Staging and Test slot play on the staging website and the test server.",
       "production": "Production",
       "staging": "Staging",
@@ -178,54 +230,59 @@
     }
   },
   "shaders": {
-    "title": "Shaders Manager",
-    "subtitle": "Customize your graphics with high-performance shaderpacks",
-    "open_folder": "📂 Open Folder",
-    "sort_label": "Sort by:",
-    "sort_downloads": "🔥 Most Popular",
-    "sort_follows": "⭐ Most Liked",
-    "sort_updated": "🕒 Recently Updated",
+    "eyebrow": "Shaders",
+    "title": "Make your world shine",
+    "subtitle": "Shader packs change the light, water and sky in game. Pick one, it is active the next time you play.",
+    "open_folder": "Open the folder",
+    "sort_label": "Sort by",
+    "sort_downloads": "Most popular",
+    "sort_follows": "Most liked",
+    "sort_updated": "Recently updated",
     "search_btn": "Search",
-    "prev_page": "‹ Previous",
-    "next_page": "Next ›",
+    "prev_page": "← Previous",
+    "next_page": "Next →",
     "page_indicator": "Page {current} of {total}",
     "tabs": {
-      "featured": "⭐ Our Selection",
-      "catalog": "🔍 All Shaders",
-      "installed": "📦 Installed Shaders",
-      "installed_count": "📦 Installed Shaders ({count})"
+      "label": "Shader lists",
+      "featured": "Our picks",
+      "catalog": "All shaders",
+      "installed": "Installed"
     },
-    "search_placeholder": "Search shaders on Modrinth...",
-    "active": "Active",
+    "search_placeholder": "Search a shader on Modrinth",
     "activate": "Activate",
-    "deactivate": "Deactivate",
+    "deactivate": "Turn off",
     "download": "Install",
     "delete": "Uninstall",
-    "update_now": "🔄 Update Now",
-    "active_check": "Active ✓",
-    "installed_badge": "Installed",
+    "update_now": "Update",
+    "active_check": "Active",
+    "downloading": "Downloading",
+    "details": "Details →",
     "badge": {
-      "update_available": "🔄 UPDATE AVAILABLE",
-      "active": "● ACTIVE",
-      "installed": "INSTALLED",
-      "featured": "Featured"
+      "update_available": "Update",
+      "active": "Active",
+      "installed": "Installed",
+      "featured": "Our pick"
     },
     "perf": {
-      "heavy": "🔥 Demanding",
-      "fps": "⚡ FPS Friendly",
-      "balanced": "⚖️ Balanced"
+      "heavy": "Demanding",
+      "fps": "Light",
+      "balanced": "Balanced"
     },
     "installed_description": "Installed shader pack ({file})",
-    "no_installed": "No shaders installed yet.",
+    "no_installed": "No shader installed yet.",
+    "browse": "See our picks",
+    "featured_empty": "Our picks are not available right now. Try again in a moment.",
+    "catalog_empty": "No shader matches this search.",
     "modal": {
       "by": "By",
       "unknown_author": "Modrinth creator",
-      "downloads": "📥 {count} downloads",
-      "likes": "⭐ {count} likes",
-      "loading_screenshots": "Loading HD screenshots...",
-      "about": "About this Shader",
+      "downloads": "{count} downloads",
+      "likes": "{count} likes",
+      "loading_screenshots": "Loading the screenshots...",
+      "about": "About this shader",
       "previous_image": "Previous image",
-      "next_image": "Next image"
+      "next_image": "Next image",
+      "image": "Screenshot {number}"
     }
   },
   "gui": {
@@ -272,7 +329,8 @@
     "comment_placeholder": "E.g. I opened the quest book on the test server",
     "send": "Send",
     "sending": "Sending...",
-    "ignore": "Ignore"
+    "ignore": "Ignore",
+    "eyebrow": "Crash"
   },
   "hosts": {
     "java": "The Java download server",
@@ -310,6 +368,72 @@
   "stages": {
     "eyebrow": "Stages",
     "title": "Your progress",
-    "soon": "This page is coming to the launcher soon."
+    "website": "See the full tree on the website →",
+    "current": "Current stage",
+    "stage": "Stage {number}",
+    "completed_total": "milestones done out of {total}",
+    "milestones_done": "Milestones done in this stage",
+    "remaining": "{count} more milestones to reach {percent}%, then the delivery opens the next stage.",
+    "threshold_met": "Enough milestones: the Space Elevator delivery opens the next stage.",
+    "delivery": "Delivery to open stage {number}",
+    "next_title": "Next unlocks",
+    "next_sub": "The milestones you can do now.",
+    "next_empty": "Nothing to do right now: finish the stage delivery.",
+    "next_more": "and {count} more",
+    "unlocks": "Unlocks: {item}",
+    "track": "The stages",
+    "node_label": "Stage {number}, {state}, {done} of {total} milestones",
+    "list_title": "Stage {number} milestones",
+    "list_empty": "This stage has no milestone.",
+    "status": {
+      "done": "Stage done",
+      "current": "Current stage",
+      "locked": "Stage locked"
+    },
+    "milestone": {
+      "available": "To do",
+      "done": "Done",
+      "locked": "Locked"
+    },
+    "state": {
+      "signed_out": {
+        "title": "Sign in to see your progress",
+        "text": "Your stages and milestones are tied to your Minecraft account.",
+        "action": "Sign in"
+      },
+      "no_progression": {
+        "title": "No progress yet",
+        "text": "It starts the first time you join the server. Launch the game, then come back here."
+      },
+      "error": {
+        "title": "Progress unavailable",
+        "text": "The Arffornia website is not answering right now. Check your connection, then try again.",
+        "action": "Try again"
+      }
+    }
+  },
+  "profile": {
+    "eyebrow": "Profile",
+    "eyebrow_own": "Your profile",
+    "unknown": "Player",
+    "website": "See on the website →",
+    "skin": "Player skin in 3D",
+    "drag": "Drag to turn it around",
+    "streak": "Streak",
+    "streak_unit": "days in a row",
+    "votes": "Votes",
+    "votes_unit": "votes for the server",
+    "grade": "Rank",
+    "grades": {
+      "citizen": "Citizen"
+    },
+    "retry": "Try again",
+    "state": {
+      "signed_out": "Sign in to see your profile.",
+      "not_found": "This player has no profile on the Arffornia website yet.",
+      "error": "The Arffornia website is not answering right now. Try again in a moment."
+    },
+    "stages_title": "Your progress",
+    "stages_text": "Your stages, milestones and next unlocks."
   }
 }

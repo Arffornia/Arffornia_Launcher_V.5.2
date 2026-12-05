@@ -102,7 +102,18 @@ describe('secretStore', () => {
 })
 
 describe('renderer settings allow-list', () => {
-  it('allows lang, allocatedRam and theme only', () => {
+  it('allows the player preferences only', () => {
+    for (const key of [
+      'lang',
+      'theme',
+      'allocatedRam',
+      'keepLauncherOpen',
+      'animations',
+      'slideshow',
+      'scene'
+    ]) {
+      expect(isRendererSettingKey(key)).toBe(true)
+    }
     expect(isRendererSettingKey('lang')).toBe(true)
     expect(isRendererSettingKey('theme')).toBe(true)
     expect(isRendererSettingKey('allocatedRam')).toBe(true)
@@ -122,6 +133,15 @@ describe('renderer settings allow-list', () => {
     expect(isValidRendererSetting('allocatedRam', 'abc')).toBe(false)
     expect(isValidRendererSetting('theme', 'light')).toBe(true)
     expect(isValidRendererSetting('theme', 'neon')).toBe(false)
+    expect(isValidRendererSetting('keepLauncherOpen', 'off')).toBe(true)
+    expect(isValidRendererSetting('keepLauncherOpen', false)).toBe(false)
+    expect(isValidRendererSetting('animations', 'on')).toBe(true)
+    expect(isValidRendererSetting('animations', 1)).toBe(false)
+    expect(isValidRendererSetting('slideshow', 'off')).toBe(true)
+    expect(isValidRendererSetting('slideshow', null)).toBe(false)
+    expect(isValidRendererSetting('scene', 'beehive')).toBe(true)
+    expect(isValidRendererSetting('scene', '../etc')).toBe(false)
+    expect(isValidRendererSetting('scene', 'x'.repeat(40))).toBe(false)
     expect(isValidRendererSetting('refresh-token', 'x')).toBe(false)
   })
 })

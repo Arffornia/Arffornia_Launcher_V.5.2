@@ -1,4 +1,4 @@
-// The side panels sit on a busy background image: their text must sit on a dark surface.
+// The pages sit on a busy background image: their text must sit on a tinted glass panel.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -24,20 +24,20 @@ const surfaceAlpha = (el) => {
 }
 
 for (const [href, name, text] of [
-  ['/settings', 'settings', '#page-title'],
-  ['/notification', 'notifications', '.notification-panel h2, .notification-panel p'],
-  ['/shaders', 'shaders', '.page-title, .subtitle']
+  ['/settings', 'settings', '.lp-card .lp-row__txt'],
+  ['/notification', 'notifications', '.ln-empty p'],
+  ['/stages', 'stages', '.lst-state p']
 ]) {
-  test(`${name} panel text sits on a dark surface`, async () => {
+  test(`${name} text sits on a glass panel`, async () => {
     const { app, window } = await launchApp(workDir)
     try {
       await window.locator(`nav a[href="#${href}"]`).click()
-      // The route fade lasts 0.5 s.
-      await window.waitForTimeout(900)
+      await window.waitForTimeout(700)
       await shot(window, `panel-${name}`)
-      if (!text) return
-      for (const element of await window.locator(text).all()) {
-        expect(await element.evaluate(surfaceAlpha)).toBeGreaterThanOrEqual(0.75)
+      const elements = await window.locator(text).all()
+      expect(elements.length).toBeGreaterThan(0)
+      for (const element of elements) {
+        expect(await element.evaluate(surfaceAlpha)).toBeGreaterThanOrEqual(0.55)
       }
     } finally {
       await app.close()

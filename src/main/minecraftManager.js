@@ -14,6 +14,7 @@ import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netR
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
 import { openLaunchSplash } from './launchSplash'
+import { keepsLauncherOpen, minimizeForGame, restoreAfterGame } from './launcherWindow'
 import {
   authorizationNeedsRefresh,
   collectCrashFiles,
@@ -292,8 +293,11 @@ export async function launchMC() {
     const crashReportsBefore = listCrashReports(launcherSettings.GAME_DIR)
     // MCLC also emits 'close' when Java cannot start; that is a launch failure, not a crash.
     let gameSpawned = false
+    const keepOpen = keepsLauncherOpen(await saver.load('keepLauncherOpen'))
+    let minimizedForGame = false
     launcher.on('close', (exitCode) => {
       updateGameState(false)
+      if (minimizedForGame) restoreAfterGame(getMainWindow())
       logger.info(`Game closed (exit code ${exitCode}).`)
       if (!gameSpawned) return
       try {
@@ -315,6 +319,7 @@ export async function launchMC() {
         loaderVersion: launcherSettings.MOD_LOADER_VERSION
       })
       splash.watch(launcher)
+      if (!keepOpen) minimizedForGame = minimizeForGame(getMainWindow())
     })
 
     // MCLC resolves null (often without a 'close' event) when it cannot start the game.

@@ -30,7 +30,7 @@ async function announceCrash(app, info) {
 
 async function chooseLanguage(window, lang) {
   await window.locator('nav a[href="#/settings"]').click()
-  await window.locator('#lang-select').selectOption(lang)
+  await window.locator(`[data-lang="${lang}"]`).click()
   await window.locator('nav a[href="#/"]').click()
   await expect(window.locator('.lb-play')).toBeVisible()
 }

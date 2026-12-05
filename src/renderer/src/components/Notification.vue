@@ -1,54 +1,73 @@
 <template>
-  <div class="notification-content" @click="clickEvent">
-    <a class="close-btn" :title="t('common.close')" @click.stop="closeEvent">×</a>
-    <img class="image" :src="imageSrc" :alt="t('notification.icon_alt')" />
-    <div class="body">
-      <p class="title">{{ t(props.messageKey, messageParams) }}</p>
-      <button v-if="props.action === 'retry_launch'" class="action-btn" @click.stop="retryLaunch">
-        {{ t('notification.retry') }}
+  <div class="arf-toast" :class="[`arf-toast--${tone}`, { 'is-flat': flat }]" role="status">
+    <div class="arf-toast__card notification-content">
+      <span class="arf-toast__icon" aria-hidden="true">
+        <svg v-if="type === 'error'" viewBox="0 0 16 16"><path d="M8 3.5v5.5M8 11.6v.9" /></svg>
+        <svg v-else-if="type === 'update'" viewBox="0 0 16 16">
+          <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+        </svg>
+        <svg v-else viewBox="0 0 16 16"><path d="M8 7v5.5M8 3.6v.9" /></svg>
+      </span>
+      <div class="arf-toast__text">
+        <p class="arf-toast__eyebrow">
+          {{ t(`notification.type.${typeKey}`) }}<span class="lt-time">{{ timeLabel }}</span>
+        </p>
+        <p class="arf-toast__message title">{{ t(props.messageKey, messageParams) }}</p>
+        <button
+          v-if="props.action === 'retry_launch'"
+          class="ui-btn ui-btn--primary ui-btn--sm action-btn"
+          @click="retryLaunch"
+        >
+          {{ t('notification.retry') }}
+        </button>
+      </div>
+      <button
+        class="arf-toast__close"
+        :title="t('common.close')"
+        :aria-label="t('common.close')"
+        @click="emit('close', props.id)"
+      >
+        <svg viewBox="0 0 10 10">
+          <path d="M1 0 5 4l4-4 1 1-4 4 4 4-1 1-4-4-4 4-1-1 4-4-4-4z" />
+        </svg>
       </button>
+      <i
+        v-if="countdown"
+        class="arf-toast__bar"
+        :style="{ '--arf-toast-duration': `${TOAST_MS}ms` }"
+      ></i>
     </div>
-    <p class="time">{{ notifTime }}</p>
   </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { hostLabelKey } from '../../../shared/hostLabels'
+import { TOAST_MS } from '../stores/notificationStore'
 
-const { t } = useI18n()
-
-const notifTime = ref(getCurrentTime())
+const { t, locale } = useI18n()
 
 const props = defineProps({
-  messageKey: {
-    type: String,
-    required: true
-  },
-  params: {
-    type: Object,
-    default: () => ({})
-  },
-  type: {
-    type: String,
-    required: true
-  },
-  id: {
-    type: [String, Number],
-    required: true
-  },
-  action: {
-    type: String,
-    default: null
-  }
+  messageKey: { type: String, required: true },
+  params: { type: Object, default: () => ({}) },
+  type: { type: String, required: true },
+  id: { type: [String, Number], required: true },
+  action: { type: String, default: null },
+  time: { type: Number, default: () => Date.now() },
+  countdown: { type: Boolean, default: false },
+  flat: { type: Boolean, default: false }
 })
 
-const imageMap = {
-  msg: new URL('../../../../resources/img/icon/mail/email_icon.png', import.meta.url).href,
-  update: new URL('../../../../resources/img/icon/update/update_white.png', import.meta.url).href,
-  error: new URL('../../../../resources/img/icon/error/circle.png', import.meta.url).href
-}
+const emit = defineEmits(['close'])
+
+const TONES = { error: 'error', update: 'reward', msg: 'info' }
+const tone = computed(() => TONES[props.type] || 'info')
+const typeKey = computed(() => (TONES[props.type] ? props.type : 'msg'))
+
+const timeLabel = computed(() =>
+  new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit' }).format(props.time)
+)
 
 const messageParams = computed(() =>
   props.params.host === undefined
@@ -56,113 +75,8 @@ const messageParams = computed(() =>
     : { ...props.params, host: t(hostLabelKey(props.params.host)) }
 )
 
-const imageSrc = computed(() => {
-  return imageMap[props.type] || imageMap['msg']
-})
-
-const emit = defineEmits(['close'])
-
-function clickEvent() {
-  window.api.logger('info', `Click on the notif !`)
-}
-
 function retryLaunch() {
   emit('close', props.id)
   window.api.launchMC()
 }
-
-function closeEvent() {
-  window.api.logger('info', `Close the notif !`)
-  emit('close', props.id)
-}
-
-function getCurrentTime() {
-  const now = new Date()
-  const hours = String(now.getHours()).padStart(2, '0')
-  const minutes = String(now.getMinutes()).padStart(2, '0')
-  return `${hours}:${minutes}`
-}
 </script>
-
-<style scoped>
-.notification-content {
-  width: 300px;
-  min-height: 90px;
-  background-color: var(--arf-surface);
-  border: 2px solid var(--arf-accent);
-  border-radius: 2em 20px 2.5em 0.2in;
-  display: flex;
-  position: relative;
-  animation: slideIn 1s ease;
-}
-
-.image {
-  margin-top: auto;
-  margin-bottom: auto;
-  height: 40px;
-  max-width: 80px;
-  margin-left: 15px;
-}
-
-.body {
-  margin-top: auto;
-  margin-bottom: auto;
-  padding: 10px 0 22px;
-}
-
-.title {
-  margin: 0;
-  color: #fff;
-  padding: 0 22px 0 15px;
-  font-size: 100%;
-  line-height: 130%;
-  white-space: pre-line;
-}
-
-.action-btn {
-  margin: 6px 0 0 15px;
-  padding: 3px 12px;
-  color: #fff;
-  font-weight: 700;
-  background-color: var(--arf-accent);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.close-btn {
-  width: 20px;
-  height: 20px;
-  position: absolute;
-  top: 0;
-  right: 0;
-  color: #fff;
-  font-weight: 700;
-  border: 2px solid var(--arf-accent);
-  border-radius: 50%;
-  text-align: center;
-  cursor: pointer;
-  background-color: var(--arf-surface);
-}
-
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-.time {
-  margin: 0;
-  position: absolute;
-  bottom: 0%;
-  right: 0%;
-
-  padding-bottom: 7px;
-  padding-right: 15px;
-
-  color: #c2c2c2d3;
-}
-</style>
