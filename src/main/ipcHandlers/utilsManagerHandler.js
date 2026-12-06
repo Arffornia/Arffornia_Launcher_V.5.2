@@ -31,9 +31,12 @@ export function registerUtilsManagerHandlers() {
   handle('window-toggle-maximize', (event) => {
     const win = BrowserWindow.fromWebContents(event.sender)
     if (!win) return false
-    if (win.isMaximized()) win.unmaximize()
-    else win.maximize()
-    return win.isMaximized()
+    // Window managers apply a maximize asynchronously: answer with the requested state, the
+    // windowMaximized event corrects it if the window manager refuses.
+    const maximize = !win.isMaximized()
+    if (maximize) win.maximize()
+    else win.unmaximize()
+    return maximize
   })
   handle(
     'window-is-maximized',
