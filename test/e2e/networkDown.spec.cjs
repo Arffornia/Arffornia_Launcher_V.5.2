@@ -29,7 +29,7 @@ for (const [lang, message] of [
       await window.locator('#lang-select').selectOption(lang)
       await window.locator('nav a[href="#/"]').click()
 
-      await window.locator('.mediumPlayBtn').click()
+      await window.locator('.lb-play').click()
       await window.locator('nav a[href="#/notification"]').click()
 
       const notification = window.locator('.notification-container .notification-content', {

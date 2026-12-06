@@ -1,0 +1,90 @@
+<template>
+  <div ref="root" class="lf-bg" aria-hidden="true">
+    <div class="lf-scenes">
+      <div
+        v-for="layer in layers"
+        :key="layer.key"
+        class="lf-scene-layer"
+        :class="{ 'is-photo': layer.photo, 'is-on': layer.on }"
+      >
+        <img :src="layer.image" alt="" :style="{ objectPosition: layer.pos }" />
+        <video
+          v-if="layer.video && !reduced"
+          :src="layer.video"
+          :style="{ objectPosition: layer.pos }"
+          :class="{ 'is-playing': layer.playing }"
+          :autoplay="!shell.gameRunning"
+          muted
+          loop
+          playsinline
+          @playing="layer.playing = true"
+        ></video>
+      </div>
+    </div>
+    <div class="lf-shade"></div>
+  </div>
+</template>
+
+<script setup>
+import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { useShellStore } from '../stores/shellStore'
+import { SCENES, sceneMedia } from '../js/scenes'
+import { reducedMotion } from '../js/reveal'
+
+const shell = useShellStore()
+const reduced = reducedMotion()
+const root = ref(null)
+const layers = ref([])
+let nextKey = 0
+const timers = new Set()
+
+function later(fn, ms) {
+  const id = setTimeout(() => {
+    timers.delete(id)
+    fn()
+  }, ms)
+  timers.add(id)
+}
+
+function show(instant) {
+  const scene = SCENES[shell.sceneIndex]
+  const { image, video } = sceneMedia(scene, shell.theme)
+  const layer = reactive({
+    key: nextKey++,
+    image,
+    video,
+    photo: !!scene.photo,
+    pos: scene.pos || null,
+    on: !!instant,
+    playing: false
+  })
+  const old = layers.value.slice()
+  layers.value.push(layer)
+  if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => (layer.on = true)))
+  old.forEach((o) => {
+    o.on = false
+    later(() => (layers.value = layers.value.filter((l) => l !== o)), 800)
+  })
+}
+
+show(true)
+watch(
+  () => shell.sceneIndex,
+  () => show(false)
+)
+watch(
+  () => shell.theme,
+  () => show(true)
+)
+watch(
+  () => shell.gameRunning,
+  (running) => {
+    root.value?.querySelectorAll('video').forEach((v) => {
+      if (running) v.pause()
+      else v.play().catch(() => {})
+    })
+  }
+)
+
+onBeforeUnmount(() => timers.forEach(clearTimeout))
+</script>

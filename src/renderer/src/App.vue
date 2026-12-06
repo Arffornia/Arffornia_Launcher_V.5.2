@@ -11,21 +11,13 @@ import { useUserStore } from './stores/userStore'
 import { useI18n } from 'vue-i18n'
 const userStore = useUserStore()
 
-const launcherStore = usePodiumStore()
+const podiumStore = usePodiumStore()
 
 const { locale } = useI18n()
 
 onMounted(async () => {
-  launcherStore.fetchData()
+  podiumStore.fetchData()
   userStore.initLang(locale)
   router.push('/')
 })
 </script>
-
-<style>
-body {
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 0;
-}
-</style>

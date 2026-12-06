@@ -25,7 +25,6 @@ const surfaceAlpha = (el) => {
 
 for (const [href, name, text] of [
   ['/settings', 'settings', '#page-title'],
-  ['/highlight', 'highlight', null],
   ['/notification', 'notifications', '.notification-panel h2, .notification-panel p'],
   ['/shaders', 'shaders', '.page-title, .subtitle']
 ]) {

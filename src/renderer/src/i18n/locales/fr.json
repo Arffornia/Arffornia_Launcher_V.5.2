@@ -8,44 +8,78 @@
     "fr": "Français"
   },
   "nav": {
+    "label": "Navigation",
     "profile": "Profil",
+    "profile_title": "Ton profil",
     "login": "Se connecter",
     "home": "Accueil",
-    "highlight": "À la une",
+    "stages": "Paliers",
     "notifications": "Notifications",
-    "shaders": "Gestionnaire de shaders",
-    "settings": "Paramètres",
+    "shaders": "Shaders",
+    "settings": "Réglages",
     "website": "Site d'Arffornia",
     "discord": "Discord"
   },
   "server_status": {
     "offline": "Hors ligne",
-    "players": "{online} / {max}"
+    "players": "{online} / {max}",
+    "of_max": " / {max}",
+    "closed": "Fermé",
+    "title_open": "Serveur ouvert : {online} / {max} joueurs",
+    "title_closed": "Serveur fermé",
+    "title_unknown": "État du serveur indisponible"
   },
   "home": {
-    "playbox": {
-      "title": "ARFFORNIA",
-      "description1": "+ 33 mods",
-      "description2": "+ 25 paliers de progression",
+    "hero": {
+      "eyebrow": "Serveur moddé · Saison 5",
+      "title": "Arffornia",
       "play": "Jouer",
-      "running": "En cours..."
+      "closed": "Serveur fermé",
+      "running": "En jeu"
+    },
+    "news": {
+      "eyebrow": "News",
+      "title": "Quoi de neuf sur le serveur",
+      "more": "Toutes les news →",
+      "empty": "Aucune news à afficher pour le moment."
     },
     "shop": {
-      "arrivals": "Nouveautés : ",
-      "weeks_deals": "Offres de la semaine : ",
-      "best_sellers": "Meilleures ventes : ",
-      "see_on_website": "Voir sur le site"
+      "eyebrow": "Boutique",
+      "title": "Du nouveau dans la boutique",
+      "more": "Toute la boutique →",
+      "tabs": {
+        "newest": "Nouveautés",
+        "sales": "Promos de la semaine",
+        "best": "Meilleures ventes"
+      },
+      "tag_new": "NOUVEAU",
+      "tag_sale": "PROMO",
+      "see_on_website": "Voir sur le site",
+      "empty": {
+        "newest": "Rien de neuf dans la boutique pour le moment.",
+        "sales": "Pas de promo cette semaine.",
+        "best": "Pas encore de meilleures ventes."
+      }
     },
-    "podium": {
-      "best_voters": "Meilleurs voteurs",
-      "best_players": "Meilleurs joueurs",
-      "votes_unit": "votes",
-      "points_unit": "points",
-      "switch_to_players": "Afficher les meilleurs joueurs",
-      "switch_to_voters": "Afficher les meilleurs voteurs",
-      "show_profile": "Voir le profil",
-      "rank": "#{rank}",
-      "score": "{value} {unit}"
+    "halls": {
+      "eyebrow": "Le serveur",
+      "title": "Le panthéon et qui est en ligne",
+      "more": "Tous les classements →",
+      "podium_title": "Meilleur score",
+      "podium_empty": "Le classement n'est pas disponible pour le moment.",
+      "rank": "Rang {rank}",
+      "points": "{value} points",
+      "online_title": "En ligne",
+      "online_count": "{online} / {max}",
+      "in_game": "En jeu",
+      "online_empty": "Personne n'est en ligne pour le moment.",
+      "online_closed": "Le serveur est fermé pour le moment.",
+      "online_unknown": "Impossible de savoir qui est en ligne pour le moment.",
+      "online_hidden": "{online} joueurs en ligne."
+    },
+    "footer": {
+      "version": "Launcher {version}",
+      "disclaimer": "Pas un service officiel Minecraft."
     }
   },
   "player_card": {
@@ -126,7 +160,13 @@
       "launcher_version": "Version du launcher :",
       "version_value": "Alpha {version}",
       "disclaimer": "PRODUIT MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.",
-      "version_value_beta": "Bêta {version}"
+      "version_value_beta": "Bêta {version}",
+      "theme": {
+        "label": "Thème :",
+        "dark": "Sombre",
+        "light": "Clair",
+        "system": "Système"
+      }
     },
     "environment": {
       "title": "Environnement : ",
@@ -245,5 +285,31 @@
     "status": "Le service d'état du serveur",
     "skins": "Le service de skins",
     "unknown": "Un service en ligne"
+  },
+  "frame": {
+    "scene": {
+      "group": "Fond d'écran",
+      "prev": "Fond précédent (←)",
+      "next": "Fond suivant (→)",
+      "slideshow": "Diaporama (espace)",
+      "fullscreen": "Plein écran (F)",
+      "exit": "Quitter (Échap)",
+      "hint": "Échap pour revenir · ← → pour changer de fond"
+    },
+    "window": {
+      "minimize": "Réduire",
+      "close": "Fermer"
+    }
+  },
+  "scenes": {
+    "kiln": "Ligne du Smelter",
+    "beehive": "Four en ruche",
+    "mill": "Le moulin",
+    "workshop": "Atelier souterrain"
+  },
+  "stages": {
+    "eyebrow": "Paliers",
+    "title": "Ta progression",
+    "soon": "Cette page arrive bientôt dans le launcher."
   }
 }

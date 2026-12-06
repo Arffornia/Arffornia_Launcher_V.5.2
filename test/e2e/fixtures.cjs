@@ -48,9 +48,20 @@ const shopItem = (id, name) => ({
 })
 
 const players = [
-  { name: 'PlayerOne', vote_count: 30, progress_point: 300, grade: 1 },
-  { name: 'PlayerTwo', vote_count: 20, progress_point: 200, grade: 1 },
-  { name: 'PlayerThree', vote_count: 10, progress_point: 100, grade: 1 }
+  { name: 'PlayerOne', uuid: '00000000000000000000000000000001', value: 300 },
+  { name: 'PlayerTwo', uuid: '00000000000000000000000000000002', value: 200 },
+  { name: 'PlayerThree', uuid: '00000000000000000000000000000003', value: 100 }
+]
+
+const news = [
+  {
+    id: 1,
+    title: 'News Item',
+    excerpt: 'Something happened on the server.',
+    image_url: 'https://arffornia.com/images/news/1.webp',
+    published_at: '2026-11-29T17:00:00+00:00',
+    url: 'https://arffornia.com/news/1'
+  }
 ]
 
 /** [RegExp on the URL, response] — first match wins. */
@@ -58,8 +69,8 @@ const routes = [
   [/arffornia\.com\/api\/shop\/newest\//, { json: [shopItem(1, 'Newest Item')] }],
   [/arffornia\.com\/api\/shop\/sales\//, { json: [shopItem(2, 'Sale Item')] }],
   [/arffornia\.com\/api\/shop\/bestSallers\//, { json: [shopItem(3, 'Best Seller Item')] }],
-  [/arffornia\.com\/api\/best_player_vote\//, { json: players }],
   [/arffornia\.com\/api\/best_player_point\//, { json: players }],
+  [/arffornia\.com\/api\/news\/latest\/\d+/, { json: news }],
   [
     /arffornia\.com\/api\/launcherImages/,
     { json: [{ path: 'https://arffornia.com/images/launcher/1.png' }] }
@@ -70,7 +81,17 @@ const routes = [
   ],
   [
     /api\.mcstatus\.io\//,
-    { json: { online: true, players: { online: 3, max: 100 }, version: { name_clean: '1.21.1' } } }
+    {
+      json: {
+        online: true,
+        players: {
+          online: 1,
+          max: 100,
+          list: [{ uuid: '00000000-0000-0000-0000-000000000001', name_clean: 'PlayerOne' }]
+        },
+        version: { name_clean: '1.21.1' }
+      }
+    }
   ],
   [/featuredShaders\.json/, { json: { featured: [] } }],
   [/api\.modrinth\.com\/v2\/search/, { json: { hits: [], total_hits: 0, offset: 0, limit: 20 } }],

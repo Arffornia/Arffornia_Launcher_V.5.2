@@ -46,6 +46,8 @@ const api = {
 
   openDiscord: () => ipcRenderer.invoke('open-discord'),
   openWebsite: (url) => ipcRenderer.invoke('open-website', url),
+  minimizeWindow: () => ipcRenderer.invoke('window-minimize'),
+  closeWindow: () => ipcRenderer.invoke('window-close'),
 
   addNotification: (callback) => subscribe('add-notification', callback),
 

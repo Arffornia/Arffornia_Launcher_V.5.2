@@ -1,36 +1,24 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { fetchBestPlayersByPoint, fetchBestPlayersByVote } from '../js/arfforniaApi.js'
-import { initializeSkinViewers } from '../js/skinviewer.js'
+import { fetchBestPlayersByPoint } from '../js/arfforniaApi.js'
 
 export const usePodiumStore = defineStore('podium', () => {
-  const bestPlayers = ref(null)
-  const bestPlayersByVote = ref(null)
-  const bestPlayersByPoint = ref(null)
-
-  const activeScoreboard = ref('votes')
+  const bestPlayers = ref([])
+  const loaded = ref(false)
 
   const fetchData = async () => {
     try {
-      bestPlayersByVote.value = await fetchBestPlayersByVote(3)
-      bestPlayersByPoint.value = await fetchBestPlayersByPoint(3)
-
-      bestPlayers.value =
-        activeScoreboard.value === 'votes' ? bestPlayersByVote.value : bestPlayersByPoint.value
-
-      setTimeout(() => {
-        initializeSkinViewers()
-      }, 100)
+      const data = await fetchBestPlayersByPoint(3)
+      bestPlayers.value = Array.isArray(data)
+        ? data.filter((p) => p && typeof p.name === 'string').slice(0, 3)
+        : []
     } catch (err) {
+      bestPlayers.value = []
       window.api.logger('error', `Failed to fetch best players: ${err}`)
+    } finally {
+      loaded.value = true
     }
   }
 
-  return {
-    bestPlayers,
-    bestPlayersByVote,
-    bestPlayersByPoint,
-    activeScoreboard,
-    fetchData
-  }
+  return { bestPlayers, loaded, fetchData }
 })

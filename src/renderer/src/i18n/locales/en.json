@@ -8,44 +8,78 @@
     "fr": "Français"
   },
   "nav": {
+    "label": "Navigation",
     "profile": "Profile",
+    "profile_title": "Your profile",
     "login": "Log in",
     "home": "Home",
-    "highlight": "Highlights",
+    "stages": "Stages",
     "notifications": "Notifications",
-    "shaders": "Shaders Manager",
+    "shaders": "Shaders",
     "settings": "Settings",
     "website": "Arffornia website",
     "discord": "Discord"
   },
   "server_status": {
     "offline": "Offline",
-    "players": "{online} / {max}"
+    "players": "{online} / {max}",
+    "of_max": " / {max}",
+    "closed": "Closed",
+    "title_open": "Server open: {online} / {max} players",
+    "title_closed": "Server closed",
+    "title_unknown": "Server status unavailable"
   },
   "home": {
-    "playbox": {
-      "title": "ARFFORNIA",
-      "description1": "+ 33 Mods",
-      "description2": "+ 25 Progression stages",
+    "hero": {
+      "eyebrow": "Modded server · Season 5",
+      "title": "Arffornia",
       "play": "Play",
-      "running": "Running..."
+      "closed": "Server closed",
+      "running": "In game"
+    },
+    "news": {
+      "eyebrow": "News",
+      "title": "What's new on the server",
+      "more": "All news →",
+      "empty": "No news to show right now."
     },
     "shop": {
-      "arrivals": "Arrivals: ",
-      "weeks_deals": "This Week's Deals: ",
-      "best_sellers": "Best Sellers: ",
-      "see_on_website": "See on the website"
+      "eyebrow": "Shop",
+      "title": "New in the shop",
+      "more": "Whole shop →",
+      "tabs": {
+        "newest": "New arrivals",
+        "sales": "Deals of the week",
+        "best": "Best sellers"
+      },
+      "tag_new": "NEW",
+      "tag_sale": "SALE",
+      "see_on_website": "See on the website",
+      "empty": {
+        "newest": "Nothing new in the shop right now.",
+        "sales": "No deals this week.",
+        "best": "No best sellers yet."
+      }
     },
-    "podium": {
-      "best_voters": "Best Voters",
-      "best_players": "Best Players",
-      "votes_unit": "votes",
-      "points_unit": "points",
-      "switch_to_players": "Switch to best players",
-      "switch_to_voters": "Switch to best voters",
-      "show_profile": "Show profile",
-      "rank": "#{rank}",
-      "score": "{value} {unit}"
+    "halls": {
+      "eyebrow": "The server",
+      "title": "Hall of fame and who's online",
+      "more": "All rankings →",
+      "podium_title": "Top score",
+      "podium_empty": "The ranking is not available right now.",
+      "rank": "Rank {rank}",
+      "points": "{value} points",
+      "online_title": "Online",
+      "online_count": "{online} / {max}",
+      "in_game": "In game",
+      "online_empty": "Nobody is online right now.",
+      "online_closed": "The server is closed right now.",
+      "online_unknown": "Cannot tell who is online right now.",
+      "online_hidden": "{online} players online."
+    },
+    "footer": {
+      "version": "Launcher {version}",
+      "disclaimer": "Not an official Minecraft service."
     }
   },
   "player_card": {
@@ -126,7 +160,13 @@
       "launcher_version": "Launcher version:",
       "version_value": "Alpha {version}",
       "disclaimer": "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.",
-      "version_value_beta": "Beta {version}"
+      "version_value_beta": "Beta {version}",
+      "theme": {
+        "label": "Theme:",
+        "dark": "Dark",
+        "light": "Light",
+        "system": "System"
+      }
     },
     "environment": {
       "title": "Environment: ",
@@ -245,5 +285,31 @@
     "status": "The server status service",
     "skins": "The skin service",
     "unknown": "An online service"
+  },
+  "frame": {
+    "scene": {
+      "group": "Background",
+      "prev": "Previous background (←)",
+      "next": "Next background (→)",
+      "slideshow": "Slideshow (space)",
+      "fullscreen": "Full screen (F)",
+      "exit": "Leave (Esc)",
+      "hint": "Esc to go back · ← → to change the background"
+    },
+    "window": {
+      "minimize": "Minimize",
+      "close": "Close"
+    }
+  },
+  "scenes": {
+    "kiln": "Smelter line",
+    "beehive": "Beehive kiln",
+    "mill": "The windmill",
+    "workshop": "Underground workshop"
+  },
+  "stages": {
+    "eyebrow": "Stages",
+    "title": "Your progress",
+    "soon": "This page is coming to the launcher soon."
   }
 }

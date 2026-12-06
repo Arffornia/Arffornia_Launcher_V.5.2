@@ -18,7 +18,7 @@ async function launchApp(workDir) {
   await mockRemoteEndpoints(window)
   await window.reload()
   await window.waitForLoadState('domcontentloaded')
-  await expect(window.locator('.mediumPlayBtn')).toBeVisible()
+  await expect(window.locator('.lb-play')).toBeVisible()
   return { app, window }
 }
 
@@ -32,7 +32,7 @@ async function chooseLanguage(window, lang) {
   await window.locator('nav a[href="#/settings"]').click()
   await window.locator('#lang-select').selectOption(lang)
   await window.locator('nav a[href="#/"]').click()
-  await expect(window.locator('.mediumPlayBtn')).toBeVisible()
+  await expect(window.locator('.lb-play')).toBeVisible()
 }
 
 async function shot(window, name) {

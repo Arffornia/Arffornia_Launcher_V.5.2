@@ -52,6 +52,7 @@ function createWindow() {
     width: 1100,
     height: 720,
     show: false,
+    frame: false,
     icon: icon,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),

@@ -57,6 +57,21 @@
         <div class="info">
           <div class="info-list">
             <div class="content">
+              {{ t('settings.launcher.theme.label') }}
+              <div class="select">
+                <select
+                  id="theme-select"
+                  :value="shell.themePref"
+                  @change="shell.setTheme($event.target.value)"
+                >
+                  <option v-for="option in themeOptions" :key="option.value" :value="option.value">
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="content">
               {{ t('settings.launcher.game_file') }}
               <input
                 class="mediumBtn"
@@ -113,8 +128,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useUserStore } from '../stores/userStore'
+import { useShellStore } from '../stores/shellStore'
 
 import { useI18n } from 'vue-i18n'
 import { ENVIRONMENTS, buildVersion, isBeta } from '../../../shared/channel'
@@ -131,6 +147,12 @@ const ramOptions = ref([])
 const selectedRAM = ref(5)
 
 const userStore = useUserStore()
+const shell = useShellStore()
+const themeOptions = computed(() => [
+  { value: 'dark', label: t('settings.launcher.theme.dark') },
+  { value: 'light', label: t('settings.launcher.theme.light') },
+  { value: 'system', label: t('settings.launcher.theme.system') }
+])
 
 onMounted(async () => {
   await initRam()
