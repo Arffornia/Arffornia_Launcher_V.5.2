@@ -502,6 +502,9 @@ body {
   background: rgba(255, 255, 255, 0.09);
   color: var(--ui-text);
 }
+[data-theme='light'] .lf-win:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
 .lf-win--x:hover {
   background: #c42b1c;
   color: #fff;

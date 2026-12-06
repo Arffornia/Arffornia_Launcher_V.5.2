@@ -51,6 +51,9 @@ const api = {
   openWebsite: (url) => ipcRenderer.invoke('open-website', url),
   minimizeWindow: () => ipcRenderer.invoke('window-minimize'),
   closeWindow: () => ipcRenderer.invoke('window-close'),
+  toggleMaximizeWindow: () => ipcRenderer.invoke('window-toggle-maximize'),
+  isWindowMaximized: () => ipcRenderer.invoke('window-is-maximized'),
+  onWindowMaximized: (callback) => subscribe('windowMaximized', callback),
 
   addNotification: (callback) => subscribe('add-notification', callback),
 

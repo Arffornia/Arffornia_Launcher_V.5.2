@@ -28,4 +28,15 @@ export function registerUtilsManagerHandlers() {
   // The window is frameless: the renderer draws its own minimize and close buttons.
   handle('window-minimize', (event) => BrowserWindow.fromWebContents(event.sender)?.minimize())
   handle('window-close', (event) => BrowserWindow.fromWebContents(event.sender)?.close())
+  handle('window-toggle-maximize', (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender)
+    if (!win) return false
+    if (win.isMaximized()) win.unmaximize()
+    else win.maximize()
+    return win.isMaximized()
+  })
+  handle(
+    'window-is-maximized',
+    (event) => BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false
+  )
 }

@@ -68,6 +68,10 @@ function createWindow() {
     mainWindow.show()
   })
 
+  // Also fires for a double-click on the drag area, OS shortcuts and snapping.
+  mainWindow.on('maximize', () => mainWindow.webContents.send('windowMaximized', true))
+  mainWindow.on('unmaximize', () => mainWindow.webContents.send('windowMaximized', false))
+
   mainWindow.webContents.setWindowOpenHandler((details) => {
     openExternalSafe(details.url)
     return { action: 'deny' }
