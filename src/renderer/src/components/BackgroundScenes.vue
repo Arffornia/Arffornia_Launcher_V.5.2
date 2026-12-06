@@ -6,13 +6,14 @@
         :key="layer.key"
         class="lf-scene-layer"
         :class="{ 'is-photo': layer.photo, 'is-on': layer.on }"
+        @transitionend.self="onLayerSettled($event, layer)"
       >
         <img :src="layer.image" alt="" :style="{ objectPosition: layer.pos }" />
         <video
           v-if="layer.video && !reduced && shell.animations"
           :src="layer.video"
           :style="{ objectPosition: layer.pos }"
-          :class="{ 'is-playing': layer.playing }"
+          :class="{ 'is-playing': layer.playing && layer.settled }"
           :autoplay="!shell.motionPaused"
           muted
           loop
@@ -56,15 +57,24 @@ function show(instant) {
     photo: !!scene.photo,
     pos: scene.pos || null,
     on: !!instant,
+    // A visible video jitters while its layer's zoom-in runs: it waits until the zoom ends.
+    settled: !!instant,
     playing: false
   })
   const old = layers.value.slice()
   layers.value.push(layer)
-  if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => (layer.on = true)))
+  if (!instant) {
+    requestAnimationFrame(() => requestAnimationFrame(() => (layer.on = true)))
+    later(() => (layer.settled = true), 1500)
+  }
   old.forEach((o) => {
     o.on = false
     later(() => (layers.value = layers.value.filter((l) => l !== o)), 800)
   })
+}
+
+function onLayerSettled(event, layer) {
+  if (event.propertyName === 'transform' && layer.on) layer.settled = true
 }
 
 show(true)

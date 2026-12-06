@@ -7,6 +7,7 @@ import { launcherSettings } from '../launcherSettings'
 import { maxAllocatableRamGb } from '../memory'
 import { writeEnvironment } from '../environment'
 import { gameIsRunning } from '../minecraftManager'
+import { fetchServerSplash } from '../serverMotd'
 
 export function registerOtherHandlers() {
   handle('get-total-ram', () => {
@@ -20,6 +21,8 @@ export function registerOtherHandlers() {
   handle('open-local-game-file', () => shell.openPath(launcherSettings.GAME_DIR))
   handle('open-logs-folder', () => openGameSubfolder('logs'))
   handle('open-crash-reports-folder', () => openGameSubfolder('crash-reports'))
+
+  handle('get-server-splash', () => fetchServerSplash(launcherSettings.ENVIRONMENT.server))
 
   handle('get-environment', () => ({ ...launcherSettings.ENVIRONMENT }))
 

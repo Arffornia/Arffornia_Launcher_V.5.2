@@ -70,3 +70,36 @@ test('top bar buttons show the launcher tooltip on hover and on keyboard focus',
     await app.close()
   }
 })
+
+/** Answers the server-list ping of the main process with `splashes` instead of the real server. */
+async function stubServerSplash(app, window, splashes) {
+  await app.evaluate(({ ipcMain }, value) => {
+    ipcMain.removeHandler('get-server-splash')
+    ipcMain.handle('get-server-splash', () => value)
+  }, splashes)
+  await window.reload()
+}
+
+test('shows the server MOTD line as a splash next to the title', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await stubServerSplash(app, window, { en: 'Your factory.', fr: 'Ton usine.' })
+
+    await expect(window.locator('.lh-splash')).toHaveText(/^(Your factory\.|Ton usine\.)$/)
+    await shot(window, 'home-splash')
+  } finally {
+    await app.close()
+  }
+})
+
+test('hides the splash when the server cannot be pinged', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await stubServerSplash(app, window, null)
+
+    await expect(window.locator('.lb-play')).toBeVisible()
+    await expect(window.locator('.lh-splash')).toHaveCount(0)
+  } finally {
+    await app.close()
+  }
+})

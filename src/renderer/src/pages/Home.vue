@@ -3,7 +3,12 @@
     <section class="lh-hero">
       <div class="lh-copy" data-open>
         <div class="ui-eyebrow">{{ t('home.hero.eyebrow') }}</div>
-        <h1 class="lh-title">{{ t('home.hero.title') }}</h1>
+        <div class="lh-brand">
+          <h1 class="lh-title">{{ t('home.hero.title') }}</h1>
+          <span v-if="splash" class="lh-splash" data-splash
+            ><span class="lh-splash__text">{{ splash }}</span></span
+          >
+        </div>
         <button class="lb-play lb-D" :disabled="playDisabled" @click="playBtnEvent">
           <span class="lb-D__face">
             <svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z" class="fill" /></svg>
@@ -26,7 +31,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HomeNews from '../components/home/HomeNews.vue'
 import HomeShop from '../components/home/HomeShop.vue'
@@ -36,11 +41,27 @@ import { useShellStore } from '../stores/shellStore'
 import { useServerStore } from '../stores/serverStore'
 import { buildVersion } from '../../../shared/channel'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const userStore = useUserStore()
 const shell = useShellStore()
 const server = useServerStore()
 const launcherVersion = buildVersion()
+
+const splashes = ref(null)
+const splash = computed(() => {
+  const lines = splashes.value
+  if (!lines) return ''
+  return lines[locale.value] || lines.en || ''
+})
+
+// The proxy draws a new MOTD entry on every ping, so each visit of Home gets its own line.
+onMounted(async () => {
+  try {
+    splashes.value = await window.api.getServerSplash()
+  } catch (err) {
+    window.api.logger('warn', `Server splash unavailable: ${err}`)
+  }
+})
 
 const serverClosed = computed(() => server.state === 'closed')
 const playDisabled = computed(() => shell.gameRunning || serverClosed.value)
