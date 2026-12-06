@@ -421,27 +421,146 @@
     "search_key": "Ctrl K"
   },
   "profile": {
-    "eyebrow": "Profile",
-    "eyebrow_own": "Your profile",
+    "kicker": "Player",
     "unknown": "Player",
-    "website": "See on the website →",
-    "skin": "Player skin in 3D",
-    "drag": "Drag to turn it around",
-    "streak": "Streak",
-    "streak_unit": "days in a row",
-    "votes": "Votes",
-    "votes_unit": "votes for the server",
-    "grade": "Rank",
-    "grades": {
-      "citizen": "Citizen"
-    },
+    "skin": "{name}’s skin",
+    "private": "Private",
+    "online": "Online",
+    "offline": "Offline",
+    "solo": "Solo",
+    "in_team": "Team",
+    "stage_tag": "Stage {number}",
+    "on_website": "Open on the website",
+    "my_progression": "My progression",
+    "see_progression": "See the progression",
+    "leaves": "Opens in your browser",
     "retry": "Try again",
     "state": {
-      "signed_out": "Sign in to see your profile.",
+      "signed_out": "Log in to see your profile.",
       "not_found": "This player has no profile on the Arffornia website yet.",
       "error": "The Arffornia website is not answering right now. Try again in a moment."
     },
-    "stages_title": "Your progress",
-    "stages_text": "Your stages, milestones and next unlocks."
+    "facts": {
+      "team": "Team",
+      "no_team": "Plays solo",
+      "working_on": "Working on",
+      "nothing_targeted": "No milestone picked",
+      "joined": "Joined",
+      "last_seen": "Last seen",
+      "never_connected": "Not seen in game yet",
+      "money": "Money",
+      "progress_points": "Progress points"
+    },
+    "tabs": {
+      "label": "Profile sections",
+      "overview": "Overview",
+      "badges": "Badges",
+      "progression": "Progression",
+      "stats": "Statistics",
+      "team": "Team",
+      "settings": "Privacy"
+    },
+    "tiles": {
+      "streak": "Streak",
+      "streak_unit": "no day yet | day in a row | days in a row",
+      "best_streak": "Best streak",
+      "best_unit": "days | day | days",
+      "stage": "Stage",
+      "stage_unit": "of {total}",
+      "keys": "Crate keys",
+      "keys_unit": "waiting in game"
+    },
+    "week": {
+      "title": "This week",
+      "hint": "One reward a day, a bigger one every 7th day",
+      "claimed": "claimed",
+      "today": "Today",
+      "claim_hint": "Log in to the server today to claim it.",
+      "claimed_today": "Today’s reward is claimed. See you tomorrow!"
+    },
+    "heatmap": {
+      "label": "Days played in the last 6 months",
+      "summary": "Last 6 months · no day played yet | Last 6 months · {n} day played | Last 6 months · {n} days played",
+      "less": "Less",
+      "more": "More",
+      "day": "{date}: {minutes} min"
+    },
+    "next": {
+      "title": "Next milestones",
+      "open_tree": "Open the tree",
+      "targeted": "Targeted",
+      "stage": "Stage {number}",
+      "module": "Space Elevator, stage {number}",
+      "module_hint": "Deliver these to open the next stage",
+      "delivered": "{done} / {total} delivered",
+      "none": "Nothing to show yet: the progression is not published or every milestone is done.",
+      "hidden": "This progression is private."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "only_you": "Only you see this",
+      "text": "Choose who sees your progression, your badges, when you are online and whether you appear in rankings.",
+      "manage": "Manage on the website"
+    },
+    "recent": {
+      "title": "Recently",
+      "delivered": "Delivered {what}",
+      "completed": "Completed {what}",
+      "stage_opened": "Opened {what}",
+      "stage": "stage {number}",
+      "none": "Nothing yet. Deliveries and milestones show up here."
+    },
+    "badges": {
+      "summary_title": "Badges",
+      "summary_open": "See the wall",
+      "summary_empty": "No badge yet. Discover the ones you can earn.",
+      "summary_empty_other": "No badge yet.",
+      "summary_catalogue": "See every badge",
+      "title": "Badge wall",
+      "all_badges": "All badges",
+      "score": "achievement points",
+      "earned": "No badge yet | {n} badge level earned | {n} badge levels earned",
+      "secrets_left": "{n} secret to find | {n} secrets to find",
+      "private": "This player keeps their badges private.",
+      "all": "All",
+      "categories_label": "Categories",
+      "sort": "Sort",
+      "sort_catalogue": "Catalogue",
+      "sort_date": "Newest",
+      "sort_rarity": "Rarest",
+      "hidden_name": "Hidden badge",
+      "hidden_hint": "Keep playing to find it.",
+      "progress": "Progress",
+      "next_level": "Level {level}",
+      "points": "{n} point | {n} points",
+      "share": "Earned by {value} of active players",
+      "retired": "Retired: no longer earnable",
+      "retired_dated": "Retired: earnable from {from} to {until} only",
+      "window": "Earnable from {from} to {until}",
+      "rarity_later": "Rarity shows once {count} players are active. Until then, the tier says how hard a badge is.",
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "diamond": "Diamond"
+      },
+      "bands": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "epic": "Epic",
+        "legendary": "Legendary"
+      },
+      "categories": {
+        "tutorial": "Tutorial",
+        "progression": "Progression",
+        "factory": "Factory",
+        "adventure": "Adventure",
+        "team": "Team",
+        "community": "Community",
+        "fun": "Fun",
+        "event": "Events"
+      }
+    }
   }
 }

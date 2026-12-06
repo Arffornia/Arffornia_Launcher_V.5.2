@@ -1,132 +1,556 @@
 <template>
-  <div class="ui-wrap lp lpf">
-    <div class="ui-sec-h" data-open>
-      <div>
-        <div class="ui-eyebrow">{{ own ? t('profile.eyebrow_own') : t('profile.eyebrow') }}</div>
-        <h2 class="ui-h2 lpf__name">{{ username || t('profile.unknown') }}</h2>
-      </div>
-      <a v-if="profile" class="ui-more" href="#" @click.prevent="openWebsite">{{
-        t('profile.website')
-      }}</a>
+  <div class="ui-wrap profile lp lpf" :data-profile-state="status">
+    <div v-if="status === 'signed_out'" class="ui-panel ui-empty lpf-empty" data-open>
+      <span class="ui-hex"><img :src="steveHead" alt="" /></span>
+      <p>{{ t('profile.state.signed_out') }}</p>
     </div>
 
-    <div class="lpf-grid">
-      <section class="ui-panel lpf-stage" data-open>
-        <canvas
-          v-show="viewer3d"
-          ref="canvas"
-          class="lpf-skin"
-          :aria-label="t('profile.skin')"
-        ></canvas>
-        <McPlayer
-          v-if="!viewer3d"
-          class="lpf-skin--css"
-          pose="body"
-          :uuid="profile?.uuid || null"
-          :name="username || undefined"
-          :px="7"
-        />
-        <i class="lpf-stage__pool"></i>
-        <p class="lpf-stage__hint">{{ viewer3d ? t('profile.drag') : '' }}</p>
-      </section>
+    <template v-else>
+      <section class="profile-banner ui-dark" aria-labelledby="profile-name" data-open>
+        <div class="profile-banner__skin">
+          <canvas
+            v-show="viewer3d"
+            ref="canvas"
+            class="lpf-skin"
+            role="img"
+            :aria-label="t('profile.skin', { name: username })"
+          ></canvas>
+          <McPlayer
+            v-if="!viewer3d"
+            class="lpf-skin--css"
+            pose="body"
+            :uuid="player?.uuid || null"
+            :name="username || undefined"
+            :px="9"
+          />
+        </div>
 
-      <div class="lpf-side">
-        <div v-if="status === 'ready'" class="lpf-tiles">
-          <div class="ui-panel ui-tile" data-open>
-            <span class="ui-tile__label">{{ t('profile.streak') }}</span>
-            <span class="ui-tile__value lpf-streak">
-              {{ profile.day_streak ?? 0 }}
-              <img :src="profile.day_streak ? firesImg : noFiresImg" alt="" />
-            </span>
-            <span class="ui-tile__unit">{{ t('profile.streak_unit') }}</span>
-          </div>
-          <div class="ui-panel ui-tile" data-open>
-            <span class="ui-tile__label">{{ t('profile.votes') }}</span>
-            <span class="ui-tile__value">{{ formatNumber(profile.vote_count ?? 0, locale) }}</span>
-            <span class="ui-tile__unit">{{ t('profile.votes_unit') }}</span>
-          </div>
-          <div class="ui-panel ui-tile lpf-tile--wide" data-open>
-            <span class="ui-tile__label">{{ t('profile.grade') }}</span>
-            <span class="lpf-grade">{{ gradeLabel }}</span>
+        <div class="profile-banner__over">
+          <div class="ui-eyebrow">{{ t('profile.kicker') }}</div>
+          <h1 id="profile-name" class="profile-banner__name" data-profile-name>{{ username }}</h1>
+
+          <template v-if="player">
+            <ul
+              v-if="!badges.private && badges.showcase?.length"
+              class="profile-showcase"
+              data-profile-showcase
+              :aria-label="t('profile.badges.summary_title')"
+            >
+              <li v-for="badge in badges.showcase" :key="badge.id">
+                <a :href="badgeUrl(badge)" :title="badge.name" @click.prevent="openBadge(badge)">
+                  <BadgeMedal :badge="badge" size="md" />
+                </a>
+              </li>
+            </ul>
+
+            <div class="profile-banner__tags" data-profile-tags>
+              <span
+                v-for="role in player.roles"
+                :key="role.key"
+                :class="['ui-tag', { 'profile-tag--hot': role.key === 'admin' }]"
+                >{{ role.label }}</span
+              >
+              <span v-if="player.stage !== null" class="ui-tag">{{
+                t('profile.stage_tag', { number: player.stage })
+              }}</span>
+              <span class="ui-tag">{{
+                player.team ? t('profile.in_team') : t('profile.solo')
+              }}</span>
+              <span
+                v-if="player.presence_visible"
+                class="ui-tag"
+                :data-profile-online="player.online ? 'true' : 'false'"
+                ><i :class="['profile-dot', { 'profile-dot--on': player.online }]"></i
+                >{{ player.online ? t('profile.online') : t('profile.offline') }}</span
+              >
+            </div>
+
+            <dl class="profile-facts" data-profile-facts>
+              <div>
+                <dt>{{ t('profile.facts.team') }}</dt>
+                <dd>
+                  <template v-if="player.team"
+                    ><PxIcon name="users" />{{ player.team.name }}</template
+                  >
+                  <template v-else>{{ t('profile.facts.no_team') }}</template>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('profile.facts.working_on') }}</dt>
+                <dd>
+                  {{
+                    player.progress_visible
+                      ? player.objective || t('profile.facts.nothing_targeted')
+                      : t('profile.private')
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('profile.facts.joined') }}</dt>
+                <dd>{{ formatLongDate(player.joined_at, locale) || '-' }}</dd>
+              </div>
+              <div v-if="player.presence_visible">
+                <dt>{{ t('profile.facts.last_seen') }}</dt>
+                <dd>
+                  {{
+                    player.last_seen
+                      ? formatRelative(player.last_seen, locale)
+                      : t('profile.facts.never_connected')
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('profile.facts.money') }}</dt>
+                <dd>{{ formatNumber(player.money, locale) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('profile.facts.progress_points') }}</dt>
+                <dd>{{ formatNumber(player.progress_points, locale) }}</dd>
+              </div>
+            </dl>
+          </template>
+          <div v-else-if="status === 'loading'" class="lpf-skel-lines" aria-busy="true">
+            <i></i><i></i><i></i>
           </div>
         </div>
 
-        <div v-else-if="status === 'loading'" class="lpf-tiles" aria-busy="true">
-          <div class="ui-panel ui-tile lst-skel lpf-skel"></div>
-          <div class="ui-panel ui-tile lst-skel lpf-skel"></div>
-        </div>
-
-        <div v-else class="ui-panel ui-empty lpf-empty" data-open>
-          <span class="ui-hex"><img :src="steveHead" alt="" /></span>
-          <p>{{ t(`profile.state.${status}`) }}</p>
-          <button v-if="status === 'error'" class="ui-btn ui-btn--ghost ui-btn--sm" @click="load">
-            {{ t('profile.retry') }}
+        <div v-if="player" class="profile-banner__acts">
+          <button
+            type="button"
+            class="ui-btn ui-btn--ghost ui-btn--sm"
+            :title="t('profile.leaves')"
+            data-profile-website
+            @click="openWebsite('profile')"
+          >
+            {{ t('profile.on_website') }}
+          </button>
+          <button
+            v-if="player.progress_visible"
+            type="button"
+            class="ui-btn ui-btn--primary ui-btn--sm"
+            data-profile-progression
+            @click="openProgression"
+          >
+            {{ own ? t('profile.my_progression') : t('profile.see_progression') }}
           </button>
         </div>
+      </section>
 
-        <router-link v-if="own" class="ui-panel ui-panel--lines lpf-go" to="/stages" data-open>
-          <img :src="stagesIcon" alt="" />
-          <span>
-            <b>{{ t('profile.stages_title') }}</b>
-            <small>{{ t('profile.stages_text') }}</small>
-          </span>
-          <i aria-hidden="true">{{ ARROW }}</i>
-        </router-link>
+      <div v-if="status === 'loading'" aria-busy="true">
+        <div class="profile-tiles lpf-skel-row">
+          <div v-for="i in 4" :key="i" class="ui-panel lpf-skel"></div>
+        </div>
+        <div class="profile-grid">
+          <div class="ui-panel lpf-skel lpf-skel--tall"></div>
+          <div class="ui-panel lpf-skel lpf-skel--tall"></div>
+        </div>
       </div>
-    </div>
+
+      <div
+        v-else-if="status !== 'ready'"
+        class="ui-panel ui-empty lpf-empty"
+        data-open
+        :data-profile-error="status"
+      >
+        <span class="ui-hex"><img :src="steveHead" alt="" /></span>
+        <p>{{ t(`profile.state.${status}`) }}</p>
+        <button v-if="status === 'error'" class="ui-btn ui-btn--ghost ui-btn--sm" @click="load">
+          {{ t('profile.retry') }}
+        </button>
+      </div>
+
+      <template v-else>
+        <nav class="profile-tabs" :aria-label="t('profile.tabs.label')" data-open>
+          <a href="#" aria-current="page" @click.prevent="scrollTo('profile-name')">{{
+            t('profile.tabs.overview')
+          }}</a>
+          <a href="#" @click.prevent="scrollTo('badges')">{{ t('profile.tabs.badges') }}</a>
+          <template v-if="player.progress_visible">
+            <a href="#" :title="own ? null : t('profile.leaves')" @click.prevent="openProgression"
+              >{{ t('profile.tabs.progression')
+              }}<small v-if="!own" class="lpf-out">{{ OUT }}</small></a
+            >
+            <a href="#" :title="t('profile.leaves')" @click.prevent="openWebsite('stats')"
+              >{{ t('profile.tabs.stats') }}<small class="lpf-out">{{ OUT }}</small></a
+            >
+            <a
+              v-if="player.team"
+              href="#"
+              :title="t('profile.leaves')"
+              @click.prevent="openWebsite('team')"
+              >{{ t('profile.tabs.team') }}<small class="lpf-out">{{ OUT }}</small></a
+            >
+          </template>
+          <a
+            v-if="own"
+            href="#"
+            :title="t('profile.leaves')"
+            @click.prevent="openWebsite('privacy')"
+            >{{ t('profile.tabs.settings') }}<small class="lpf-out">{{ OUT }}</small></a
+          >
+        </nav>
+
+        <div class="profile-tiles" data-open>
+          <div class="ui-panel ui-tile">
+            <div class="ui-tile__label">
+              <PxIcon name="flame" /><span>{{ t('profile.tiles.streak') }}</span>
+            </div>
+            <b class="ui-tile__value">{{ streak.day_streak }}</b>
+            <span class="ui-tile__unit">{{
+              t('profile.tiles.streak_unit', streak.day_streak)
+            }}</span>
+          </div>
+          <div class="ui-panel ui-tile">
+            <div class="ui-tile__label">
+              <PxIcon name="trophy" /><span>{{ t('profile.tiles.best_streak') }}</span>
+            </div>
+            <b class="ui-tile__value">{{ streak.best_streak }}</b>
+            <span class="ui-tile__unit">{{
+              t('profile.tiles.best_unit', streak.best_streak)
+            }}</span>
+          </div>
+          <div class="ui-panel ui-tile">
+            <div class="ui-tile__label">
+              <PxIcon name="cube" /><span>{{ t('profile.tiles.stage') }}</span>
+            </div>
+            <b class="ui-tile__value">{{ player.stage ?? '-' }}</b>
+            <span class="ui-tile__unit">{{
+              player.stage === null
+                ? t('profile.private')
+                : t('profile.tiles.stage_unit', {
+                    total: Math.max(player.stage_total, player.stage)
+                  })
+            }}</span>
+          </div>
+          <div class="ui-panel ui-tile">
+            <div class="ui-tile__label">
+              <PxIcon name="key" /><span>{{ t('profile.tiles.keys') }}</span>
+            </div>
+            <b class="ui-tile__value">{{ player.keys_waiting }}</b>
+            <span class="ui-tile__unit">{{ t('profile.tiles.keys_unit') }}</span>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="profile-col" data-open>
+            <section class="ui-panel profile-card" aria-labelledby="profile-week-title">
+              <header class="profile-card__h">
+                <h2 id="profile-week-title" class="ui-h3">{{ t('profile.week.title') }}</h2>
+                <small>{{ t('profile.week.hint') }}</small>
+              </header>
+              <ol class="profile-week" data-streak-week>
+                <li
+                  v-for="day in streak.week"
+                  :key="day.day"
+                  :class="[
+                    'profile-day',
+                    { 'profile-day--done': day.done, 'profile-day--today': day.today }
+                  ]"
+                  :data-day="day.day"
+                  :data-tip="day.title"
+                >
+                  <span class="profile-day__hex">
+                    <PxIcon :name="day.icon" />
+                    <PxIcon v-if="day.done" name="check" class="profile-day__check" />
+                  </span>
+                  <span class="profile-day__name">{{
+                    day.today ? t('profile.week.today') : formatWeekday(day.date, locale)
+                  }}</span>
+                  <small>{{ day.done ? t('profile.week.claimed') : day.short }}</small>
+                </li>
+              </ol>
+              <p class="profile-week__claim">
+                {{
+                  streak.today_claimed
+                    ? t('profile.week.claimed_today')
+                    : t('profile.week.claim_hint')
+                }}
+              </p>
+
+              <template v-if="player.heatmap">
+                <div class="profile-heat" role="img" :aria-label="t('profile.heatmap.label')">
+                  <div
+                    v-for="(week, w) in player.heatmap.weeks"
+                    :key="w"
+                    class="profile-heat__week"
+                  >
+                    <template v-for="(cell, d) in week" :key="d">
+                      <i
+                        v-if="cell === null"
+                        class="profile-heat__day profile-heat__day--future"
+                      ></i>
+                      <i
+                        v-else
+                        :class="['profile-heat__day', `profile-heat__day--l${cell.level}`]"
+                        :data-tip="
+                          t('profile.heatmap.day', {
+                            date: formatLongDate(cell.date, locale),
+                            minutes: cell.minutes
+                          })
+                        "
+                      ></i>
+                    </template>
+                  </div>
+                </div>
+                <div class="profile-heat__foot">
+                  <span>{{ t('profile.heatmap.summary', player.heatmap.days_played) }}</span>
+                  <span class="profile-heat__legend"
+                    >{{ t('profile.heatmap.less') }}
+                    <i class="profile-heat__day profile-heat__day--l0"></i
+                    ><i class="profile-heat__day profile-heat__day--l1"></i
+                    ><i class="profile-heat__day profile-heat__day--l2"></i
+                    ><i class="profile-heat__day profile-heat__day--l3"></i>
+                    {{ t('profile.heatmap.more') }}</span
+                  >
+                </div>
+              </template>
+            </section>
+
+            <section class="ui-panel profile-card" aria-labelledby="profile-next-title">
+              <header class="profile-card__h">
+                <h2 id="profile-next-title" class="ui-h3">{{ t('profile.next.title') }}</h2>
+                <a
+                  v-if="player.progress_visible"
+                  class="ui-eyebrow profile-more"
+                  href="#"
+                  @click.prevent="openProgression"
+                  >{{ t('profile.next.open_tree') }} {{ ARROW }}</a
+                >
+              </header>
+              <div class="profile-rows" data-profile-next>
+                <div v-if="player.module" class="profile-mil" data-profile-module>
+                  <span class="ui-hex ui-hex--lg"><PxIcon name="crate" /></span>
+                  <div class="profile-mil__body">
+                    <b>{{ t('profile.next.module', { number: player.module.stage }) }}</b>
+                    <small>{{ t('profile.next.module_hint') }}</small>
+                    <div class="profile-mil__bars">
+                      <ProgressMeter
+                        v-for="item in player.module.items"
+                        :key="item.item"
+                        :current="item.delivered"
+                        :max="item.count"
+                        :label="item.name"
+                        :value="
+                          t('profile.next.delivered', {
+                            done: formatNumber(item.delivered, locale),
+                            total: formatNumber(item.count, locale)
+                          })
+                        "
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-for="milestone in player.next"
+                  :key="milestone.key"
+                  class="profile-mil"
+                  :data-milestone="milestone.key"
+                >
+                  <span class="ui-hex ui-hex--lg">
+                    <img
+                      v-if="milestone.icon"
+                      :src="milestone.icon"
+                      alt=""
+                      width="32"
+                      height="32"
+                      loading="lazy"
+                    />
+                    <PxIcon v-else name="star" />
+                  </span>
+                  <div class="profile-mil__body">
+                    <b>{{ milestone.title }}</b>
+                    <span v-if="milestone.targeted" class="profile-mil__tgt">{{
+                      t('profile.next.targeted')
+                    }}</span>
+                    <small
+                      >{{ itemList(milestone.items) }}{{ milestone.items.length ? ' · ' : ''
+                      }}{{ t('profile.next.stage', { number: milestone.stage }) }}</small
+                    >
+                  </div>
+                </div>
+                <p v-if="!player.module && player.next.length === 0" class="profile-empty">
+                  {{ player.progress_visible ? t('profile.next.none') : t('profile.next.hidden') }}
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <div class="profile-col" data-open>
+            <section
+              class="ui-panel profile-card profile-badge-sum"
+              aria-labelledby="profile-badge-sum-title"
+              data-badge-summary
+            >
+              <header class="profile-card__h">
+                <h2 id="profile-badge-sum-title" class="ui-h3">
+                  {{ t('profile.badges.summary_title') }}
+                </h2>
+                <a
+                  v-if="!badges.private"
+                  class="ui-eyebrow profile-more"
+                  href="#"
+                  @click.prevent="scrollTo('badges')"
+                  >{{ t('profile.badges.summary_open') }} {{ DOWN }}</a
+                >
+              </header>
+              <p v-if="badges.private" class="profile-empty profile-badge-sum__body">
+                {{ t('profile.badges.private') }}
+              </p>
+              <div v-else class="profile-badge-sum__body">
+                <div class="profile-badges__score">
+                  <b>{{ formatNumber(badges.score, locale) }}</b>
+                  <span>{{ t('profile.badges.score') }}</span>
+                </div>
+                <ul v-if="badges.showcase?.length" class="profile-badge-sum__list">
+                  <li v-for="badge in badges.showcase" :key="badge.id">
+                    <a :href="badgeUrl(badge)" @click.prevent="openBadge(badge)">
+                      <BadgeMedal :badge="badge" size="sm" decorative />
+                      <span
+                        ><b>{{ badge.name }}</b
+                        ><small :class="['badge-tier', `badge-tier--${badge.tier}`]">{{
+                          t(`profile.badges.tiers.${badge.tier}`)
+                        }}</small></span
+                      >
+                    </a>
+                  </li>
+                </ul>
+                <p v-else class="profile-empty">
+                  {{
+                    own
+                      ? t('profile.badges.summary_empty')
+                      : t('profile.badges.summary_empty_other')
+                  }}
+                </p>
+                <p class="profile-badge-sum__foot">
+                  {{ t('profile.badges.earned', badges.earned) }} ·
+                  <a href="#" :title="t('profile.leaves')" @click.prevent="openWebsite('badges')">{{
+                    t('profile.badges.summary_catalogue')
+                  }}</a>
+                </p>
+              </div>
+            </section>
+
+            <section
+              v-if="own"
+              class="ui-panel ui-panel--lines profile-card profile-privacy"
+              aria-labelledby="profile-privacy-title"
+            >
+              <header class="profile-card__h">
+                <h2 id="profile-privacy-title" class="ui-h3">{{ t('profile.privacy.title') }}</h2>
+                <small>{{ t('profile.privacy.only_you') }}</small>
+              </header>
+              <div class="profile-rows lpf-privacy">
+                <p>{{ t('profile.privacy.text') }}</p>
+                <button
+                  type="button"
+                  class="ui-btn ui-btn--ghost ui-btn--sm"
+                  :title="t('profile.leaves')"
+                  @click="openWebsite('privacy')"
+                >
+                  {{ t('profile.privacy.manage') }}
+                </button>
+              </div>
+            </section>
+
+            <section class="ui-panel profile-card" aria-labelledby="profile-recent-title">
+              <header class="profile-card__h">
+                <h2 id="profile-recent-title" class="ui-h3">{{ t('profile.recent.title') }}</h2>
+              </header>
+              <ul class="profile-feed" data-profile-recent>
+                <li v-for="(event, i) in player.recent" :key="i">
+                  <img v-if="event.icon" :src="event.icon" alt="" width="34" height="34" />
+                  <PxIcon v-else :name="event.type === 'stage_opened' ? 'trophy' : 'star'" />
+                  <i18n-t :keypath="recentKey(event.type)" tag="span" scope="global">
+                    <template #what>
+                      <b v-if="event.type === 'module_delivered'"
+                        >{{ event.count }} {{ event.item_name }}</b
+                      >
+                      <b v-else-if="event.type === 'milestone_completed'">{{ event.title }}</b>
+                      <b v-else>{{ t('profile.recent.stage', { number: event.stage }) }}</b>
+                    </template>
+                  </i18n-t>
+                  <time :datetime="event.at">{{
+                    formatRelative(event.at, locale, { style: 'narrow' })
+                  }}</time>
+                </li>
+                <li v-if="player.recent.length === 0" class="profile-empty">
+                  {{
+                    player.progress_visible ? t('profile.recent.none') : t('profile.next.hidden')
+                  }}
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <ProfileBadgeWall :badges="badges" />
+      </template>
+    </template>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import * as skinview3d from 'skinview3d'
 import McPlayer from '../components/McPlayer.vue'
+import PxIcon from '../components/PxIcon.vue'
+import BadgeMedal from '../components/profile/BadgeMedal.vue'
+import ProgressMeter from '../components/profile/ProgressMeter.vue'
+import ProfileBadgeWall from '../components/profile/ProfileBadgeWall.vue'
 import { useUserStore } from '../stores/userStore'
 import { useShellStore } from '../stores/shellStore'
-import { NotFoundError, fetchProfileByName } from '../js/arfforniaApi'
+import { NotFoundError, fetchProfileOverview } from '../js/arfforniaApi'
 import { currentEnvironment } from '../js/environment'
 import { formatNumber } from '../js/format'
+import { formatLongDate, formatRelative, formatWeekday } from '../js/profileView'
 import { skinUrl } from '../js/mcSkin'
-import firesImg from '@res/img/icon/fire/fires.png'
-import noFiresImg from '@res/img/icon/fire/no-fires.png'
 import steveHead from '@res/img/steve_head.png'
-import stagesIcon from '@res/img/icon/stages/stages-tree.svg'
 
 const ARROW = '→'
-const { t, te, locale } = useI18n()
+const DOWN = '↓'
+const OUT = '↗'
+const RECENT_KEYS = {
+  module_delivered: 'profile.recent.delivered',
+  milestone_completed: 'profile.recent.completed',
+  stage_opened: 'profile.recent.stage_opened'
+}
+const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 const shell = useShellStore()
 
 const username = computed(() => route.params.username || userStore.username || '')
 const own = computed(() => !!userStore.username && username.value === userStore.username)
-const profile = ref(null)
+const player = ref(null)
 const status = ref('loading')
 const canvas = ref(null)
 const viewer3d = ref(false)
 let viewer = null
 
-const gradeLabel = computed(() => {
-  const grade = String(profile.value?.grade || '')
-  if (!grade) return '-'
-  return te(`profile.grades.${grade}`) ? t(`profile.grades.${grade}`) : grade
-})
+const streak = computed(() => player.value?.streak ?? { week: [] })
+const badges = computed(() => player.value?.badges ?? { private: true })
+
+const recentKey = (type) => RECENT_KEYS[type] ?? RECENT_KEYS.stage_opened
+const itemList = (items) => items.map((item) => `${item.count} ${item.name}`).join(', ')
 
 let loadId = 0
 async function load() {
   const id = ++loadId
-  profile.value = null
+  player.value = null
   if (!username.value) {
     status.value = 'signed_out'
     return
   }
   status.value = 'loading'
+  await nextTick()
+  showSkin()
   try {
-    const data = await fetchProfileByName(username.value)
+    const data = await fetchProfileOverview(username.value)
     if (id !== loadId) return
-    profile.value = data
+    player.value = data
     status.value = 'ready'
   } catch (error) {
     if (id !== loadId) return
@@ -138,14 +562,12 @@ async function load() {
 }
 
 function showSkin() {
-  const url = skinUrl(profile.value?.uuid, username.value || 'MHF_Steve')
+  if (!canvas.value) return
+  const url = skinUrl(player.value?.uuid, username.value || 'MHF_Steve')
   try {
-    viewer ??= new skinview3d.SkinViewer({ canvas: canvas.value, width: 300, height: 400 })
+    viewer ??= new skinview3d.SkinViewer({ canvas: canvas.value, width: 220, height: 320 })
     viewer.loadSkin(url).catch(() => viewer?.loadSkin(skinUrl(null, 'MHF_Steve')))
-    viewer.zoom = 0.85
-    viewer.playerObject.rotation.y = -0.45
-    viewer.animation = shell.animations ? new skinview3d.WalkingAnimation() : null
-    if (viewer.animation) viewer.animation.speed = 0.5
+    setAnimation(shell.animations)
     viewer.controls.enableZoom = false
     viewer3d.value = true
   } catch (error) {
@@ -155,19 +577,48 @@ function showSkin() {
   }
 }
 
-function openWebsite() {
-  window.api.openWebsite(
-    `${currentEnvironment().website}/profile/${encodeURIComponent(username.value)}`
-  )
+function setAnimation(on) {
+  viewer.animation = on ? new skinview3d.WalkingAnimation() : null
+  if (viewer.animation) viewer.animation.speed = 0.5
+}
+
+const WEBSITE_PATHS = {
+  profile: (name) => `/profile/${name}`,
+  privacy: (name) => `/profile/${name}#privacy`,
+  progression: (name) => `/progression/${name}`,
+  stats: (name) => `/progression/${name}/stats`,
+  team: (name) => `/progression/${name}/team`,
+  badges: () => '/badges'
+}
+
+function openWebsite(page) {
+  const path = WEBSITE_PATHS[page](encodeURIComponent(username.value))
+  window.api.openWebsite(`${currentEnvironment().website}${path}`)
+}
+
+function openProgression() {
+  if (own.value) router.push('/stages')
+  else openWebsite('progression')
+}
+
+const badgeUrl = (badge) => `${currentEnvironment().website}/badges/${encodeURIComponent(badge.id)}`
+
+function openBadge(badge) {
+  window.api.openWebsite(badgeUrl(badge))
+}
+
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: shell.animations ? 'smooth' : 'auto',
+    block: 'start'
+  })
 }
 
 watch(username, load)
 watch(
   () => shell.animations,
   (on) => {
-    if (!viewer) return
-    viewer.animation = on ? new skinview3d.WalkingAnimation() : null
-    if (viewer.animation) viewer.animation.speed = 0.5
+    if (viewer) setAnimation(on)
   }
 )
 onMounted(load)

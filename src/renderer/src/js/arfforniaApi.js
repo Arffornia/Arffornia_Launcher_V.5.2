@@ -144,3 +144,11 @@ export async function getApiJson(path, what) {
 export function fetchProfileByName(name) {
   return getApiJson(`profile/${encodeURIComponent(name)}`, 'the player profile')
 }
+
+/**
+ * Every block of the website profile page (`GET /api/profile/{name}/overview`), filtered as the page
+ * is for a signed-out visitor; NotFoundError when the website does not know the player.
+ */
+export function fetchProfileOverview(name) {
+  return getApiJson(`profile/${encodeURIComponent(name)}/overview`, 'the player profile')
+}

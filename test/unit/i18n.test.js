@@ -41,6 +41,19 @@ const namespaces = Object.keys(en)
 const DYNAMIC_FAMILIES = {
   'notification.type.': ['msg', 'update', 'error'],
   'profile.state.': ['signed_out', 'not_found', 'error'],
+  'profile.badges.tiers.': ['bronze', 'silver', 'gold', 'diamond'],
+  'profile.badges.bands.': ['common', 'uncommon', 'rare', 'epic', 'legendary'],
+  'profile.badges.categories.': [
+    'tutorial',
+    'progression',
+    'factory',
+    'adventure',
+    'team',
+    'community',
+    'fun',
+    'event'
+  ],
+  'profile.badges.sort_': ['catalogue', 'date', 'rarity'],
   'settings.display.themes.': ['dark', 'light', 'system'],
   'scenes.': ['kiln', 'beehive', 'mill', 'workshop']
 }
@@ -105,8 +118,7 @@ describe('launcher i18n', () => {
       'performanceTag.labelKey', // ShaderCard.vue: literal keys checked above
       'props.messageKey', // Notification.vue: keys from addNotification, checked above
       'hostLabelKey(', // always a hosts.* key, checked in hostLabels.test.js
-      ...Object.keys(DYNAMIC_FAMILIES),
-      'profile.grades.' // guarded by te(): unknown grades show as sent by the API
+      ...Object.keys(DYNAMIC_FAMILIES)
     ]
     const offenders = []
     for (const file of sourceFiles(join(SRC, 'renderer'))) {
