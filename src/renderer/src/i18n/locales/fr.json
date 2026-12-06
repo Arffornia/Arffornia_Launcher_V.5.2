@@ -388,20 +388,35 @@
     "loading": "Chargement de ton arbre de progression…",
     "retry": "Réessayer",
     "state": {
-      "signed_out": {
-        "title": "Connecte-toi pour voir ta progression",
-        "text": "Tes paliers et tes jalons sont liés à ton compte Minecraft.",
-        "action": "Se connecter"
-      },
-      "no_progression": {
-        "title": "Pas encore de progression",
-        "text": "Elle démarre à ta première connexion au serveur. Lance le jeu, puis reviens ici."
-      },
       "error": {
         "title": "Progression indisponible",
         "text": "Le site d'Arffornia ne répond pas pour le moment. Vérifie ta connexion, puis réessaie."
       }
-    }
+    },
+    "sign_in": "Se connecter",
+    "search": "Rechercher",
+    "fit": "Tout l'arbre",
+    "next": {
+      "button": "À faire · {n}",
+      "title": "Ce que tu peux faire",
+      "text": "Les jalons disponibles. Choisis-en un pour y aller.",
+      "close": "Fermer",
+      "empty": "Rien à débloquer pour l'instant : livre le module pour ouvrir le palier suivant.",
+      "stage": "Palier {n}"
+    },
+    "summary": {
+      "stage": "Palier {n}",
+      "milestones": "{done} / {total} jalons",
+      "left": "Encore {left} pour {pct} %, puis livre le module pour ouvrir le palier {next}.",
+      "met": "{pct} % atteints : livre le module pour ouvrir le palier {next}.",
+      "module": "Module du palier {n}",
+      "last": "Dernier palier"
+    },
+    "catalog": {
+      "signed_out": "Connecte-toi pour voir où tu en es dans l'arbre.",
+      "new": "Ta progression démarre à ta première connexion au serveur. Voici l'arbre complet."
+    },
+    "search_key": "Ctrl K"
   },
   "profile": {
     "eyebrow": "Profil",

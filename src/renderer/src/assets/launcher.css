@@ -40,7 +40,8 @@ body {
   color: inherit;
   text-decoration: none;
 }
-.lf svg:not(.px) {
+/* the Paliers tree (.arf-pg) sizes and strokes its own SVG */
+.lf svg:not(.px, .arf-pg *) {
   width: 16px;
   height: 16px;
   fill: none;
@@ -612,15 +613,37 @@ body {
 }
 
 /* ---------- home hero ---------- */
+/* The title block is centred on the window's middle, where the rail's nav group sits, and lines up
+   with the sections below. Big windows scale it up (--hz) and give it a taller hero, so the news
+   peeks in at the bottom and the shop stays below the fold. */
 .lh-hero {
+  --hz: 1;
   position: relative;
-  height: 468px;
+  height: max(468px, calc(100vh - 360px), calc(50vh + 85px * var(--hz) + 24px));
 }
 .lh-copy {
   position: absolute;
-  left: 32px;
-  top: 205px;
+  left: calc(max(0px, (100% - 1248px) / 2) + 32px);
+  top: 50vh;
+  translate: 0 -50%;
   width: 420px;
+  scale: var(--hz);
+  transform-origin: 0 50%;
+}
+@media (min-width: 1500px) and (min-height: 900px) {
+  .lh-hero {
+    --hz: 1.25;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .lh-hero {
+    --hz: 1.4;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1300px) {
+  .lh-hero {
+    --hz: 1.6;
+  }
 }
 .lh-title {
   margin: 8px 0 20px;
@@ -945,6 +968,54 @@ body {
 .lh-item:hover {
   transform: translateY(-3px);
 }
+/* Orange border that follows the chamfered corners (an inset box-shadow is cut off there): a ring
+   drawn with an even-odd clip-path, inner corners offset by the border width along the 45° cuts. */
+@property --lh-bw {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 1px;
+}
+.lf .lh-item {
+  box-shadow: none;
+}
+.lh-item::after {
+  --c: var(--ui-cut);
+  --i: calc(var(--c) + var(--lh-bw) * 0.4142);
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ui-orange) 70%, transparent);
+  clip-path: polygon(
+    evenodd,
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c),
+    var(--c) 0,
+    var(--i) var(--lh-bw),
+    var(--lh-bw) var(--i),
+    var(--lh-bw) calc(100% - var(--i)),
+    var(--i) calc(100% - var(--lh-bw)),
+    calc(100% - var(--i)) calc(100% - var(--lh-bw)),
+    calc(100% - var(--lh-bw)) calc(100% - var(--i)),
+    calc(100% - var(--lh-bw)) var(--i),
+    calc(100% - var(--i)) var(--lh-bw),
+    var(--i) var(--lh-bw)
+  );
+  transition:
+    --lh-bw 0.18s,
+    background-color 0.18s;
+}
+.lh-item:hover::after,
+.lh-item:focus-visible::after {
+  --lh-bw: 2px;
+  background: var(--ui-orange);
+}
 .lh-item img {
   width: 64px;
   height: 64px;
@@ -1161,4 +1232,61 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- tooltip (components/TipLayer.vue) ---------- */
+.lf-tip {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  max-width: 280px;
+  padding: 6px 12px 6px 14px;
+  background: linear-gradient(180deg, #2c2130, #1f1722);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 154, 60, 0.35),
+    0 8px 20px rgba(0, 0, 0, 0.4);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  color: #f2eaef;
+  font: 600 12.5px/1.35 var(--ui-display);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 3px;
+  transition:
+    opacity 0.1s ease-out,
+    translate 0.12s ease-out;
+}
+.lf-tip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 0;
+  width: 3px;
+  background: var(--ui-orange);
+}
+.lf-tip.is-top {
+  translate: 0 -3px;
+}
+.lf-tip.is-right {
+  translate: -3px 0;
+}
+.lf-tip.is-left {
+  translate: 3px 0;
+}
+.lf-tip.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.lf-tip[hidden] {
+  display: none;
+}
+[data-theme='light'] .lf-tip {
+  background: linear-gradient(180deg, #fffafc, #f3e9ee);
+  box-shadow:
+    inset 0 0 0 1px rgba(192, 80, 14, 0.35),
+    0 8px 20px rgba(70, 36, 58, 0.18);
+  color: #2a1d2c;
 }

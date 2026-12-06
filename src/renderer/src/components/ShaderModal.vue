@@ -10,7 +10,7 @@
         >
           <button
             class="arf-toast__close lsm-close"
-            :title="t('common.close')"
+            :data-tip="t('common.close')"
             :aria-label="t('common.close')"
             @click="close"
           >
@@ -52,7 +52,7 @@
               <button
                 v-if="galleryImages.length > 1"
                 class="lsm-arrow is-prev"
-                :title="t('shaders.modal.previous_image')"
+                :data-tip="t('shaders.modal.previous_image')"
                 :aria-label="t('shaders.modal.previous_image')"
                 @click="prevImage"
               >
@@ -61,7 +61,7 @@
               <button
                 v-if="galleryImages.length > 1"
                 class="lsm-arrow is-next"
-                :title="t('shaders.modal.next_image')"
+                :data-tip="t('shaders.modal.next_image')"
                 :aria-label="t('shaders.modal.next_image')"
                 @click="nextImage"
               >

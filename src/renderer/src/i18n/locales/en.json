@@ -388,20 +388,35 @@
     "loading": "Loading your progression tree…",
     "retry": "Try again",
     "state": {
-      "signed_out": {
-        "title": "Sign in to see your progress",
-        "text": "Your stages and milestones are tied to your Minecraft account.",
-        "action": "Sign in"
-      },
-      "no_progression": {
-        "title": "No progress yet",
-        "text": "It starts the first time you join the server. Launch the game, then come back here."
-      },
       "error": {
         "title": "Progress unavailable",
         "text": "The Arffornia website is not answering right now. Check your connection, then try again."
       }
-    }
+    },
+    "sign_in": "Sign in",
+    "search": "Search",
+    "fit": "Whole tree",
+    "next": {
+      "button": "Next up · {n}",
+      "title": "What you can do now",
+      "text": "Available milestones. Pick one to fly to it.",
+      "close": "Close",
+      "empty": "Nothing to unlock right now: deliver the module to open the next stage.",
+      "stage": "Stage {n}"
+    },
+    "summary": {
+      "stage": "Stage {n}",
+      "milestones": "{done} / {total} milestones",
+      "left": "{left} more for {pct} %, then deliver the module to open stage {next}.",
+      "met": "{pct} % reached: deliver the module to open stage {next}.",
+      "module": "Module for stage {n}",
+      "last": "Last stage"
+    },
+    "catalog": {
+      "signed_out": "Sign in to see where you are in the tree.",
+      "new": "Your progress starts the first time you join the server. Here is the whole tree."
+    },
+    "search_key": "Ctrl K"
   },
   "profile": {
     "eyebrow": "Profile",

@@ -1,0 +1,150 @@
+import type { Locale, Text } from './types.ts';
+
+const STRINGS = {
+  en: {
+    title: 'Progression',
+    stage: 'Stage :n',
+    milestones: ':done / :total milestones',
+    threshold_left: '{b}:left more milestones{/b} for the :pct % threshold, then deliver the module to open stage :next',
+    threshold_met: ':pct % threshold reached: deliver the module to open stage :next',
+    elevator: 'Space Elevator',
+    elevator_phase: 'Phase :n / :total',
+    module_empty: 'No module defined for this stage yet',
+    module_hint: 'Delivered with the stage threshold, it opens stage :next',
+    catalog: 'All milestones, without a player',
+    all: 'All',
+    tags_label: 'Filter mods by tag',
+    done: 'Done',
+    available: 'Available',
+    locked: 'Locked',
+    incoming: 'Needed before it (upstream)',
+    outgoing: 'Opened by it (downstream)',
+    backward: 'Requirement placed at a later stage: data error, shown on hover',
+    backward_tip: 'Requires “:title” from stage :from, later than this milestone (stage :to): data error in the tree',
+    data_errors: 'Data errors',
+    search_button: 'Search',
+    palette_placeholder: 'Search a milestone, an item, a mod or a stage',
+    palette_empty: 'No result',
+    palette_keys: '↑ ↓ to move · Enter to open · Esc to close',
+    kind_milestone: 'Milestone',
+    kind_item: 'Item',
+    kind_graph: 'Mod',
+    kind_stage: 'Stage',
+    item_in: 'in :title',
+    graph_only: 'show only this mod',
+    path: 'Path from your progress',
+    path_left: ':n milestones to do before this one',
+    path_more: '+ :n more',
+    path_ready: 'Nothing left before it',
+    zoom_in: 'Zoom in',
+    zoom_out: 'Zoom out',
+    fit: 'Fit to screen',
+    center_target: 'Centre on the targeted milestone (T)',
+    theme_dark: 'Switch to dark theme',
+    theme_light: 'Switch to light theme',
+    close: 'Close',
+    stage_of: 'Stage :n',
+    validate_deliver: 'Deliver',
+    validate_none: 'Nothing to deliver yet',
+    unlocks: 'Unlocks',
+    requires: 'Requires',
+    leads_to: 'Leads to',
+    other_graph: 'other graph: :graph',
+    gate_machine: 'machine recipe',
+    gate_ingredient: 'Arffornia ingredient',
+    gate_crafting: 'locked until the stage',
+    nothing: 'Nothing',
+  },
+  fr: {
+    title: 'Progression',
+    stage: 'Palier :n',
+    milestones: ':done / :total jalons',
+    threshold_left: 'Encore {b}:left jalons{/b} pour le seuil de :pct %, puis livre le module pour ouvrir le palier :next',
+    threshold_met: 'Seuil de :pct % atteint : livre le module pour ouvrir le palier :next',
+    elevator: 'Ascenseur orbital',
+    elevator_phase: 'Phase :n / :total',
+    module_empty: "Pas encore de module pour ce palier",
+    module_hint: 'Livré avec le seuil du palier, il ouvre le palier :next',
+    catalog: 'Tous les jalons, sans joueur',
+    all: 'Tout',
+    tags_label: 'Filtrer les mods par thème',
+    done: 'Fait',
+    available: 'Disponible',
+    locked: 'Verrouillé',
+    incoming: 'Nécessaire avant (en amont)',
+    outgoing: 'Ouvert ensuite (en aval)',
+    backward: 'Prérequis placé à un palier ultérieur : erreur de données, visible au survol',
+    backward_tip: 'Demande « :title » du palier :from, plus tard que ce jalon (palier :to) : erreur de données dans l’arbre',
+    data_errors: 'Erreurs de données',
+    search_button: 'Rechercher',
+    palette_placeholder: 'Chercher un jalon, un item, un mod ou un palier',
+    palette_empty: 'Aucun résultat',
+    palette_keys: '↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
+    kind_milestone: 'Jalon',
+    kind_item: 'Item',
+    kind_graph: 'Mod',
+    kind_stage: 'Palier',
+    item_in: 'dans :title',
+    graph_only: 'n’afficher que ce mod',
+    path: 'Chemin depuis ta progression',
+    path_left: ':n jalons à faire avant celui-ci',
+    path_more: '+ :n autres',
+    path_ready: 'Plus rien à faire avant',
+    zoom_in: 'Zoomer',
+    zoom_out: 'Dézoomer',
+    fit: 'Tout afficher',
+    center_target: 'Centrer sur le jalon ciblé (T)',
+    theme_dark: 'Passer au thème sombre',
+    theme_light: 'Passer au thème clair',
+    close: 'Fermer',
+    stage_of: 'Palier :n',
+    validate_deliver: 'Livrer',
+    validate_none: 'Rien à livrer pour le moment',
+    unlocks: 'Débloque',
+    requires: 'Prérequis',
+    leads_to: 'Mène à',
+    other_graph: 'autre graph : :graph',
+    gate_machine: 'recette machine',
+    gate_ingredient: 'ingrédient Arffornia',
+    gate_crafting: 'verrouillé jusqu’au palier',
+    nothing: 'Rien',
+  },
+} as const;
+
+const TAGS = {
+  en: {
+    tech: 'Tech', magic: 'Magic', farming: 'Farming', food: 'Food', storage: 'Storage', logistics: 'Logistics',
+    power: 'Power', processing: 'Processing', automation: 'Automation', tools: 'Tools', mobility: 'Mobility',
+    combat: 'Combat', building: 'Building', exploration: 'Exploration', decoration: 'Decoration',
+  },
+  fr: {
+    tech: 'Tech', magic: 'Magie', farming: 'Agriculture', food: 'Nourriture', storage: 'Stockage', logistics: 'Logistique',
+    power: 'Énergie', processing: 'Traitement', automation: 'Automatisation', tools: 'Outils', mobility: 'Mobilité',
+    combat: 'Combat', building: 'Construction', exploration: 'Exploration', decoration: 'Décoration',
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
+
+export type MessageKey = keyof (typeof STRINGS)['en'];
+
+export function translator(locale: Locale) {
+  const table = STRINGS[locale] ?? STRINGS.en;
+  const fmt = new Intl.NumberFormat(locale === 'fr' ? 'fr-FR' : 'en-US');
+  return {
+    t(key: MessageKey, params: Record<string, string | number> = {}): string {
+      return table[key].replace(/:([a-z]+)/g, (all, name: string) =>
+        name in params ? (typeof params[name] === 'number' ? fmt.format(params[name] as number) : String(params[name])) : all,
+      );
+    },
+    text(value: Text | undefined): string {
+      if (!value) return '';
+      return (locale === 'fr' && value.fr) || value.en;
+    },
+    tag(tag: string): string {
+      const names: Record<string, string> = TAGS[locale] ?? TAGS.en;
+      return names[tag] ?? tag.charAt(0).toUpperCase() + tag.slice(1).replace(/_/g, ' ');
+    },
+    number: (n: number) => fmt.format(n),
+  };
+}
+
+export type Translator = ReturnType<typeof translator>;

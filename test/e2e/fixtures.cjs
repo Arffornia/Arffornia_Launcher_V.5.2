@@ -64,6 +64,57 @@ const news = [
   }
 ]
 
+const milestone = (key, graph, stage, title, requires = []) => ({
+  key,
+  graph,
+  stage,
+  title: { en: title },
+  requires,
+  validation: null,
+  unlocks: [{ item: `minecraft:${key}`, gate_mode: 'crafting' }],
+  source: 'manual'
+})
+
+/** A small published model with the real shape of `GET /api/progression/model`. */
+const progressionModel = {
+  schema_version: 1,
+  version: 1,
+  status: 'published',
+  stages: [
+    {
+      number: 1,
+      name: { en: 'Stage 1' },
+      threshold: 0.5,
+      module: [{ item: 'minecraft:iron_ingot', count: 100 }]
+    },
+    {
+      number: 2,
+      name: { en: 'Stage 2' },
+      threshold: 0.8,
+      module: [{ item: 'minecraft:gold_ingot', count: 200 }]
+    }
+  ],
+  graphs: [
+    { key: 'tutorial', name: { en: 'Tutorial' }, branch: 'neutral', tags: ['tech'] },
+    { key: 'create', name: { en: 'Create' }, branch: 'tech', tags: ['tech'] }
+  ],
+  milestones: [
+    milestone('first_power', 'tutorial', 1, 'First power'),
+    milestone('first_machine', 'tutorial', 1, 'First machine', ['first_power']),
+    milestone('water_wheel', 'create', 1, 'Water wheel'),
+    milestone('windmill', 'create', 2, 'Windmill', ['water_wheel'])
+  ]
+}
+
+/** `GET /api/players/{uuid}/progression/state` of PlayerOne: stage 1, one milestone done. */
+const progressionState = {
+  open_stage: 1,
+  target: null,
+  player: { name: 'PlayerOne' },
+  completed: [{ key: 'first_power' }],
+  stages: [{ number: 1, module: [{ item: 'minecraft:iron_ingot', delivered: 40 }] }]
+}
+
 /** [RegExp on the URL, response] — first match wins. */
 const routes = [
   [/arffornia\.com\/api\/shop\/newest\//, { json: [shopItem(1, 'Newest Item')] }],
@@ -101,6 +152,9 @@ const routes = [
       }
     }
   ],
+  [/arffornia\.com\/api\/progression\/model$/, { json: progressionModel }],
+  [/arffornia\.com\/api\/players\/[0-9a-f]+\/progression\/state$/, { json: progressionState }],
+  [/arffornia\.com\/icons\/manifest\.json$/, { json: { format: 1, items: {} } }],
   [/featuredShaders\.json/, { json: { featured: [] } }],
   [/api\.modrinth\.com\/v2\/search/, { json: { hits: [], total_hits: 0, offset: 0, limit: 20 } }],
   [/api\.modrinth\.com\/v2\//, { json: [] }],

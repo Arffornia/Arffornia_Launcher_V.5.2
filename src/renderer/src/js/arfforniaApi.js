@@ -129,7 +129,8 @@ export async function fetchLatestNews(size) {
 /** Thrown when the API answers 404: the player does not exist (yet). */
 export class NotFoundError extends Error {}
 
-async function getJson(path, what) {
+/** GET `<api>/<path>`; NotFoundError on 404. */
+export async function getApiJson(path, what) {
   try {
     const response = await api.get(`${endpoint()}${path}`)
     return response.data
@@ -141,5 +142,5 @@ async function getJson(path, what) {
 
 /** Profile by name, with `uuid`; NotFoundError when the website does not know the player. */
 export function fetchProfileByName(name) {
-  return getJson(`profile/${encodeURIComponent(name)}`, 'the player profile')
+  return getApiJson(`profile/${encodeURIComponent(name)}`, 'the player profile')
 }

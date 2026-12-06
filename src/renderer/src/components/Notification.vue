@@ -23,7 +23,7 @@
       </div>
       <button
         class="arf-toast__close"
-        :title="t('common.close')"
+        :data-tip="t('common.close')"
         :aria-label="t('common.close')"
         @click="emit('close', props.id)"
       >

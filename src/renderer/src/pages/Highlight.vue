@@ -14,7 +14,7 @@
       <div class="navigation-overlay">
         <button
           class="nav-button prev"
-          :title="t('highlight.previous')"
+          :data-tip="t('highlight.previous')"
           :aria-label="t('highlight.previous')"
           @click="navigate('prev')"
         >
@@ -34,7 +34,7 @@
 
         <button
           class="nav-button next"
-          :title="t('highlight.next')"
+          :data-tip="t('highlight.next')"
           :aria-label="t('highlight.next')"
           @click="navigate('next')"
         >

@@ -9,6 +9,3 @@ export const JSON_MOD_LIST_URL =
   'https://raw.githubusercontent.com/Arffornia/Arffornia_Provisioning/refs/heads/main/config/launcher/modList.json'
 export const JSON_EXTERNAL_FILES_URL =
   'https://raw.githubusercontent.com/Arffornia/Arffornia_Provisioning/refs/heads/main/config/launcher/'
-
-// Session of the website viewer embedded in the Paliers page (src/main/siteViewer.js).
-export const SITE_VIEWER_PARTITION = 'arffornia-site'

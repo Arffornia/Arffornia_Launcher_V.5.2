@@ -42,15 +42,7 @@ const DYNAMIC_FAMILIES = {
   'notification.type.': ['msg', 'update', 'error'],
   'profile.state.': ['signed_out', 'not_found', 'error'],
   'settings.display.themes.': ['dark', 'light', 'system'],
-  'scenes.': ['kiln', 'beehive', 'mill', 'workshop'],
-  'stages.state.': [
-    'signed_out.title',
-    'signed_out.text',
-    'no_progression.title',
-    'no_progression.text',
-    'error.title',
-    'error.text'
-  ]
+  'scenes.': ['kiln', 'beehive', 'mill', 'workshop']
 }
 
 /** Collects quoted strings that look like translation keys ("<namespace>.<a>[.<b>...]"). */

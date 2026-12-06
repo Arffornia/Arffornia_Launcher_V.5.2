@@ -99,6 +99,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   creates its file, `minecraftManager` registers `is-game-running`). Modules import `'.'`
   (`src/main/index.js`) back, which creates circular imports: mock `'.'` in unit tests.
 - The renderer imports `src/main/launcherSettings.js` directly (bundled twice).
+- `src/renderer/src/vendor/progression-graph/` is a copy of the website's progression viewer (Paliers
+  page). Never edit it here: change Arffornia_Website, then `tools/sync-progression-graph.sh`.
 - MCLC `debug` events contain the full launch command line.
 - The mod list (`Arffornia_Network`) and external files (`Arffornia_Provisioning`) are fetched from
   mutable `main` branches on raw.githubusercontent.

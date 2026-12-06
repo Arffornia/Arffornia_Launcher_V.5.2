@@ -382,54 +382,6 @@ label.lp-row__txt {
   transition: none !important;
 }
 
-/* ---------- stages (Paliers): the website viewer in a webview ---------- */
-.lst-view {
-  position: relative;
-  height: calc(100vh - 196px);
-  min-height: 420px;
-  margin-top: 18px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: var(--ui-chamfer);
-}
-.lst-view__site {
-  display: flex;
-  width: 100%;
-  height: 100%;
-}
-.lst-view__site.is-hidden {
-  visibility: hidden;
-}
-.lst-view__over {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  margin: 0 !important;
-  color: var(--ui-muted);
-}
-.lst-state h3 {
-  color: var(--ui-text);
-}
-.lst-state .ui-btn {
-  margin-top: 4px;
-}
-.lst-spinner {
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--ui-b2);
-  border-top-color: var(--ui-orange);
-  border-radius: 50%;
-  animation: lst-spin 0.9s linear infinite;
-}
-@keyframes lst-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* ---------- profile ---------- */
 .lpf__name {
   overflow: hidden;
