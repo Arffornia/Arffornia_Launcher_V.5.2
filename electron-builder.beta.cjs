@@ -16,6 +16,7 @@ const pkg = require('./package.json')
 
 const BETA_FEED_URL = 'https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases/download/beta'
 const PRODUCT_NAME = 'Arffornia Launcher Beta'
+const DESKTOP_ID = 'arffornia-launcher-beta'
 const base = pkg.build
 
 module.exports = {
@@ -24,7 +25,13 @@ module.exports = {
   productName: PRODUCT_NAME,
   // Written into the packaged package.json: Electron derives the app name and the userData
   // folder (cache, localStorage) from it, so the beta never shares them with the prod launcher.
-  extraMetadata: { name: 'arffornia-launcher-beta', productName: PRODUCT_NAME },
+  // desktopName becomes the Wayland app_id, which compositors match to DESKTOP_ID.desktop
+  // (nix/beta.nix) to find the taskbar icon.
+  extraMetadata: {
+    name: 'arffornia-launcher-beta',
+    productName: PRODUCT_NAME,
+    desktopName: `${DESKTOP_ID}.desktop`
+  },
   win: {
     ...base.win,
     icon: 'resources/img/beta/Crafting_Table.ico'
@@ -39,7 +46,9 @@ module.exports = {
   linux: {
     ...base.linux,
     target: ['AppImage'],
-    icon: 'resources/img/beta/Crafting_Table.png'
+    icon: 'resources/img/beta/Crafting_Table.png',
+    executableName: DESKTOP_ID,
+    desktop: { entry: { StartupWMClass: DESKTOP_ID } }
   },
   appImage: {
     artifactName: 'Arffornia-Launcher-Beta-${version}.${ext}'

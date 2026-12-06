@@ -53,9 +53,8 @@ function createWindow() {
     height: 720,
     show: false,
     frame: false,
-    icon: icon,
+    icon,
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
