@@ -72,6 +72,7 @@
       </div>
     </nav>
 
+    <SceneCaption />
     <TopBar />
 
     <div ref="scroll" class="lf-scroll" @scroll.passive="onScroll">
@@ -108,6 +109,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import BackgroundScenes from './BackgroundScenes.vue'
 import TopBar from './TopBar.vue'
+import SceneCaption from './SceneCaption.vue'
 import SceneControls from './SceneControls.vue'
 import McPlayer from './McPlayer.vue'
 import NotificationContainer from './NotificationContainer.vue'

@@ -9,22 +9,43 @@ import beehiveDayMp4 from '../assets/hero/beehive-day.mp4'
 import millWebp from '../assets/hero/bg-player1.webp'
 import workshopWebp from '../assets/hero/bg-player2.webp'
 
-// pos: where the scene's subject sits, so it lands right of the title
+const ARFFORNIA_RENDER = {
+  en: 'Render by the Arffornia team',
+  fr: "Rendu de l'équipe Arffornia"
+}
+
+// pos: where the scene's subject sits, so it lands right of the title.
+// caption: the plaque shown on the home page. owner { name, uuid? } is the player whose base it
+// is; leave it out when unknown, credit then names the author instead. No caption, no plaque.
 export const SCENES = [
   {
     id: 'kiln',
     pos: '76% 50%',
     dark: { image: kilnWebp, video: kilnMp4 },
-    light: { image: kilnDayWebp, video: kilnDayMp4 }
+    light: { image: kilnDayWebp, video: kilnDayMp4 },
+    caption: {
+      credit: ARFFORNIA_RENDER,
+      text: {
+        en: 'A rotary kiln and its robot arms: ore comes in on the belts, ingots leave for the chests.',
+        fr: 'Un four rotatif et ses bras robotisés : le minerai arrive par les tapis, les lingots repartent vers les coffres.'
+      }
+    }
   },
   {
     id: 'beehive',
     pos: '64% 50%',
     dark: { image: beehiveWebp, video: beehiveMp4 },
-    light: { image: beehiveDayWebp, video: beehiveDayMp4 }
+    light: { image: beehiveDayWebp, video: beehiveDayMp4 },
+    caption: {
+      credit: ARFFORNIA_RENDER,
+      text: {
+        en: 'A brick kiln shaped like a beehive, fed by robot arms and conveyor belts.',
+        fr: 'Un four en briques en forme de ruche, alimenté par des bras robotisés et des tapis roulants.'
+      }
+    }
   },
-  { id: 'mill', photo: millWebp },
-  { id: 'workshop', photo: workshopWebp }
+  { id: 'mill', photo: millWebp, caption: {} },
+  { id: 'workshop', photo: workshopWebp, caption: {} }
 ]
 
 /** Image and optional video of a scene for a theme ('dark' | 'light'). */

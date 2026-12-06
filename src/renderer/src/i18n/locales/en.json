@@ -360,6 +360,12 @@
     "skins": "The skin service",
     "unknown": "An online service"
   },
+  "scene_caption": {
+    "label": "About this background",
+    "base_of": "{name}'s base",
+    "pin": "Show the description",
+    "unpin": "Hide the description"
+  },
   "frame": {
     "scene": {
       "group": "Background",

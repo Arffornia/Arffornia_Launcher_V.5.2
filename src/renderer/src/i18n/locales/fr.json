@@ -360,6 +360,12 @@
     "skins": "Le service de skins",
     "unknown": "Un service en ligne"
   },
+  "scene_caption": {
+    "label": "À propos de ce fond",
+    "base_of": "Base de {name}",
+    "pin": "Afficher la description",
+    "unpin": "Masquer la description"
+  },
   "frame": {
     "scene": {
       "group": "Fond d'écran",
