@@ -661,6 +661,49 @@ body {
   filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.6));
 }
 
+/* Minecraft title-screen splash: the server MOTD line, tilted on the title's right end, pulsing */
+.lh-brand {
+  position: relative;
+  display: inline-block;
+}
+.lh-splash {
+  position: absolute;
+  left: calc(100% - 34px);
+  top: calc(100% - 16px);
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  translate: 0 -50%;
+  rotate: -17deg;
+  pointer-events: none;
+  animation: lh-splash-in 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+.lh-splash__text {
+  display: block;
+  font: 700 16px/1.15 var(--ui-display);
+  color: #ffff55;
+  text-shadow:
+    2px 2px 0 #3f3f15,
+    0 0 12px rgba(22, 16, 23, 0.7);
+  animation: lh-splash-pulse 1s ease-in-out infinite alternate;
+}
+[data-theme='light'] .lh-splash__text {
+  color: #ffe23a;
+  text-shadow:
+    2px 2px 0 #3f3f15,
+    0 0 10px rgba(63, 50, 21, 0.55);
+}
+@keyframes lh-splash-pulse {
+  to {
+    scale: 1.08;
+  }
+}
+@keyframes lh-splash-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
 /* ---------- play button: the block that sinks when pressed ---------- */
 .lf .lb-play svg {
   width: 18px;

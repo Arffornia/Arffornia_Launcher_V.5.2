@@ -41,6 +41,7 @@ const api = {
   openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
   openCrashReportsFolder: () => ipcRenderer.invoke('open-crash-reports-folder'),
   getEnvironment: () => ipcRenderer.invoke('get-environment'),
+  getServerSplash: () => ipcRenderer.invoke('get-server-splash'),
   setEnvironment: (id) => ipcRenderer.invoke('set-environment', id),
 
   // Nexus Savers
