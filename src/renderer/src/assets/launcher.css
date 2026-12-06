@@ -664,19 +664,20 @@ body {
   filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.6));
 }
 
-/* Minecraft title-screen splash: the server MOTD line, tilted on the title's right end, pulsing */
+/* Minecraft title-screen splash: the server MOTD line, pulsing. It starts on the title's top-right
+   corner and runs down to the right, so long lines move away from the eyebrow above. */
 .lh-brand {
   position: relative;
   display: inline-block;
 }
 .lh-splash {
   position: absolute;
-  left: calc(100% - 34px);
-  top: calc(100% - 16px);
+  left: calc(100% - 22px);
+  top: 14px;
   white-space: nowrap;
   transform-origin: 0 50%;
   translate: 0 -50%;
-  rotate: -17deg;
+  rotate: 17deg;
   pointer-events: none;
   animation: lh-splash-in 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }
