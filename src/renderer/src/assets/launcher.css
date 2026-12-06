@@ -40,8 +40,8 @@ body {
   color: inherit;
   text-decoration: none;
 }
-/* the Paliers tree (.arf-pg) sizes and strokes its own SVG */
-.lf svg:not(.px, .arf-pg *) {
+/* pixel icons (.ui-px) and the Paliers tree (.arf-pg) draw their own SVG */
+.lf svg:not(.px, .ui-px, .arf-pg *) {
   width: 16px;
   height: 16px;
   fill: none;

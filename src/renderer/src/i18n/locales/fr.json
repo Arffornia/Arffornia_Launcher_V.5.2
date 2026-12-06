@@ -419,27 +419,146 @@
     "search_key": "Ctrl K"
   },
   "profile": {
-    "eyebrow": "Profil",
-    "eyebrow_own": "Ton profil",
+    "kicker": "Joueur",
     "unknown": "Joueur",
-    "website": "Voir sur le site →",
-    "skin": "Skin du joueur en 3D",
-    "drag": "Fais-le tourner avec la souris",
-    "streak": "Série",
-    "streak_unit": "jours de connexion d'affilée",
-    "votes": "Votes",
-    "votes_unit": "votes pour le serveur",
-    "grade": "Grade",
-    "grades": {
-      "citizen": "Citoyen"
-    },
+    "skin": "Skin de {name}",
+    "private": "Privé",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "solo": "Solo",
+    "in_team": "Équipe",
+    "stage_tag": "Palier {number}",
+    "on_website": "Ouvrir sur le site",
+    "my_progression": "Ma progression",
+    "see_progression": "Voir la progression",
+    "leaves": "S’ouvre dans ton navigateur",
     "retry": "Réessayer",
     "state": {
       "signed_out": "Connecte-toi pour voir ton profil.",
       "not_found": "Ce joueur n'a pas encore de profil sur le site d'Arffornia.",
       "error": "Le site d'Arffornia ne répond pas pour le moment. Réessaie dans un instant."
     },
-    "stages_title": "Ta progression",
-    "stages_text": "Tes paliers, tes jalons et les prochains déblocages."
+    "facts": {
+      "team": "Équipe",
+      "no_team": "Joue en solo",
+      "working_on": "Travaille sur",
+      "nothing_targeted": "Aucun jalon choisi",
+      "joined": "Arrivé le",
+      "last_seen": "Vu en jeu",
+      "never_connected": "Pas encore vu en jeu",
+      "money": "Argent",
+      "progress_points": "Points de progression"
+    },
+    "tabs": {
+      "label": "Sections du profil",
+      "overview": "Aperçu",
+      "badges": "Badges",
+      "progression": "Progression",
+      "stats": "Statistiques",
+      "team": "Équipe",
+      "settings": "Confidentialité"
+    },
+    "tiles": {
+      "streak": "Série",
+      "streak_unit": "aucun jour | jour d’affilée | jours d’affilée",
+      "best_streak": "Meilleure série",
+      "best_unit": "jour | jour | jours",
+      "stage": "Palier",
+      "stage_unit": "sur {total}",
+      "keys": "Clés de caisse",
+      "keys_unit": "qui attendent en jeu"
+    },
+    "week": {
+      "title": "Cette semaine",
+      "hint": "Une récompense par jour, une plus grosse tous les 7 jours",
+      "claimed": "récupérée",
+      "today": "Aujourd’hui",
+      "claim_hint": "Connecte-toi au serveur aujourd’hui pour la récupérer.",
+      "claimed_today": "La récompense du jour est récupérée. À demain !"
+    },
+    "heatmap": {
+      "label": "Jours joués ces 6 derniers mois",
+      "summary": "6 derniers mois · aucun jour joué | 6 derniers mois · {n} jour joué | 6 derniers mois · {n} jours joués",
+      "less": "Moins",
+      "more": "Plus",
+      "day": "{date} : {minutes} min"
+    },
+    "next": {
+      "title": "Prochains jalons",
+      "open_tree": "Ouvrir l’arbre",
+      "targeted": "Ciblé",
+      "stage": "Palier {number}",
+      "module": "Ascenseur spatial, palier {number}",
+      "module_hint": "À livrer pour ouvrir le palier suivant",
+      "delivered": "{done} / {total} livrés",
+      "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les jalons sont faits.",
+      "hidden": "Cette progression est privée."
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "only_you": "Toi seul vois ceci",
+      "text": "Choisis qui voit ta progression, tes badges, quand tu es en ligne et si tu apparais dans les classements.",
+      "manage": "Gérer sur le site"
+    },
+    "recent": {
+      "title": "Récemment",
+      "delivered": "A livré {what}",
+      "completed": "A terminé {what}",
+      "stage_opened": "A ouvert le {what}",
+      "stage": "palier {number}",
+      "none": "Rien pour l’instant. Les livraisons et les jalons apparaîtront ici."
+    },
+    "badges": {
+      "summary_title": "Badges",
+      "summary_open": "Voir le mur",
+      "summary_empty": "Pas encore de badge. Découvre ceux que tu peux gagner.",
+      "summary_empty_other": "Pas encore de badge.",
+      "summary_catalogue": "Voir tous les badges",
+      "title": "Mur de badges",
+      "all_badges": "Tous les badges",
+      "score": "points de succès",
+      "earned": "Aucun badge pour l’instant | {n} niveau de badge obtenu | {n} niveaux de badge obtenus",
+      "secrets_left": "{n} secret à trouver | {n} secrets à trouver",
+      "private": "Ce joueur garde ses badges privés.",
+      "all": "Tous",
+      "categories_label": "Catégories",
+      "sort": "Trier",
+      "sort_catalogue": "Catalogue",
+      "sort_date": "Plus récents",
+      "sort_rarity": "Plus rares",
+      "hidden_name": "Badge caché",
+      "hidden_hint": "Continue à jouer pour le trouver.",
+      "progress": "Progression",
+      "next_level": "Niveau {level}",
+      "points": "{n} point | {n} points",
+      "share": "Obtenu par {value} des joueurs actifs",
+      "retired": "Retiré : ne s’obtient plus",
+      "retired_dated": "Retiré : ne s’obtenait que du {from} au {until}",
+      "window": "À obtenir du {from} au {until}",
+      "rarity_later": "La rareté s’affiche dès que {count} joueurs sont actifs. En attendant, le rang dit si un badge est difficile.",
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Argent",
+        "gold": "Or",
+        "diamond": "Diamant"
+      },
+      "bands": {
+        "common": "Courant",
+        "uncommon": "Peu courant",
+        "rare": "Rare",
+        "epic": "Épique",
+        "legendary": "Légendaire"
+      },
+      "categories": {
+        "tutorial": "Tutoriel",
+        "progression": "Progression",
+        "factory": "Usine",
+        "adventure": "Aventure",
+        "team": "Équipe",
+        "community": "Communauté",
+        "fun": "Pour rire",
+        "event": "Événements"
+      }
+    }
   }
 }
