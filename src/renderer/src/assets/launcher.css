@@ -1336,3 +1336,117 @@ body {
     0 8px 20px rgba(70, 36, 58, 0.18);
   color: #2a1d2c;
 }
+
+/* ---------- background caption (components/SceneCaption.vue): a museum plaque, top-left ---------- */
+.cap {
+  --cap-bg: color-mix(in srgb, var(--arf-color-plum-950) 78%, transparent);
+  position: absolute;
+  z-index: 7;
+  left: calc(var(--rail) + 20px);
+  top: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: max-content;
+  max-width: 320px;
+  padding: 12px 14px 12px 12px;
+  border-radius: 12px;
+  background: var(--cap-bg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
+    inset 3px 0 0 var(--arf-color-brand-orange),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
+  color: #f3eaf0;
+  transition:
+    opacity 0.25s,
+    translate 0.25s,
+    visibility 0s;
+}
+[data-theme='light'] .cap {
+  --cap-bg: rgba(255, 255, 255, 0.82);
+  color: #2a1f2b;
+  box-shadow:
+    inset 0 0 0 1px rgba(42, 31, 43, 0.12),
+    inset 3px 0 0 var(--arf-color-brand-orange),
+    0 8px 22px rgba(42, 31, 43, 0.15);
+}
+.cap:not(.is-open) {
+  align-items: center;
+  padding: 6px 10px 6px 8px;
+  border-radius: 10px;
+}
+.cap.is-swapping {
+  opacity: 0;
+  translate: 0 6px;
+}
+/* only on the top of the home page, or over the background in fullscreen */
+.lf:not(.is-full):is(.is-scrolled, :not([data-cur='home'])) .cap {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s,
+    translate 0.25s,
+    visibility 0s 0.25s;
+}
+.cap__head {
+  flex: none;
+}
+.cap__mark {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.cap:not(.is-open) .cap__mark {
+  width: 24px;
+  height: 24px;
+}
+.cap__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cap__title {
+  font: 700 14px/1.2 var(--ui-display);
+  letter-spacing: 0.01em;
+}
+.cap:not(.is-open) .cap__title {
+  font-size: 12px;
+}
+.cap__by {
+  font: 600 11.5px/1.3 var(--ui-display);
+  color: var(--arf-color-brand-orange);
+}
+.cap__text {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.82;
+}
+.cap__pin {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: 700 12px/20px var(--ui-display);
+  cursor: pointer;
+}
+.cap__pin:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.cap__pin:focus-visible {
+  outline: 2px solid var(--arf-color-brand-orange);
+  outline-offset: 2px;
+}
+[data-theme='light'] .cap__pin {
+  background: rgba(42, 31, 43, 0.08);
+}
+[data-theme='light'] .cap__pin:hover {
+  background: rgba(42, 31, 43, 0.14);
+}
