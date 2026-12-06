@@ -1,6 +1,8 @@
 import { app, shell } from 'electron'
 import { handle } from '../ipc'
+import fs from 'fs'
 import os from 'os'
+import path from 'path'
 import { launcherSettings } from '../launcherSettings'
 import { maxAllocatableRamGb } from '../memory'
 import { writeEnvironment } from '../environment'
@@ -16,6 +18,8 @@ export function registerOtherHandlers() {
   })
 
   handle('open-local-game-file', () => shell.openPath(launcherSettings.GAME_DIR))
+  handle('open-logs-folder', () => openGameSubfolder('logs'))
+  handle('open-crash-reports-folder', () => openGameSubfolder('crash-reports'))
 
   handle('get-environment', () => ({ ...launcherSettings.ENVIRONMENT }))
 
@@ -26,4 +30,11 @@ export function registerOtherHandlers() {
     app.relaunch()
     app.exit(0)
   })
+}
+
+// The game creates these folders on its first run or first crash; open them even before that.
+function openGameSubfolder(name) {
+  const dir = path.join(launcherSettings.GAME_DIR, name)
+  fs.mkdirSync(dir, { recursive: true })
+  return shell.openPath(dir)
 }

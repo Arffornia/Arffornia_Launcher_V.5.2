@@ -128,7 +128,11 @@
     "network_failed_unknown_host": "The connection dropped while downloading the game files. Check your connection, then try again.",
     "mod_list_cached": "{host} is unreachable: launching with the last verified mod pack. If the server refuses you, try again once you are back online.",
     "crash_report_sent": "Crash report sent. Thanks, the team will look into it!",
-    "crash_report_failed": "The crash report could not be sent. Try again after your next crash, or tell us on Discord."
+    "crash_report_failed": "The crash report could not be sent. Try again after your next crash, or tell us on Discord.",
+    "repair_done": "Installation repaired. The next launch reinstalls Minecraft and NeoForge.",
+    "repair_failed": "The repair did not finish. Check your connection, then try again.",
+    "repair_running": "A repair is in progress: wait for it to finish before playing.",
+    "repair_game_running": "Close the game before repairing the installation."
   },
   "progress": {
     "status": "{label} - {percent}%",
@@ -209,7 +213,19 @@
       "shaders_dir": "Shaders folder",
       "shaders_dir_hint": "To add a shader pack by hand.",
       "open": "Open",
-      "crash_hint": "If the game crashes, the launcher offers to send the report to the team."
+      "crash_hint": "If the game crashes, the launcher offers to send the report to the team.",
+      "logs_dir": "Logs folder",
+      "logs_dir_hint": "Game logs, to send to the team when something goes wrong.",
+      "crash_dir": "Crash reports folder",
+      "crash_dir_hint": "One file per game crash.",
+      "repair": "Repair the installation",
+      "repair_hint": "Downloads Java and the NeoForge installer again, checks every mod and replaces the broken ones. Minecraft and NeoForge are reinstalled at the next launch. Your worlds, screenshots and settings are kept.",
+      "repair_action": "Repair",
+      "repair_confirm": "Repair now? It can take a few minutes.",
+      "repair_confirm_action": "Yes, repair",
+      "cancel": "Cancel",
+      "repairing": "Repairing… {percent} %",
+      "repair_blocked": "Close the game to repair the installation."
     },
     "about": {
       "title": "About",
@@ -368,33 +384,9 @@
   "stages": {
     "eyebrow": "Stages",
     "title": "Your progress",
-    "website": "See the full tree on the website →",
-    "current": "Current stage",
-    "stage": "Stage {number}",
-    "completed_total": "milestones done out of {total}",
-    "milestones_done": "Milestones done in this stage",
-    "remaining": "{count} more milestones to reach {percent}%, then the delivery opens the next stage.",
-    "threshold_met": "Enough milestones: the Space Elevator delivery opens the next stage.",
-    "delivery": "Delivery to open stage {number}",
-    "next_title": "Next unlocks",
-    "next_sub": "The milestones you can do now.",
-    "next_empty": "Nothing to do right now: finish the stage delivery.",
-    "next_more": "and {count} more",
-    "unlocks": "Unlocks: {item}",
-    "track": "The stages",
-    "node_label": "Stage {number}, {state}, {done} of {total} milestones",
-    "list_title": "Stage {number} milestones",
-    "list_empty": "This stage has no milestone.",
-    "status": {
-      "done": "Stage done",
-      "current": "Current stage",
-      "locked": "Stage locked"
-    },
-    "milestone": {
-      "available": "To do",
-      "done": "Done",
-      "locked": "Locked"
-    },
+    "website": "Open on the website →",
+    "loading": "Loading your progression tree…",
+    "retry": "Try again",
     "state": {
       "signed_out": {
         "title": "Sign in to see your progress",
@@ -407,8 +399,7 @@
       },
       "error": {
         "title": "Progress unavailable",
-        "text": "The Arffornia website is not answering right now. Check your connection, then try again.",
-        "action": "Try again"
+        "text": "The Arffornia website is not answering right now. Check your connection, then try again."
       }
     }
   },

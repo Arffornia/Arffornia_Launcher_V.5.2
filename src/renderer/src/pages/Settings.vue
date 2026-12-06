@@ -246,6 +246,61 @@
             {{ t('settings.storage.open') }}
           </button>
         </div>
+        <div class="lp-row">
+          <span class="lp-row__txt">
+            {{ t('settings.storage.logs_dir') }}
+            <small>{{ t('settings.storage.logs_dir_hint') }}</small>
+          </span>
+          <button id="open-logs-dir" class="ui-btn ui-btn--ghost ui-btn--sm" @click="openLogs">
+            {{ t('settings.storage.open') }}
+          </button>
+        </div>
+        <div class="lp-row">
+          <span class="lp-row__txt">
+            {{ t('settings.storage.crash_dir') }}
+            <small>{{ t('settings.storage.crash_dir_hint') }}</small>
+          </span>
+          <button id="open-crash-dir" class="ui-btn ui-btn--ghost ui-btn--sm" @click="openCrashes">
+            {{ t('settings.storage.open') }}
+          </button>
+        </div>
+        <div class="lp-row lp-row--repair" :data-repair="repair">
+          <span class="lp-row__txt">
+            {{ t('settings.storage.repair') }}
+            <small>{{
+              repair === 'confirm'
+                ? t('settings.storage.repair_confirm')
+                : shell.gameRunning
+                  ? t('settings.storage.repair_blocked')
+                  : t('settings.storage.repair_hint')
+            }}</small>
+          </span>
+          <span v-if="repair === 'confirm'" class="lp-row__actions">
+            <button class="ui-btn ui-btn--ghost ui-btn--sm" @click="repair = 'idle'">
+              {{ t('settings.storage.cancel') }}
+            </button>
+            <button
+              id="repair-confirm"
+              class="ui-btn ui-btn--primary ui-btn--sm"
+              @click="runRepair"
+            >
+              {{ t('settings.storage.repair_confirm_action') }}
+            </button>
+          </span>
+          <button
+            v-else
+            id="repair-install"
+            class="ui-btn ui-btn--ghost ui-btn--sm"
+            :disabled="repair === 'running' || shell.gameRunning"
+            @click="repair = 'confirm'"
+          >
+            {{
+              repair === 'running'
+                ? t('settings.storage.repairing', { percent: repairPercent })
+                : t('settings.storage.repair_action')
+            }}
+          </button>
+        </div>
         <p class="lp-foot">{{ t('settings.storage.crash_hint') }}</p>
       </section>
 
@@ -440,6 +495,29 @@ async function onEnvironmentChange() {
 }
 
 const openGameDir = () => window.api.openLocalGameFile()
+const openLogs = () => window.api.openLogsFolder()
+const openCrashes = () => window.api.openCrashReportsFolder()
+
+const repair = ref('idle')
+const repairPercent = ref(0)
+let stopRepairProgress = null
+
+async function runRepair() {
+  repair.value = 'running'
+  repairPercent.value = 0
+  stopRepairProgress = window.api.onGlobalProgress((data) => {
+    repairPercent.value = Math.floor((data?.value ?? 0) * 100)
+  })
+  try {
+    await window.api.repairInstallation()
+  } catch (error) {
+    window.api.logger('error', `Repair failed: ${error}`)
+  } finally {
+    stopRepairProgress?.()
+    stopRepairProgress = null
+    repair.value = 'idle'
+  }
+}
 const openShaders = () => window.api.openShaderpacksFolder()
 const openDiscord = () => window.api.openDiscord()
 
@@ -474,6 +552,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   clearTimeout(flashTimer)
+  stopRepairProgress?.()
   scroller?.removeEventListener('scroll', followScroll)
 })
 </script>

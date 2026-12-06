@@ -17,6 +17,7 @@ import { NexusLogger } from '@arffornia/nexus_logger'
 import { launcherSettings } from './launcherSettings'
 import { registerLoggerHandlers } from './ipcHandlers/logHandler'
 import { isAllowedNavigation } from './ipc'
+import { guardSiteViewer } from './siteViewer'
 import { appUserModelId, isBeta, updaterOptions } from '../shared/channel'
 
 const icon = isBeta() ? betaIcon : prodIcon
@@ -60,8 +61,15 @@ function createWindow() {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      webviewTag: true
     }
+  })
+
+  guardSiteViewer(mainWindow.webContents, {
+    origin: new URL(launcherSettings.ENVIRONMENT.website).origin,
+    openExternal: openExternalSafe,
+    logger
   })
 
   mainWindow.on('ready-to-show', () => {
