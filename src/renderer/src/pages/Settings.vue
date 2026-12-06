@@ -143,6 +143,47 @@
             />
           </span>
         </div>
+
+        <div class="lp-row">
+          <label class="lp-row__txt" for="ui-sounds">
+            {{ t('settings.display.sounds') }}
+            <small>{{
+              sound.enabled ? t('settings.display.sounds_on') : t('settings.display.sounds_off')
+            }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'sounds'" />
+            <input
+              id="ui-sounds"
+              type="checkbox"
+              role="switch"
+              class="ui-switch"
+              :checked="sound.enabled"
+              @change="toggle('sounds', () => sound.setEnabled($event.target.checked))"
+            />
+          </span>
+        </div>
+
+        <div class="lp-row">
+          <label class="lp-row__txt" for="ui-sound-volume">
+            {{ t('settings.display.sound_volume') }}
+            <small>{{ t('settings.display.sound_volume_value', { volume: sound.volume }) }}</small>
+          </label>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'soundVolume'" />
+            <input
+              id="ui-sound-volume"
+              type="range"
+              class="lp-range"
+              min="0"
+              max="100"
+              step="5"
+              :value="sound.volume"
+              :disabled="!sound.enabled"
+              @change="saveSoundVolume($event.target.value)"
+            />
+          </span>
+        </div>
       </section>
 
       <section
@@ -374,6 +415,7 @@ import McPlayer from '../components/McPlayer.vue'
 import SavedMark from '../components/SavedMark.vue'
 import { useUserStore } from '../stores/userStore'
 import { THEMES, useShellStore } from '../stores/shellStore'
+import { useSoundStore } from '../stores/soundStore'
 import { SCENES, sceneMedia } from '../js/scenes'
 import { ENVIRONMENTS, buildVersion, isBeta } from '../../../shared/channel'
 import { DEFAULT_RAM_GB, fromFlag, toFlag } from '../../../shared/defaults'
@@ -385,6 +427,7 @@ const FLASH_MS = 1800
 const { t, locale } = useI18n()
 const userStore = useUserStore()
 const shell = useShellStore()
+const sound = useSoundStore()
 
 const launcherVersion = buildVersion()
 const beta = isBeta()
@@ -455,6 +498,10 @@ const saveKeepOpen = () =>
   saved('keepOpen', () => window.api.saverSave('keepLauncherOpen', toFlag(keepOpen.value)))
 const chooseTheme = (value) => saved('theme', () => shell.setTheme(value))
 const pick = (index) => saved('scene', () => shell.pickScene(index))
+const saveSoundVolume = async (value) => {
+  await saved('soundVolume', () => sound.setVolume(value))
+  sound.play('click')
+}
 
 function chooseLang(lang) {
   if (userStore.selectedLang === lang) return

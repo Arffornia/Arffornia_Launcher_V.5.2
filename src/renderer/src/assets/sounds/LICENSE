@@ -1,0 +1,7 @@
+The interface sounds in this folder (hover, click, play, page, toast, success, error .ogg) are
+original works, synthesized from scratch by tools/sounds/generate-ui-sounds.py (sine partials and
+filtered noise, no recorded samples, no third-party or Mojang/Minecraft assets).
+
+They are dedicated to the public domain under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+Regenerate them with tools/sounds/build.sh.

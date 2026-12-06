@@ -185,7 +185,12 @@
       },
       "animations": "Animations",
       "animations_on": "Fonds animés, transitions et effets au survol.",
-      "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
+      "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition.",
+      "sounds": "Sons de l'interface",
+      "sounds_on": "Petits clics et carillons sur les boutons, les pages et les notifications. Muets pendant que le jeu tourne.",
+      "sounds_off": "Le lanceur reste silencieux.",
+      "sound_volume": "Volume des sons",
+      "sound_volume_value": "{volume} %"
     },
     "background": {
       "title": "Fond d'écran",

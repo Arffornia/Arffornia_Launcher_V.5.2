@@ -185,7 +185,12 @@
       },
       "animations": "Animations",
       "animations_on": "Animated backgrounds, transitions and hover effects.",
-      "animations_off": "Still background: no video, slideshow or transition."
+      "animations_off": "Still background: no video, slideshow or transition.",
+      "sounds": "Interface sounds",
+      "sounds_on": "Soft clicks and chimes on buttons, pages and notifications. Silent while the game runs.",
+      "sounds_off": "The launcher stays silent.",
+      "sound_volume": "Sound volume",
+      "sound_volume_value": "{volume} %"
     },
     "background": {
       "title": "Background",
