@@ -24,8 +24,6 @@ let
     name = "arffornia-launcher-${version}.AppImage";
   };
 
-  contents = appimageTools.extractType2 { inherit pname version src; };
-
   desktopItem = makeDesktopItem {
     name = pname;
     desktopName = "Arffornia Launcher";
@@ -39,7 +37,7 @@ let
     icon = pname;
     categories = [ "Game" ];
     keywords = [ "minecraft" "arffornia" "launcher" ];
-    startupWMClass = "Arffornia Launcher";
+    startupWMClass = pname;
   };
 in
 appimageTools.wrapType2 {
@@ -55,8 +53,8 @@ appimageTools.wrapType2 {
   extraInstallCommands = ''
     install -Dm444 ${desktopItem}/share/applications/${pname}.desktop \
       $out/share/applications/${pname}.desktop
-    # electron-builder ships one 520x520 icon; 512x512 is the closest standard hicolor size.
-    install -Dm444 "${contents}/Arffornia Launcher.png" \
+    # The icon is 520x520; 512x512 is the closest standard hicolor size.
+    install -Dm444 ${../resources/img/Crafting_Table.png} \
       $out/share/icons/hicolor/512x512/apps/${pname}.png
   '';
 

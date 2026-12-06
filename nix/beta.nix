@@ -106,7 +106,7 @@ let
     exec = pname;
     icon = pname;
     categories = [ "Game" ];
-    startupWMClass = "Arffornia Launcher Beta";
+    startupWMClass = pname;
   };
 in
 symlinkJoin {

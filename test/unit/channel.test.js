@@ -115,7 +115,8 @@ describe('electron-builder.beta.cjs', () => {
     expect(betaConfig.productName).toBe('Arffornia Launcher Beta')
     expect(betaConfig.extraMetadata).toEqual({
       name: 'arffornia-launcher-beta',
-      productName: 'Arffornia Launcher Beta'
+      productName: 'Arffornia Launcher Beta',
+      desktopName: 'arffornia-launcher-beta.desktop'
     })
     expect(betaConfig.nsis.shortcutName).toBe('Arffornia Launcher Beta')
   })
@@ -129,6 +130,11 @@ describe('electron-builder.beta.cjs', () => {
   it('names artifacts without spaces, so the beta*.yml paths match the release assets', () => {
     expect(betaConfig.nsis.artifactName).not.toMatch(/\s/)
     expect(betaConfig.appImage.artifactName).not.toMatch(/\s/)
+  })
+
+  it('gives the beta a Wayland app_id that matches its own desktop entry', () => {
+    expect(betaConfig.linux.executableName).toBe('arffornia-launcher-beta')
+    expect(betaConfig.linux.desktop.entry.StartupWMClass).toBe('arffornia-launcher-beta')
   })
 
   it('does not change the prod config it starts from', () => {
