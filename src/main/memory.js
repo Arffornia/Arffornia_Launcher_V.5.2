@@ -1,7 +1,9 @@
 // Java heap size for the game, from the player's "allocatedRam" setting (in GB).
 
-/** Same default as the Settings page when nothing is saved yet. */
-export const DEFAULT_RAM_GB = 5
+import { DEFAULT_RAM_GB } from '../shared/defaults'
+
+export { DEFAULT_RAM_GB }
+
 /** Memory left to the OS and the launcher. */
 export const RESERVED_RAM_GB = 2
 export const MIN_RAM_GB = 1

@@ -2,11 +2,16 @@ import { defineStore } from 'pinia'
 
 let nextId = 0
 const KNOWN_ACTIONS = new Set(['retry_launch'])
+/** Errors stay on screen until closed; the rest slide away after this and wait on the Notifications page. */
+export const TOAST_MS = 7000
 
 export const useNotificationStore = defineStore('notification', {
   state: () => ({
     notifications: []
   }),
+  getters: {
+    toasts: (state) => state.notifications.filter((n) => n.toast)
+  },
   actions: {
     /**
      * Queues a notification. The text is a vue-i18n key, translated when rendered.
@@ -18,13 +23,29 @@ export const useNotificationStore = defineStore('notification', {
     addNotification(messageKey, type = 'msg', params = {}, options = {}) {
       const id = `${Date.now()}-${nextId++}`
       const action = KNOWN_ACTIONS.has(options?.action) ? options.action : null
-      this.notifications.push({ id, messageKey, params, type, action })
+      this.notifications.push({
+        id,
+        messageKey,
+        params,
+        type,
+        action,
+        time: Date.now(),
+        toast: true
+      })
+      if (type !== 'error') setTimeout(() => this.hideToast(id), TOAST_MS)
+    },
+    hideToast(id) {
+      const notif = this.notifications.find((n) => n.id === id)
+      if (notif) notif.toast = false
     },
     removeNotification(id) {
       const index = this.notifications.findIndex((notif) => notif.id === id)
       if (index !== -1) {
         this.notifications.splice(index, 1)
       }
+    },
+    clear() {
+      this.notifications.splice(0)
     }
   }
 })

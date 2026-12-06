@@ -1,113 +1,114 @@
 <template>
   <teleport to="body">
-    <transition name="fade">
-      <div v-if="isOpen" class="modal-backdrop" @click.self="close">
-        <div class="modal-window">
+    <transition name="lc-fade">
+      <div v-if="isOpen" class="lc-backdrop" @click.self="close">
+        <div
+          class="ui-panel lsm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="shader-modal-title"
+        >
           <button
-            class="btn-close"
+            class="arf-toast__close lsm-close"
             :title="t('common.close')"
             :aria-label="t('common.close')"
             @click="close"
           >
-            ✕
+            <svg viewBox="0 0 10 10">
+              <path d="M1 0 5 4l4-4 1 1-4 4 4 4-1 1-4-4-4 4-1-1 4-4-4-4z" />
+            </svg>
           </button>
 
-          <!-- Header Section -->
-          <div class="modal-header">
-            <img :src="iconUrl" class="shader-icon" @error="onIconError" />
-            <div class="header-info">
-              <h2 class="shader-title">{{ displayShader.title }}</h2>
-              <p class="shader-author">
+          <div class="lsm-head">
+            <img :src="iconUrl" class="lsm-icon" alt="" @error="onIconError" />
+            <div>
+              <div class="ui-eyebrow">{{ t('shaders.eyebrow') }}</div>
+              <h2 id="shader-modal-title" class="ui-h3 lsm-title">{{ displayShader.title }}</h2>
+              <p class="lsm-meta">
                 {{ t('shaders.modal.by') }}
-                <span>{{ displayShader.author || t('shaders.modal.unknown_author') }}</span>
+                <b>{{ displayShader.author || t('shaders.modal.unknown_author') }}</b>
+                <span v-if="displayShader.downloads">
+                  ·
+                  {{
+                    t('shaders.modal.downloads', { count: formatNumber(displayShader.downloads) })
+                  }}</span
+                >
+                <span v-if="displayShader.followers">
+                  ·
+                  {{
+                    t('shaders.modal.likes', { count: formatNumber(displayShader.followers) })
+                  }}</span
+                >
               </p>
-
-              <div class="stats-row">
-                <span v-if="displayShader.downloads" class="stat-item">{{
-                  t('shaders.modal.downloads', { count: formatNumber(displayShader.downloads) })
-                }}</span>
-                <span v-if="displayShader.followers" class="stat-item">{{
-                  t('shaders.modal.likes', { count: formatNumber(displayShader.followers) })
-                }}</span>
-              </div>
             </div>
           </div>
 
-          <!-- Gallery Screenshots Carousel -->
-          <div v-if="isLoadingDetails" class="gallery-loading">
+          <div v-if="isLoadingDetails" class="lsm-preview lsm-loading">
             <span>{{ t('shaders.modal.loading_screenshots') }}</span>
           </div>
-
-          <div v-else-if="galleryImages.length > 0" class="gallery-section">
-            <div class="main-preview">
+          <div v-else-if="galleryImages.length > 0" class="lsm-gallery">
+            <div class="lsm-preview">
+              <img :src="galleryImages[activeImageIndex]" alt="" @error="onPreviewError" />
               <button
                 v-if="galleryImages.length > 1"
-                class="nav-arrow prev"
+                class="lsm-arrow is-prev"
                 :title="t('shaders.modal.previous_image')"
+                :aria-label="t('shaders.modal.previous_image')"
                 @click="prevImage"
               >
-                ‹
+                <svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></svg>
               </button>
-
-              <img
-                :src="galleryImages[activeImageIndex]"
-                class="preview-img"
-                @error="onPreviewError"
-              />
-
               <button
                 v-if="galleryImages.length > 1"
-                class="nav-arrow next"
+                class="lsm-arrow is-next"
                 :title="t('shaders.modal.next_image')"
+                :aria-label="t('shaders.modal.next_image')"
                 @click="nextImage"
               >
-                ›
+                <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
               </button>
             </div>
-
-            <div v-if="galleryImages.length > 1" class="thumbnails-row">
-              <img
+            <div v-if="galleryImages.length > 1" class="lsm-thumbs">
+              <button
                 v-for="(img, idx) in galleryImages"
                 :key="idx"
-                :src="img"
-                class="thumb-img"
-                :class="{ active: activeImageIndex === idx }"
+                :class="{ 'is-on': activeImageIndex === idx }"
+                :aria-label="t('shaders.modal.image', { number: idx + 1 })"
                 @click="activeImageIndex = idx"
-              />
+              >
+                <img :src="img" alt="" />
+              </button>
             </div>
           </div>
 
-          <!-- Description -->
-          <div class="description-section">
-            <h3>{{ t('shaders.modal.about') }}</h3>
-            <p class="description-text">
-              {{ displayShader.description || displayShader.customDescription }}
-            </p>
-          </div>
+          <h3 class="lsm-about">{{ t('shaders.modal.about') }}</h3>
+          <p class="lsm-desc">{{ displayShader.description || displayShader.customDescription }}</p>
 
-          <!-- Footer Actions -->
-          <div class="modal-footer">
+          <div class="lc-foot lsm-foot">
             <template v-if="isInstalled">
-              <button v-if="isActive" class="btn btn-secondary" @click="$emit('deactivate')">
-                {{ t('shaders.deactivate') }}
-              </button>
-              <button v-else class="btn btn-primary" @click="$emit('activate')">
-                {{ t('shaders.activate') }}
-              </button>
-              <button class="btn btn-danger" @click="$emit('delete')">
+              <button class="ui-btn ui-btn--ghost ui-btn--sm lsm-danger" @click="$emit('delete')">
                 {{ t('shaders.delete') }}
               </button>
+              <button
+                v-if="isActive"
+                class="ui-btn ui-btn--ghost ui-btn--sm"
+                @click="$emit('deactivate')"
+              >
+                {{ t('shaders.deactivate') }}
+              </button>
+              <button v-else class="ui-btn ui-btn--primary ui-btn--sm" @click="$emit('activate')">
+                {{ t('shaders.activate') }}
+              </button>
             </template>
-
             <template v-else>
-              <!-- Progress Bar when Downloading -->
-              <div v-if="downloadProgress !== undefined" class="progress-bar-container full-width">
-                <div class="progress-fill" :style="{ width: `${downloadProgress * 100}%` }"></div>
-                <span class="progress-text">{{ Math.floor(downloadProgress * 100) }}%</span>
+              <div v-if="downloadProgress !== undefined" class="ui-meter lsm-progress">
+                <div class="ui-meter__cap">
+                  <span>{{ t('shaders.downloading') }}</span>
+                  <b>{{ Math.floor(downloadProgress * 100) }} %</b>
+                </div>
+                <div class="ui-bar"><i :style="{ width: `${downloadProgress * 100}%` }"></i></div>
               </div>
-
-              <!-- Install Button -->
-              <button v-else class="btn btn-primary full-width" @click="$emit('install')">
+              <button v-else class="ui-btn ui-btn--primary ui-btn--sm" @click="$emit('install')">
                 {{ t('shaders.download') }}
               </button>
             </template>
@@ -146,11 +147,14 @@ const handleKeydown = (e) => {
   if (!props.isOpen) return
   if (e.key === 'ArrowLeft') prevImage()
   if (e.key === 'ArrowRight') nextImage()
-  if (e.key === 'Escape') close()
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    close()
+  }
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeydown))
-onUnmounted(() => window.removeEventListener('keydown', handleKeydown))
+onMounted(() => window.addEventListener('keydown', handleKeydown, true))
+onUnmounted(() => window.removeEventListener('keydown', handleKeydown, true))
 
 watch(
   () => props.isOpen,
@@ -241,259 +245,3 @@ const onPreviewError = () => {
 const formatNumber = (num) =>
   !num ? '0' : new Intl.NumberFormat(locale.value, { notation: 'compact' }).format(num)
 </script>
-
-<style scoped>
-.modal-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: color-mix(in srgb, var(--arf-bg) 85%, transparent);
-  backdrop-filter: blur(8px);
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.modal-window {
-  background: #1a1224;
-  border: 2px solid var(--arf-accent);
-  border-radius: 20px;
-  width: 90%;
-  max-width: 680px;
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 28px;
-  position: relative;
-  box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.8),
-    0 0 30px color-mix(in srgb, var(--arf-accent) 20%, transparent);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.modal-window::-webkit-scrollbar {
-  display: none;
-}
-
-.btn-close {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  background: var(--arf-surface);
-  border: 1px solid var(--arf-accent);
-  color: #fff;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  cursor: pointer;
-  font-weight: bold;
-  z-index: 10;
-}
-
-.modal-header {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.shader-icon {
-  width: 80px;
-  height: 80px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 2px solid var(--arf-accent);
-}
-
-.shader-title {
-  margin: 0;
-  color: #fff;
-  font-size: 24px;
-  font-weight: 800;
-}
-
-.shader-author {
-  color: var(--arf-text-muted);
-  font-size: 14px;
-  margin: 4px 0 8px 0;
-}
-
-.shader-author span {
-  color: var(--arf-accent);
-  font-weight: 600;
-}
-
-.stats-row {
-  display: flex;
-  gap: 16px;
-  font-size: 13px;
-  color: var(--arf-color-plum-200);
-}
-
-.gallery-loading {
-  text-align: center;
-  padding: 30px;
-  color: var(--arf-accent);
-  font-weight: bold;
-}
-
-.gallery-section {
-  margin-bottom: 20px;
-}
-
-.main-preview {
-  position: relative;
-  width: 100%;
-  height: 280px;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid var(--arf-surface-raised);
-}
-
-.preview-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.nav-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: color-mix(in srgb, var(--arf-bg) 60%, transparent);
-  border: 1px solid color-mix(in srgb, var(--arf-accent) 40%, transparent);
-  color: #fff;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  font-size: 24px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  backdrop-filter: blur(4px);
-  z-index: 5;
-}
-
-.nav-arrow:hover {
-  background: var(--arf-accent);
-  border-color: var(--arf-accent);
-  transform: translateY(-50%) scale(1.1);
-}
-
-.nav-arrow.prev {
-  left: 12px;
-}
-.nav-arrow.next {
-  right: 12px;
-}
-
-.thumbnails-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.thumbnails-row::-webkit-scrollbar {
-  display: none;
-}
-
-.thumb-img {
-  width: 80px;
-  height: 50px;
-  object-fit: cover;
-  border-radius: 6px;
-  cursor: pointer;
-  opacity: 0.6;
-  transition: all 0.2s;
-  flex-shrink: 0;
-}
-
-.thumb-img.active,
-.thumb-img:hover {
-  opacity: 1;
-  border: 2px solid var(--arf-accent);
-}
-
-.description-section {
-  color: var(--arf-color-plum-200);
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-.description-section h3 {
-  color: #fff;
-  margin-bottom: 8px;
-}
-
-.modal-footer {
-  display: flex;
-  gap: 12px;
-}
-
-.btn {
-  padding: 12px 20px;
-  border-radius: 10px;
-  border: none;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-primary {
-  background: var(--arf-accent);
-  color: #fff;
-}
-.btn-primary:hover {
-  background: var(--arf-accent-hover);
-}
-.btn-secondary {
-  background: var(--arf-surface-raised);
-  color: #fff;
-}
-.btn-danger {
-  background: #c0392b;
-  color: #fff;
-}
-.full-width {
-  width: 100%;
-}
-
-.progress-bar-container {
-  position: relative;
-  height: 40px;
-  background: #120b18;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.progress-fill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  background: var(--arf-accent);
-  transition: width 0.2s ease;
-}
-
-.progress-text {
-  position: relative;
-  z-index: 1;
-  color: #fff;
-  font-weight: 800;
-  font-size: 14px;
-}
-</style>

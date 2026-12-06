@@ -82,6 +82,53 @@ describe('shell slideshow', () => {
   })
 })
 
+describe('shell preferences', () => {
+  it('turns animations off: saved, and the slideshow stops', () => {
+    vi.useFakeTimers()
+    const shell = useShellStore()
+
+    shell.setAnimations(false)
+    vi.advanceTimersByTime(SLIDE_INTERVAL_MS * 2)
+
+    expect(window.api.saverSave).toHaveBeenCalledWith('animations', 'off')
+    expect(shell.sceneIndex).toBe(0)
+    expect(shell.motionPaused).toBe(true)
+  })
+
+  it('saves the slideshow choice', () => {
+    useShellStore().setSlideshow(false)
+
+    expect(window.api.saverSave).toHaveBeenCalledWith('slideshow', 'off')
+  })
+
+  it('saves the background the player picks by its id', () => {
+    const shell = useShellStore()
+
+    shell.pickScene(2)
+
+    expect(window.api.saverSave).toHaveBeenCalledWith('scene', 'c')
+  })
+
+  it('starts with the saved animations, slideshow and background', async () => {
+    const saved = { animations: 'off', slideshow: 'off', scene: 'b' }
+    window.api.saverLoad.mockImplementation(async (key) => saved[key] ?? '')
+    const shell = useShellStore()
+
+    await shell.loadPreferences()
+
+    expect([shell.animations, shell.slideshow, shell.sceneIndex]).toEqual([false, false, 1])
+  })
+
+  it('keeps the defaults when nothing is saved', async () => {
+    window.api.saverLoad.mockResolvedValue('')
+    const shell = useShellStore()
+
+    await shell.loadPreferences()
+
+    expect([shell.animations, shell.slideshow, shell.sceneIndex]).toEqual([true, true, 0])
+  })
+})
+
 describe('shell theme', () => {
   it('defaults to dark', () => {
     expect(useShellStore().theme).toBe('dark')
@@ -103,10 +150,10 @@ describe('shell theme', () => {
   })
 
   it('starts with the saved choice', async () => {
-    window.api.saverLoad.mockResolvedValue('system')
+    window.api.saverLoad.mockImplementation(async (key) => (key === 'theme' ? 'system' : ''))
     const shell = useShellStore()
 
-    await shell.loadTheme()
+    await shell.loadPreferences()
 
     expect(shell.themePref).toBe('system')
   })

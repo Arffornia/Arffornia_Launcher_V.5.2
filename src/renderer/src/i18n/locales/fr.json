@@ -93,12 +93,18 @@
     "next": "Capture suivante"
   },
   "notifications_page": {
-    "title": "Notifications",
-    "empty": "Vous n'avez aucune notification."
+    "eyebrow": "Notifications",
+    "title": "Ce qui s'est passé",
+    "empty": "Rien de neuf pour le moment. Les messages du launcher arriveront ici.",
+    "clear": "Tout effacer"
   },
   "notification": {
-    "icon_alt": "Icône de notification",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "type": {
+      "msg": "Info",
+      "update": "Mise à jour",
+      "error": "Problème"
+    }
   },
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
@@ -144,33 +150,79 @@
     }
   },
   "settings": {
-    "title": "Paramètres : ",
+    "eyebrow": "Réglages",
+    "title": "Tes réglages",
+    "autosave": "Chaque changement est enregistré tout de suite.",
+    "jump": "Aller à une section",
+    "saved": "Enregistré",
     "game": {
-      "title": "Paramètres du jeu : ",
-      "ram": "Mémoire RAM allouée :",
+      "title": "Jeu",
+      "ram": "Mémoire allouée",
       "ram_value": "{amount} Go",
-      "language": "Langue du launcher :",
-      "logout": "Se déconnecter de votre compte Minecraft :",
-      "logout_btn": "Se déconnecter"
+      "ram_recommended": "{amount} Go (recommandé)",
+      "ram_hint": "{amount} Go conviennent à la plupart des PC.",
+      "ram_hint_pc": "Ton PC a {total} Go. {amount} Go conviennent à la plupart des PC.",
+      "ram_share": "{used} Go sur {total} Go pour le jeu",
+      "keep_open": "Garder le launcher ouvert pendant le jeu",
+      "keep_open_on": "Le launcher reste ouvert à côté du jeu.",
+      "keep_open_off": "Le launcher se réduit au lancement du jeu et revient quand tu le quittes."
     },
-    "launcher": {
-      "title": "Paramètres du launcher : ",
-      "game_file": "Fichiers du jeu",
-      "game_file_btn": "Ouvrir",
-      "launcher_version": "Version du launcher :",
-      "version_value": "Alpha {version}",
-      "disclaimer": "PRODUIT MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX.",
-      "version_value_beta": "Bêta {version}",
-      "theme": {
-        "label": "Thème :",
+    "display": {
+      "title": "Affichage",
+      "language": "Langue",
+      "language_hint": "La langue du launcher et de l'écran de chargement du jeu.",
+      "theme": "Thème",
+      "theme_hint": "Sombre ou clair, pour tout le launcher.",
+      "theme_system_hint": "Suit le réglage de ton ordinateur (en ce moment : {current}).",
+      "themes": {
         "dark": "Sombre",
         "light": "Clair",
         "system": "Système"
-      }
+      },
+      "animations": "Animations",
+      "animations_on": "Fonds animés, transitions et effets au survol.",
+      "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
+    },
+    "background": {
+      "title": "Fond d'écran",
+      "slideshow": "Changer de fond tout seul",
+      "slideshow_on": "Un nouveau fond toutes les 8 secondes.",
+      "slideshow_off": "Le fond choisi reste affiché.",
+      "slideshow_still": "Indisponible quand les animations sont coupées.",
+      "pick": "Choisir le fond",
+      "current": "Actuel",
+      "animated": "Animé",
+      "hint": "Clique sur un fond pour l'afficher. Le launcher s'ouvrira dessus la prochaine fois."
+    },
+    "account": {
+      "title": "Compte",
+      "microsoft": "Connecté avec ton compte Microsoft.",
+      "signed_out": "Pas connecté",
+      "signed_out_hint": "Connecte-toi pour jouer et voir ta progression.",
+      "logout": "Se déconnecter",
+      "login": "Se connecter"
+    },
+    "storage": {
+      "title": "Stockage et dépannage",
+      "game_dir": "Dossier du jeu",
+      "game_dir_hint": "Mods, mondes, captures d'écran et journaux du jeu.",
+      "shaders_dir": "Dossier des shaders",
+      "shaders_dir_hint": "Pour ajouter un pack de shaders à la main.",
+      "open": "Ouvrir",
+      "crash_hint": "Si le jeu plante, le launcher te propose d'envoyer le rapport à l'équipe."
+    },
+    "about": {
+      "title": "À propos",
+      "version": "Launcher Alpha {version}",
+      "version_beta": "Launcher Bêta {version}",
+      "tagline": "Le launcher officiel du serveur Arffornia.",
+      "website": "Site web",
+      "discord": "Discord",
+      "disclaimer": "PRODUIT MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX."
     },
     "environment": {
-      "title": "Environnement : ",
-      "label": "Environnement de jeu :",
+      "title": "Environnement",
+      "label": "Environnement de jeu",
       "hint": "Le changer redémarre le launcher. Staging et Serveur de test jouent sur le site de staging et le serveur de test.",
       "production": "Production",
       "staging": "Staging",
@@ -178,54 +230,59 @@
     }
   },
   "shaders": {
-    "title": "Gestionnaire de shaders",
-    "subtitle": "Personnalisez vos graphismes avec des shaders performants",
-    "open_folder": "📂 Ouvrir le dossier",
-    "sort_label": "Trier par :",
-    "sort_downloads": "🔥 Les plus populaires",
-    "sort_follows": "⭐ Les plus appréciés",
-    "sort_updated": "🕒 Mis à jour récemment",
+    "eyebrow": "Shaders",
+    "title": "Embellis ton monde",
+    "subtitle": "Un pack de shaders change la lumière, l'eau et le ciel du jeu. Choisis-en un : il est actif à ta prochaine partie.",
+    "open_folder": "Ouvrir le dossier",
+    "sort_label": "Trier par",
+    "sort_downloads": "Les plus populaires",
+    "sort_follows": "Les plus appréciés",
+    "sort_updated": "Mis à jour récemment",
     "search_btn": "Rechercher",
-    "prev_page": "‹ Précédent",
-    "next_page": "Suivant ›",
+    "prev_page": "← Précédent",
+    "next_page": "Suivant →",
     "page_indicator": "Page {current} sur {total}",
     "tabs": {
-      "featured": "⭐ Notre sélection",
-      "catalog": "🔍 Tous les shaders",
-      "installed": "📦 Shaders installés",
-      "installed_count": "📦 Shaders installés ({count})"
+      "label": "Listes de shaders",
+      "featured": "Notre sélection",
+      "catalog": "Tous les shaders",
+      "installed": "Installés"
     },
-    "search_placeholder": "Rechercher un shader sur Modrinth...",
-    "active": "Actif",
+    "search_placeholder": "Rechercher un shader sur Modrinth",
     "activate": "Activer",
     "deactivate": "Désactiver",
     "download": "Installer",
     "delete": "Désinstaller",
-    "update_now": "🔄 Mettre à jour",
-    "active_check": "Actif ✓",
-    "installed_badge": "Installé",
+    "update_now": "Mettre à jour",
+    "active_check": "Actif",
+    "downloading": "Téléchargement",
+    "details": "Détails →",
     "badge": {
-      "update_available": "🔄 MISE À JOUR DISPONIBLE",
-      "active": "● ACTIF",
-      "installed": "INSTALLÉ",
-      "featured": "En vedette"
+      "update_available": "Mise à jour",
+      "active": "Actif",
+      "installed": "Installé",
+      "featured": "Sélection"
     },
     "perf": {
-      "heavy": "🔥 Gourmand",
-      "fps": "⚡ Léger",
-      "balanced": "⚖️ Équilibré"
+      "heavy": "Gourmand",
+      "fps": "Léger",
+      "balanced": "Équilibré"
     },
     "installed_description": "Pack de shaders installé ({file})",
     "no_installed": "Aucun shader installé pour le moment.",
+    "browse": "Voir notre sélection",
+    "featured_empty": "Notre sélection n'est pas disponible pour le moment. Réessaie dans un instant.",
+    "catalog_empty": "Aucun shader ne correspond à cette recherche.",
     "modal": {
       "by": "Par",
       "unknown_author": "Créateur Modrinth",
-      "downloads": "📥 {count} téléchargements",
-      "likes": "⭐ {count} j'aime",
-      "loading_screenshots": "Chargement des captures HD...",
+      "downloads": "{count} téléchargements",
+      "likes": "{count} j'aime",
+      "loading_screenshots": "Chargement des captures...",
       "about": "À propos de ce shader",
       "previous_image": "Image précédente",
-      "next_image": "Image suivante"
+      "next_image": "Image suivante",
+      "image": "Capture {number}"
     }
   },
   "gui": {
@@ -272,7 +329,8 @@
     "comment_placeholder": "Ex. : j’ai ouvert le livre de quêtes sur le serveur de test",
     "send": "Envoyer",
     "sending": "Envoi...",
-    "ignore": "Ignorer"
+    "ignore": "Ignorer",
+    "eyebrow": "Plantage"
   },
   "hosts": {
     "java": "Le serveur de téléchargement de Java",
@@ -310,6 +368,72 @@
   "stages": {
     "eyebrow": "Paliers",
     "title": "Ta progression",
-    "soon": "Cette page arrive bientôt dans le launcher."
+    "website": "Voir l'arbre complet sur le site →",
+    "current": "Palier en cours",
+    "stage": "Palier {number}",
+    "completed_total": "jalons terminés sur {total}",
+    "milestones_done": "Jalons terminés dans ce palier",
+    "remaining": "Encore {count} jalons pour atteindre {percent} %, puis la livraison ouvre le palier suivant.",
+    "threshold_met": "Assez de jalons : la livraison à l'ascenseur spatial ouvre le palier suivant.",
+    "delivery": "Livraison pour ouvrir le palier {number}",
+    "next_title": "Prochains déblocages",
+    "next_sub": "Les jalons que tu peux faire maintenant.",
+    "next_empty": "Rien à faire pour le moment : termine la livraison du palier.",
+    "next_more": "et {count} autres",
+    "unlocks": "Débloque : {item}",
+    "track": "Les paliers",
+    "node_label": "Palier {number}, {state}, {done} jalons sur {total}",
+    "list_title": "Jalons du palier {number}",
+    "list_empty": "Ce palier n'a pas de jalon.",
+    "status": {
+      "done": "Palier terminé",
+      "current": "Palier en cours",
+      "locked": "Palier verrouillé"
+    },
+    "milestone": {
+      "available": "À faire",
+      "done": "Terminé",
+      "locked": "Verrouillé"
+    },
+    "state": {
+      "signed_out": {
+        "title": "Connecte-toi pour voir ta progression",
+        "text": "Tes paliers et tes jalons sont liés à ton compte Minecraft.",
+        "action": "Se connecter"
+      },
+      "no_progression": {
+        "title": "Pas encore de progression",
+        "text": "Elle démarre à ta première connexion au serveur. Lance le jeu, puis reviens ici."
+      },
+      "error": {
+        "title": "Progression indisponible",
+        "text": "Le site d'Arffornia ne répond pas pour le moment. Vérifie ta connexion, puis réessaie.",
+        "action": "Réessayer"
+      }
+    }
+  },
+  "profile": {
+    "eyebrow": "Profil",
+    "eyebrow_own": "Ton profil",
+    "unknown": "Joueur",
+    "website": "Voir sur le site →",
+    "skin": "Skin du joueur en 3D",
+    "drag": "Fais-le tourner avec la souris",
+    "streak": "Série",
+    "streak_unit": "jours de connexion d'affilée",
+    "votes": "Votes",
+    "votes_unit": "votes pour le serveur",
+    "grade": "Grade",
+    "grades": {
+      "citizen": "Citoyen"
+    },
+    "retry": "Réessayer",
+    "state": {
+      "signed_out": "Connecte-toi pour voir ton profil.",
+      "not_found": "Ce joueur n'a pas encore de profil sur le site d'Arffornia.",
+      "error": "Le site d'Arffornia ne répond pas pour le moment. Réessaie dans un instant."
+    },
+    "stages_title": "Ta progression",
+    "stages_text": "Tes paliers, tes jalons et les prochains déblocages."
   }
 }

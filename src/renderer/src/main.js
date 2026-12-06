@@ -12,6 +12,7 @@ import './assets/tokens.css'
 import './assets/site/ui.css'
 import './assets/site/home.css'
 import './assets/launcher.css'
+import './assets/pages.css'
 import './assets/global.css'
 
 const app = createApp(App)

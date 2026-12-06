@@ -6,8 +6,9 @@
       'is-scrolled': scrolled,
       'is-full': shell.fullscreen,
       'is-idle': idle,
-      'is-paused': shell.gameRunning,
-      'rv-wait': revealsOn
+      'is-paused': shell.motionPaused,
+      'is-still': !shell.animations,
+      'rv-wait': revealsOn && shell.animations
     }"
     :data-cur="current"
     :data-server="server.state === 'closed' ? 'closed' : 'open'"
@@ -78,15 +79,7 @@
           :duration="{ enter: 600, leave: 120 }"
           @after-leave="onPageSwap"
         >
-          <div
-            v-if="shown.meta.legacy"
-            :key="shown.path"
-            class="lf-page lf-legacy"
-            data-theme="dark"
-          >
-            <component :is="Component" />
-          </div>
-          <div v-else :key="shown.path" class="lf-page">
+          <div :key="shown.path" class="lf-page">
             <component :is="Component" />
           </div>
         </transition>
@@ -98,11 +91,9 @@
       <p class="lf-full__hint">{{ t('frame.scene.hint') }}</p>
     </div>
 
-    <div class="lf-legacy-overlays" data-theme="dark">
-      <NotificationContainer />
-      <CrashReportModal />
-      <GlobalProgressBar />
-    </div>
+    <NotificationContainer v-if="current !== 'notifs'" />
+    <CrashReportModal />
+    <GlobalProgressBar />
   </div>
 </template>
 
@@ -190,6 +181,7 @@ watch(
 const syncColorScheme = () => (shell.systemLight = colorScheme.matches)
 
 function handleKeydown(event) {
+  if (event.defaultPrevented) return
   if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
   if (event.key === 'Escape') {
     if (shell.fullscreen) shell.fullscreen = false
@@ -221,7 +213,7 @@ onMounted(() => {
   syncColorScheme()
   colorScheme.addEventListener('change', syncColorScheme)
 
-  shell.loadTheme()
+  shell.loadPreferences()
   shell.watchGameState()
   shell.restartSlideshow()
   server.startPolling()

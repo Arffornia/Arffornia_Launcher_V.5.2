@@ -9,11 +9,11 @@
       >
         <img :src="layer.image" alt="" :style="{ objectPosition: layer.pos }" />
         <video
-          v-if="layer.video && !reduced"
+          v-if="layer.video && !reduced && shell.animations"
           :src="layer.video"
           :style="{ objectPosition: layer.pos }"
           :class="{ 'is-playing': layer.playing }"
-          :autoplay="!shell.gameRunning"
+          :autoplay="!shell.motionPaused"
           muted
           loop
           playsinline
@@ -77,7 +77,7 @@ watch(
   () => show(true)
 )
 watch(
-  () => shell.gameRunning,
+  () => shell.motionPaused,
   (running) => {
     root.value?.querySelectorAll('video').forEach((v) => {
       if (running) v.pause()

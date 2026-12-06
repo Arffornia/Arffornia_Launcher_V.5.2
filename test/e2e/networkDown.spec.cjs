@@ -26,23 +26,20 @@ for (const [lang, message] of [
     const { app, window } = await launchApp(workDir, { mockMainProcess: true, networkDown: true })
     try {
       await window.locator('nav a[href="#/settings"]').click()
-      await window.locator('#lang-select').selectOption(lang)
+      await window.locator(`[data-lang="${lang}"]`).click()
       await window.locator('nav a[href="#/"]').click()
 
       await window.locator('.lb-play').click()
       await window.locator('nav a[href="#/notification"]').click()
 
-      const notification = window.locator('.notification-container .notification-content', {
-        hasText: message
-      })
+      const notification = window.locator('.ln-list .arf-toast', { hasText: message })
       await expect(notification).toBeVisible({ timeout: 45_000 })
       await expect(notification.locator('.action-btn')).toBeVisible()
       const page = await window.locator('body').innerText()
       expect(page).not.toMatch(/getaddrinfo|ENOTFOUND|EAI_AGAIN/)
       expect(page).not.toMatch(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|net|org|io|eu)\b/)
       await expect(window.locator('.progress-container')).toBeHidden()
-      // The toast slides in for 1 s.
-      await window.waitForTimeout(1200)
+      await window.waitForTimeout(500)
       await shot(window, `network-down-${lang}`)
     } finally {
       await app.close()
