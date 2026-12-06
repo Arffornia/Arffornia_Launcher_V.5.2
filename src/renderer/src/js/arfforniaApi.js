@@ -126,7 +126,7 @@ export async function fetchLatestNews(size) {
   }
 }
 
-/** Thrown when the API answers 404: the player or the progression does not exist (yet). */
+/** Thrown when the API answers 404: the player does not exist (yet). */
 export class NotFoundError extends Error {}
 
 async function getJson(path, what) {
@@ -137,30 +137,6 @@ async function getJson(path, what) {
     if (err.response?.status === 404) throw new NotFoundError(`${what} not found.`, { cause: err })
     throw new Error(`An error occurred while fetching ${what}.`, { cause: err })
   }
-}
-
-let modelRequest = null
-
-/** The published progression model (stages, milestones, unlocks). Large: fetched once per session. */
-export function fetchProgressionModel() {
-  modelRequest ??= getJson('progression/model', 'the progression model').catch((err) => {
-    modelRequest = null
-    throw err
-  })
-  return modelRequest
-}
-
-/** State of a player's active progression: open stage, completed milestones, available ones. */
-export function fetchPlayerProgressionState(uuid) {
-  return getJson(
-    `players/${encodeURIComponent(uuid)}/progression/state`,
-    'the player progression state'
-  )
-}
-
-/** Stage view of a player; the launcher only uses its milestone unlock images. */
-export function fetchPlayerStages(uuid) {
-  return getJson(`stages/player/get/${encodeURIComponent(uuid)}`, 'the player stages')
 }
 
 /** Profile by name, with `uuid`; NotFoundError when the website does not know the player. */

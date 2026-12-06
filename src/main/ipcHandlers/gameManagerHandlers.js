@@ -1,6 +1,6 @@
 import { handle } from '../ipc'
 
-import { launchMC, registerGameStateHandlers } from '../minecraftManager'
+import { launchMC, registerGameStateHandlers, repairInstallation } from '../minecraftManager'
 import { logoutMSAuth, launchMSAuth } from '../msAuthManager'
 
 export function registerGameManagerHandlers() {
@@ -10,6 +10,8 @@ export function registerGameManagerHandlers() {
   handle('launch-mc', async () => {
     await launchMC()
   })
+
+  handle('repair-installation', () => repairInstallation())
 
   handle('login-ms', async () => {
     return (await launchMSAuth(true)) != null

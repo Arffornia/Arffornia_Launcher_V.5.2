@@ -128,7 +128,11 @@
     "network_failed_unknown_host": "La connexion a été coupée pendant le téléchargement des fichiers du jeu. Vérifie ta connexion, puis réessaie.",
     "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue.",
     "crash_report_sent": "Rapport de plantage envoyé. Merci, l’équipe va regarder !",
-    "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord."
+    "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
+    "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
+    "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
+    "repair_running": "Une réparation est en cours : attends la fin avant de jouer.",
+    "repair_game_running": "Ferme le jeu avant de réparer l'installation."
   },
   "progress": {
     "status": "{label} - {percent} %",
@@ -209,7 +213,19 @@
       "shaders_dir": "Dossier des shaders",
       "shaders_dir_hint": "Pour ajouter un pack de shaders à la main.",
       "open": "Ouvrir",
-      "crash_hint": "Si le jeu plante, le launcher te propose d'envoyer le rapport à l'équipe."
+      "crash_hint": "Si le jeu plante, le launcher te propose d'envoyer le rapport à l'équipe.",
+      "logs_dir": "Dossier des logs",
+      "logs_dir_hint": "Les journaux du jeu, à envoyer à l'équipe en cas de souci.",
+      "crash_dir": "Dossier des crashs",
+      "crash_dir_hint": "Un fichier par plantage du jeu.",
+      "repair": "Réparer l'installation",
+      "repair_hint": "Retélécharge Java et l'installeur NeoForge, vérifie chaque mod et remplace ceux qui sont abîmés. Minecraft et NeoForge sont réinstallés au prochain lancement. Tes mondes, captures et réglages sont conservés.",
+      "repair_action": "Réparer",
+      "repair_confirm": "Réparer maintenant ? Ça peut prendre quelques minutes.",
+      "repair_confirm_action": "Oui, réparer",
+      "cancel": "Annuler",
+      "repairing": "Réparation… {percent} %",
+      "repair_blocked": "Ferme le jeu pour réparer l'installation."
     },
     "about": {
       "title": "À propos",
@@ -368,33 +384,9 @@
   "stages": {
     "eyebrow": "Paliers",
     "title": "Ta progression",
-    "website": "Voir l'arbre complet sur le site →",
-    "current": "Palier en cours",
-    "stage": "Palier {number}",
-    "completed_total": "jalons terminés sur {total}",
-    "milestones_done": "Jalons terminés dans ce palier",
-    "remaining": "Encore {count} jalons pour atteindre {percent} %, puis la livraison ouvre le palier suivant.",
-    "threshold_met": "Assez de jalons : la livraison à l'ascenseur spatial ouvre le palier suivant.",
-    "delivery": "Livraison pour ouvrir le palier {number}",
-    "next_title": "Prochains déblocages",
-    "next_sub": "Les jalons que tu peux faire maintenant.",
-    "next_empty": "Rien à faire pour le moment : termine la livraison du palier.",
-    "next_more": "et {count} autres",
-    "unlocks": "Débloque : {item}",
-    "track": "Les paliers",
-    "node_label": "Palier {number}, {state}, {done} jalons sur {total}",
-    "list_title": "Jalons du palier {number}",
-    "list_empty": "Ce palier n'a pas de jalon.",
-    "status": {
-      "done": "Palier terminé",
-      "current": "Palier en cours",
-      "locked": "Palier verrouillé"
-    },
-    "milestone": {
-      "available": "À faire",
-      "done": "Terminé",
-      "locked": "Verrouillé"
-    },
+    "website": "Ouvrir sur le site →",
+    "loading": "Chargement de ton arbre de progression…",
+    "retry": "Réessayer",
     "state": {
       "signed_out": {
         "title": "Connecte-toi pour voir ta progression",
@@ -407,8 +399,7 @@
       },
       "error": {
         "title": "Progression indisponible",
-        "text": "Le site d'Arffornia ne répond pas pour le moment. Vérifie ta connexion, puis réessaie.",
-        "action": "Réessayer"
+        "text": "Le site d'Arffornia ne répond pas pour le moment. Vérifie ta connexion, puis réessaie."
       }
     }
   },

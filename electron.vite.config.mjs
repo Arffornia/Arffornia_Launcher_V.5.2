@@ -40,6 +40,6 @@ export default defineConfig({
         '@res': resolve(__dirname, 'resources')
       }
     },
-    plugins: [vue()]
+    plugins: [vue({ template: { compilerOptions: { isCustomElement: (tag) => tag === 'webview' } } })]
   }
 })

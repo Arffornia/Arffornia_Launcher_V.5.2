@@ -9,7 +9,7 @@ import { addNotification, logger, getMainWindow } from '.'
 import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions } from './memory'
-import { syncPack } from './packSync'
+import { PACK_CACHE_FILE, syncPack } from './packSync'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
@@ -28,6 +28,7 @@ import { app } from 'electron'
 import currentUser from './user'
 import fs from 'fs'
 import os from 'os'
+import path from 'path'
 
 import {
   handleJavaCallback,
@@ -40,6 +41,7 @@ import {
 const MCLC_MAX_SOCKETS = 16
 
 let isGameRunning = false
+let isRepairing = false
 // The last crash, kept until the player sends or ignores it. Holds the launch's Minecraft token.
 let pendingCrash = null
 
@@ -151,9 +153,100 @@ export async function submitPendingCrash(comment) {
   return result.ok
 }
 
+async function installJava(onRetry) {
+  const nexusJava = new NexusJava(
+    launcherSettings.JAVA_DIR,
+    new JavaVersionInfo(
+      launcherSettings.JAVA_VERSION,
+      JavaType.JRE,
+      getOsType(),
+      getArchType(),
+      false
+    ),
+    handleJavaCallback,
+    true
+  )
+  if (!nexusJava.isJavaInstalled()) {
+    await withNetRetry(
+      () => {
+        // Nexus_Java reuses an archive that exists, so a half-written one must not survive.
+        fs.rmSync(nexusJava.getArchivePath(), { force: true })
+        return nexusJava.downloadAndExtract()
+      },
+      { url: JAVA_API_URL, logger, onRetry }
+    )
+  }
+  return nexusJava
+}
+
+function syncGamePack(onRetry) {
+  progressManager.updateStep(StepName.FETCHING_MODS, 0.1)
+  return syncPack({
+    gameDir: launcherSettings.GAME_DIR,
+    modListUrl: launcherSettings.JSON_MOD_LIST_URL,
+    externalFilesUrl: launcherSettings.JSON_EXTERNAL_FILES_URL,
+    callback: handleNexusModsCallback,
+    logger,
+    onRetry,
+    onFetched: () => progressManager.updateStep(StepName.FETCHING_MODS, 1)
+  })
+}
+
+// MCLC only checks that these exist before reusing them; the libraries and assets it hash-checks
+// at every launch, and the player's files (worlds, options, screenshots) are never in them.
+export const REINSTALLED_GAME_DIRS = Object.freeze(['versions', 'natives', 'forge'])
+
+/**
+ * "Repair the installation" (Settings): downloads Java and the NeoForge installer again, drops the
+ * Minecraft and NeoForge installs MCLC would reuse unchecked, and syncs the pack from scratch.
+ * @returns {Promise<{ ok: boolean, reason?: 'game_running' | 'busy' }>}
+ */
+export async function repairInstallation() {
+  if (isGameRunning) return { ok: false, reason: 'game_running' }
+  if (isRepairing) return { ok: false, reason: 'busy' }
+  isRepairing = true
+  progressManager.reset()
+  const onRetry = (info) => progressManager.setRetry(info)
+  try {
+    logger.info('Repairing the installation.')
+    for (const dir of REINSTALLED_GAME_DIRS) {
+      fs.rmSync(path.join(launcherSettings.GAME_DIR, dir), { recursive: true, force: true })
+    }
+    fs.rmSync(path.join(launcherSettings.GAME_DIR, PACK_CACHE_FILE), { force: true })
+    fs.rmSync(launcherSettings.JAVA_DIR, { recursive: true, force: true })
+
+    await installJava(onRetry)
+    await downloadNeoforge(
+      launcherSettings.GAME_DIR,
+      launcherSettings.MOD_LOADER_VERSION,
+      true,
+      handleNexusModLoaderCallback,
+      { onRetry }
+    )
+    const pack = await syncGamePack(onRetry)
+    if (pack.failures.length > 0 || pack.source === 'cache') {
+      throw new Error(`pack sync left ${pack.failures.length} file(s) unverified`)
+    }
+    logger.info('Installation repaired.')
+    addNotification('notifications.repair_done', 'msg')
+    return { ok: true }
+  } catch (err) {
+    logger.error(`Repair failed: ${err}`)
+    addNotification('notifications.repair_failed', 'error')
+    return { ok: false }
+  } finally {
+    isRepairing = false
+    progressManager.reset()
+  }
+}
+
 export async function launchMC() {
   if (isGameRunning) {
     addNotification('notifications.game_already_running', 'error')
+    return
+  }
+  if (isRepairing) {
+    addNotification('notifications.repair_running', 'error')
     return
   }
 
@@ -173,29 +266,7 @@ export async function launchMC() {
 
     const launcher = new Client()
 
-    const nexusJava = new NexusJava(
-      launcherSettings.JAVA_DIR,
-      new JavaVersionInfo(
-        launcherSettings.JAVA_VERSION,
-        JavaType.JRE,
-        getOsType(),
-        getArchType(),
-        false
-      ),
-      handleJavaCallback,
-      true
-    )
-
-    if (!nexusJava.isJavaInstalled()) {
-      await withNetRetry(
-        () => {
-          // Nexus_Java reuses an archive that exists, so a half-written one must not survive.
-          fs.rmSync(nexusJava.getArchivePath(), { force: true })
-          return nexusJava.downloadAndExtract()
-        },
-        { url: JAVA_API_URL, logger, onRetry }
-      )
-    }
+    const nexusJava = await installJava(onRetry)
 
     const neoforgeInstallerPath = await downloadNeoforge(
       launcherSettings.GAME_DIR,
@@ -225,16 +296,7 @@ export async function launchMC() {
       }
     }
 
-    progressManager.updateStep(StepName.FETCHING_MODS, 0.1)
-    const pack = await syncPack({
-      gameDir: launcherSettings.GAME_DIR,
-      modListUrl: launcherSettings.JSON_MOD_LIST_URL,
-      externalFilesUrl: launcherSettings.JSON_EXTERNAL_FILES_URL,
-      callback: handleNexusModsCallback,
-      logger,
-      onRetry,
-      onFetched: () => progressManager.updateStep(StepName.FETCHING_MODS, 1)
-    })
+    const pack = await syncGamePack(onRetry)
     if (pack.failures.length > 0) {
       logger.error(`Mod sync failed for ${pack.failures.length} file(s); not launching.`)
       for (const f of pack.failures.slice(0, 5)) {

@@ -64,82 +64,6 @@ const news = [
   }
 ]
 
-// Progression shapes copied from the website API (progression/model, players/{uuid}/progression/state,
-// stages/player/get/{uuid}), cut down to two stages.
-const progressionModel = {
-  schema_version: 1,
-  version: 2,
-  stages: [
-    { number: 1, name: { en: 'Stage 1' }, threshold: 0.8, module: [] },
-    { number: 2, name: { en: 'Stage 2' }, threshold: 0.8, module: [] }
-  ],
-  milestones: [
-    {
-      key: 'tutorial/first_power',
-      stage: 1,
-      title: { en: 'First power', fr: 'Première énergie' },
-      requires: [],
-      unlocks: [{ item: 'create:water_wheel' }]
-    },
-    {
-      key: 'tech/energy_bank',
-      stage: 2,
-      title: { en: 'The energy bank', fr: "La banque d'énergie" },
-      requires: [],
-      unlocks: [{ item: 'mekanism:advanced_energy_cube' }]
-    },
-    {
-      key: 'tech/reinforced_crate',
-      stage: 2,
-      title: { en: 'Reinforced crate', fr: 'La caisse renforcée' },
-      requires: ['tech/energy_bank'],
-      unlocks: [{ item: 'mekanism:reinforced_crate' }]
-    }
-  ]
-}
-const progressionState = {
-  progression_id: 1,
-  snapshot_version: 2,
-  retired: false,
-  open_stage: 2,
-  target: null,
-  completed: [{ key: 'tutorial/first_power', completed_at: '2026-12-01T18:00:00Z' }],
-  stages: [
-    {
-      number: 1,
-      open: true,
-      done: 1,
-      total: 1,
-      ratio: 1,
-      threshold: 0.8,
-      module: [],
-      module_done: true
-    },
-    {
-      number: 2,
-      open: true,
-      done: 0,
-      total: 2,
-      ratio: 0,
-      threshold: 0.8,
-      module: [{ item: 'arffornia:polymer_plate', count: 860, delivered: 120 }],
-      module_done: false
-    }
-  ],
-  next: ['tech/energy_bank']
-}
-const playerStages = {
-  milestones: [
-    {
-      id: 1,
-      stage_number: 1,
-      first_unlock_item_id: 'create:water_wheel',
-      first_unlock_image_url:
-        'https://arffornia.com/images/item_textures/create/Water%20Wheel_128x128.png'
-    }
-  ]
-}
-
 /** [RegExp on the URL, response] — first match wins. */
 const routes = [
   [/arffornia\.com\/api\/shop\/newest\//, { json: [shopItem(1, 'Newest Item')] }],
@@ -163,9 +87,6 @@ const routes = [
       }
     }
   ],
-  [/arffornia\.com\/api\/progression\/model/, { json: progressionModel }],
-  [/arffornia\.com\/api\/players\/[0-9a-f]+\/progression\/state/, { json: progressionState }],
-  [/arffornia\.com\/api\/stages\/player\/get\//, { json: playerStages }],
   [
     /api\.mcstatus\.io\//,
     {

@@ -32,11 +32,14 @@ const api = {
   loginMS: () => ipcRenderer.invoke('login-ms'),
   loginMSNoReAsk: () => ipcRenderer.invoke('login-ms-no-re-ask'),
   logoutMS: () => ipcRenderer.invoke('logout-ms'),
+  repairInstallation: () => ipcRenderer.invoke('repair-installation'),
 
   //Other handlers:
   getTotalRAM: () => ipcRenderer.invoke('get-total-ram'),
   getMaxAllocatableRAM: () => ipcRenderer.invoke('get-max-allocatable-ram'),
   openLocalGameFile: () => ipcRenderer.invoke('open-local-game-file'),
+  openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
+  openCrashReportsFolder: () => ipcRenderer.invoke('open-crash-reports-folder'),
   getEnvironment: () => ipcRenderer.invoke('get-environment'),
   setEnvironment: (id) => ipcRenderer.invoke('set-environment', id),
 

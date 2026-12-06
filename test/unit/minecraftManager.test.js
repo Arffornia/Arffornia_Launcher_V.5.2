@@ -61,7 +61,10 @@ vi.mock('@arffornia/nexus_java', () => ({
   JavaType: { JRE: 'jre' },
   JavaVersionInfo: class {}
 }))
-vi.mock('../../src/main/packSync', () => ({ syncPack: m.syncPack }))
+vi.mock('../../src/main/packSync', () => ({
+  syncPack: m.syncPack,
+  PACK_CACHE_FILE: '.arffornia/verified-pack.json'
+}))
 vi.mock('minecraft-launcher-core', async () => {
   const { EventEmitter } = await import('events')
   return {

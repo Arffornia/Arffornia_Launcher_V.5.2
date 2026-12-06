@@ -50,9 +50,7 @@ const DYNAMIC_FAMILIES = {
     'no_progression.text',
     'error.title',
     'error.text'
-  ],
-  'stages.status.': ['done', 'current', 'locked'],
-  'stages.milestone.': ['available', 'done', 'locked']
+  ]
 }
 
 /** Collects quoted strings that look like translation keys ("<namespace>.<a>[.<b>...]"). */
