@@ -59,7 +59,7 @@
         <button
           v-else
           class="ui-btn ui-btn--primary ui-btn--sm lsc-on"
-          :title="t('shaders.deactivate')"
+          :data-tip="t('shaders.deactivate')"
           @click.stop="$emit('deactivate')"
         >
           {{ t('shaders.active_check') }}

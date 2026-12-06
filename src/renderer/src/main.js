@@ -13,6 +13,7 @@ import './assets/site/ui.css'
 import './assets/site/home.css'
 import './assets/launcher.css'
 import './assets/pages.css'
+import './assets/stages.css'
 import './assets/global.css'
 
 const app = createApp(App)

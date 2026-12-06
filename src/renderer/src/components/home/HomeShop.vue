@@ -25,7 +25,7 @@
           :key="`${active}-${item.id}`"
           class="ui-panel lh-item"
           href="#"
-          :title="t('home.shop.see_on_website')"
+          :data-tip="t('home.shop.see_on_website')"
           :style="{ animationDelay: `${index * 40}ms` }"
           @click.prevent="openShop(item.id)"
         >

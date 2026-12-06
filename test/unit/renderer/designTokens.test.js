@@ -8,11 +8,14 @@ const RENDERER = path.resolve(__dirname, '../../../src/renderer/src')
 const TOKENS = path.join(RENDERER, 'assets/tokens.css')
 // ui.css and home.css are copied byte for byte from Arffornia_Website (public/css), like tokens.css.
 const SITE_CSS = path.join(RENDERER, 'assets/site')
+// Vendored from Arffornia_Website as is (vendor/progression-graph/README.md): its fallback colours
+// are the tokens' own values, and the launcher overrides them in assets/stages.css.
+const VENDOR = path.join(RENDERER, 'vendor')
 
 function styleFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name)
-    if (entry.isDirectory()) return full === SITE_CSS ? [] : styleFiles(full)
+    if (entry.isDirectory()) return [SITE_CSS, VENDOR].includes(full) ? [] : styleFiles(full)
     return /\.(vue|css)$/.test(entry.name) && full !== TOKENS ? [full] : []
   })
 }

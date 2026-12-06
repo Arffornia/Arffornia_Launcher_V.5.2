@@ -12,3 +12,4 @@ risk.yml
 package.json
 src/renderer/src/assets/tokens.css
 src/renderer/src/assets/site
+src/renderer/src/vendor

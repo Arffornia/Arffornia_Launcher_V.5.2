@@ -26,7 +26,7 @@ const surfaceAlpha = (el) => {
 for (const [href, name, text] of [
   ['/settings', 'settings', '.lp-card .lp-row__txt'],
   ['/notification', 'notifications', '.ln-empty p'],
-  ['/stages', 'stages', '.lst-state p']
+  ['/stages', 'stages', '.lst-sum--note p']
 ]) {
   test(`${name} text sits on a glass panel`, async () => {
     const { app, window } = await launchApp(workDir)

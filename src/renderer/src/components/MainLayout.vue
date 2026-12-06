@@ -24,7 +24,9 @@
           :to="`/profile/${userStore.username}`"
           active-class=""
           exact-active-class="is-on"
-          :title="t('nav.profile_title')"
+          :data-tip="t('nav.profile_title')"
+          data-tip-side="right"
+          :aria-label="t('nav.profile_title')"
         >
           <span class="lf-tile lf-tile--me">
             <McPlayer class="lf-me__head" :name="userStore.username" :px="3" />
@@ -35,7 +37,9 @@
           v-else
           class="lf-nav__it"
           href="#"
-          :title="t('nav.login')"
+          :data-tip="t('nav.login')"
+          data-tip-side="right"
+          :aria-label="t('nav.login')"
           @click.prevent="userStore.login"
         >
           <span class="lf-tile lf-tile--me">
@@ -94,6 +98,7 @@
     <NotificationContainer v-if="current !== 'notifs'" />
     <CrashReportModal />
     <GlobalProgressBar />
+    <TipLayer />
   </div>
 </template>
 
@@ -108,6 +113,7 @@ import McPlayer from './McPlayer.vue'
 import NotificationContainer from './NotificationContainer.vue'
 import CrashReportModal from './CrashReportModal.vue'
 import GlobalProgressBar from './GlobalProgressBar.vue'
+import TipLayer from './TipLayer.vue'
 import { useUserStore } from '../stores/userStore'
 import { useNotificationStore } from '../stores/notificationStore'
 import { useShellStore } from '../stores/shellStore'
@@ -182,7 +188,8 @@ const syncColorScheme = () => (shell.systemLight = colorScheme.matches)
 
 function handleKeydown(event) {
   if (event.defaultPrevented) return
-  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  // The Paliers tree has its own keys (Escape closes its panel, arrows walk the graph).
+  if (event.target.closest?.('input, textarea, select, [contenteditable="true"], .arf-pg')) return
   if (event.key === 'Escape') {
     if (shell.fullscreen) shell.fullscreen = false
     else router.back()

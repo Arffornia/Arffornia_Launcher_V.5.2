@@ -1,5 +1,5 @@
-// The Paliers page embeds the website's progression viewer in a webview. Its session is served by
-// mainProcessMocks.cjs; Microsoft login is faked there too.
+// The Paliers page draws the website's progression viewer natively (vendor/progression-graph) from
+// the mocked model and state of fixtures.cjs; Microsoft login is faked by mainProcessMocks.cjs.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -12,42 +12,22 @@ test.beforeEach(() => {
 })
 test.afterEach(() => {
   fs.rmSync(workDir, { recursive: true, force: true })
-  delete process.env.E2E_SITE
 })
 
-/** Runs `code` in the webview's page, from the main process. */
-function inViewer(app, code) {
-  return app.evaluate(async ({ webContents }, js) => {
-    const guest = webContents.getAllWebContents().find((w) => w.getType() === 'webview')
-    return guest ? { url: guest.getURL(), value: await guest.executeJavaScript(js) } : null
-  }, code)
-}
-
-test('shows the website viewer of the signed-in player, sandboxed', async () => {
+test('shows the whole tree signed out, then the player state once signed in', async () => {
   const { app, window, errors, unexpected } = await launchApp(workDir, { mockMainProcess: true })
   try {
     await window.locator('nav a[href="#/stages"]').click()
-    const signIn = window.getByRole('button', { name: 'Sign in' })
-    await expect(signIn).toBeVisible()
+    await expect(window.locator('.lst-view')).toHaveAttribute('data-state', 'ready')
+    await expect(window.locator('.arf-pg__node')).toHaveCount(4)
     await shot(window, 'stages-signed-out')
 
-    await signIn.click()
+    await window.locator('.lst-sum--note').getByRole('button', { name: 'Sign in' }).click()
 
-    await expect(window.locator('.lst-view')).toHaveAttribute('data-state', 'ready')
-    await expect(window.locator('webview')).toHaveAttribute(
-      'src',
-      'https://arffornia.com/progression/E2EPlayer?embed=launcher&theme=dark&locale=en'
-    )
-    const page = await inViewer(app, 'typeof window.api + "/" + typeof require')
-    expect(page.value).toBe('undefined/undefined')
+    await expect(window.locator('.lst-sum__line')).toContainText('Stage 1')
+    await expect(window.locator('.lst-sum__line')).toContainText('1 / 3 milestones')
+    await expect(window.locator('.arf-pg__node.is-done')).toHaveCount(1)
     await shot(window, 'stages')
-
-    await inViewer(app, 'document.getElementById("out").click()')
-    await window.waitForTimeout(300)
-    expect((await inViewer(app, '1')).url).toMatch(/\/progression\/E2EPlayer\?/)
-    expect(await app.evaluate(() => globalThis.e2eOpenedExternal)).toEqual([
-      'https://arffornia.com/shop'
-    ])
     expect(errors).toEqual([])
     expect(unexpected).toEqual([])
   } finally {
@@ -55,12 +35,36 @@ test('shows the website viewer of the signed-in player, sandboxed', async () => 
   }
 })
 
-test('offers a retry when the website is down', async () => {
-  process.env.E2E_SITE = 'down'
+test('the next-up drawer flies to a milestone, and Escape closes its panel without leaving', async () => {
   const { app, window } = await launchApp(workDir, { mockMainProcess: true })
   try {
     await window.locator('nav a[href="#/stages"]').click()
-    await window.getByRole('button', { name: 'Sign in' }).click()
+    await window.locator('.lst-sum--note').getByRole('button', { name: 'Sign in' }).click()
+
+    await window.getByRole('button', { name: 'Next up · 2' }).click()
+    await window
+      .locator('.lst-drawer')
+      .getByRole('button', { name: /First machine/ })
+      .click()
+
+    const panel = window.locator('.arf-pg__panel')
+    await expect(panel).toBeVisible()
+    await expect(panel).toContainText('First machine')
+    await expect(window.locator('.lst-drawer')).not.toHaveClass(/is-open/)
+    await window.locator('.arf-pg__close').focus()
+    await window.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(window).toHaveURL(/#\/stages$/)
+  } finally {
+    await app.close()
+  }
+})
+
+test('offers a retry when the website is down', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await window.route(/\/api\/progression\/model$/, (route) => route.fulfill({ status: 503 }))
+    await window.locator('nav a[href="#/stages"]').click()
 
     await expect(window.locator('.lst-view')).toHaveAttribute('data-state', 'error')
     await expect(window.getByRole('button', { name: 'Try again' })).toBeVisible()

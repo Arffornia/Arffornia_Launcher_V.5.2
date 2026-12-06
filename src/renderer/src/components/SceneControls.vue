@@ -1,17 +1,30 @@
 <template>
   <div class="lf-grp lf-scene" role="group" :aria-label="t('frame.scene.group')">
-    <button class="lf-ico" data-bg="prev" :title="t('frame.scene.prev')" @click="shell.prevScene()">
+    <button
+      class="lf-ico"
+      data-bg="prev"
+      :data-tip="t('frame.scene.prev')"
+      :aria-label="t('frame.scene.prev')"
+      @click="shell.prevScene()"
+    >
       <svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" /></svg>
     </button>
     <span class="lf-scene__name" :class="{ 'is-swapping': swapping }">{{ name }}</span>
-    <button class="lf-ico" data-bg="next" :title="t('frame.scene.next')" @click="shell.nextScene()">
+    <button
+      class="lf-ico"
+      data-bg="next"
+      :data-tip="t('frame.scene.next')"
+      :aria-label="t('frame.scene.next')"
+      @click="shell.nextScene()"
+    >
       <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" /></svg>
     </button>
     <span class="lf-grp__sep"></span>
     <button
       class="lf-ico"
       data-bg="auto"
-      :title="t('frame.scene.slideshow')"
+      :data-tip="t('frame.scene.slideshow')"
+      :aria-label="t('frame.scene.slideshow')"
       :aria-pressed="String(shell.slideshow)"
       @click="shell.setSlideshow(!shell.slideshow)"
     >
@@ -24,7 +37,8 @@
       v-if="exit"
       class="lf-ico"
       data-bg="exit"
-      :title="t('frame.scene.exit')"
+      :data-tip="t('frame.scene.exit')"
+      :aria-label="t('frame.scene.exit')"
       @click="shell.fullscreen = false"
     >
       <svg viewBox="0 0 16 16">
@@ -35,7 +49,8 @@
       v-else
       class="lf-ico"
       data-bg="full"
-      :title="t('frame.scene.fullscreen')"
+      :data-tip="t('frame.scene.fullscreen')"
+      :aria-label="t('frame.scene.fullscreen')"
       @click="shell.fullscreen = true"
     >
       <svg viewBox="0 0 16 16">

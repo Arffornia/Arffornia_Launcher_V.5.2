@@ -12,7 +12,8 @@ module.exports = [
       'build/**',
       'coverage/**',
       'test-results/**',
-      'playwright-report/**'
+      'playwright-report/**',
+      'src/renderer/src/vendor/**'
     ]
   },
   electronToolkit,
