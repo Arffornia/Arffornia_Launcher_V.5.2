@@ -66,7 +66,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - Never commit secrets, tokens or real account data (also not in test fixtures or logs).
 - Behaviour changes need an issue. Design decisions belong to the owner (label `needs-decision`).
 - Security fixes for unfixed weaknesses: neutral issue/PR wording, no exploit details.
-- Agents may merge their own PRs (squash) after CI is green and an agent review found no blocking issue. Agents never tag, release, push to main directly, or change production.
+- Agents may merge their own PR after green CI and an `/arffornia:review` stamp (owner decision 2026-11-07, docs/decisions/log.md). Tags, releases and production changes are the owner's.
+- Owner decisions: docs/decisions/log.md in Arffornia/docs.
 
 ## Testing strategy
 
