@@ -44,8 +44,8 @@
     "msmc": "^5.0.5",
     "pinia": "4.1.0",
     "skinview3d": "^3.0.1",
-    "vue-i18n": "11.4.23",
-    "vue-router": "^5.5.1"
+    "vue-i18n": "11.4.24",
+    "vue-router": "^5.6.0"
   },
   "devDependencies": {
     "@electron-toolkit/eslint-config": "3.0.0",
@@ -53,20 +53,20 @@
     "@playwright/test": "1.65.1",
     "@rushstack/eslint-patch": "^1.10.3",
     "@vitejs/plugin-vue": "6.0.11",
-    "@vitest/coverage-v8": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
     "@vue/eslint-config-prettier": "10.2.0",
     "@vue/test-utils": "2.6.0",
     "dependency-cruiser": "18.9.0",
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
-    "eslint": "10.15.0",
-    "eslint-plugin-vue": "10.12.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-vue": "10.13.0",
     "happy-dom": "21.0.4",
     "patch-package": "8.0.1",
     "prettier": "^3.10.1",
-    "vite": "8.3.8",
-    "vitest": "5.1.1",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
     "vue": "3.5.46"
   },
   "overrides": {
