@@ -37,19 +37,15 @@ class ProgressManager {
     this.steps = steps.map((step) => ({ ...step, progress: 0 }))
     this.emitCallback = emitCallback
     this.lastEmittedPercent = -1
-    this.lastEmittedModName = ''
-    this.currentModName = ''
-    this.currentModIndex = 0
-    this.totalMods = 0
+    this.lastEmittedFile = null
+    this.currentFile = null
     this.retry = null
     this.currentStep = StepName.IDLE
   }
 
-  clearModInfo() {
-    this.currentModName = ''
-    this.currentModIndex = 0
-    this.totalMods = 0
-    this.lastEmittedModName = ''
+  clearCurrentFile() {
+    this.currentFile = null
+    this.lastEmittedFile = null
   }
 
   updateStep(name, progress) {
@@ -79,10 +75,10 @@ class ProgressManager {
     if (
       hadRetry ||
       currentPercent !== this.lastEmittedPercent ||
-      this.currentModName !== this.lastEmittedModName
+      this.currentFile?.name !== this.lastEmittedFile?.name
     ) {
       this.lastEmittedPercent = currentPercent
-      this.lastEmittedModName = this.currentModName
+      this.lastEmittedFile = this.currentFile
 
       this.emit()
     }
@@ -90,9 +86,7 @@ class ProgressManager {
 
   emit() {
     this.emitCallback(this.getGlobalProgress(), this.currentStep, {
-      modName: this.currentModName,
-      modIndex: this.currentModIndex,
-      totalMods: this.totalMods,
+      file: this.currentFile,
       retry: this.retry
     })
   }
@@ -113,10 +107,9 @@ class ProgressManager {
     this.emit()
   }
 
-  setCurrentModInfo(name, index, total) {
-    this.currentModName = name
-    this.currentModIndex = index
-    this.totalMods = total
+  /** @param {{ name: string, kind: 'mods' | 'files', index: number, total: number }} file */
+  setCurrentFile(file) {
+    this.currentFile = file
   }
 
   getGlobalProgress() {
@@ -130,23 +123,26 @@ class ProgressManager {
     this.lastEmittedPercent = -1
     this.retry = null
     this.currentStep = StepName.IDLE
-    this.clearModInfo()
+    this.clearCurrentFile()
     this.updateStep(StepName.IDLE, 0)
   }
 }
 
 export const progressManager = new ProgressManager(stepsConfig, (value, stepName, extra) => {
   const retry = extra.retry ? ` retrying ${extra.retry.attempt}/${extra.retry.max}` : ''
-  logger.info(`Global Progress [${stepName}] (${extra.modName || ''}): ${value}${retry}`)
+  logger.info(`Global Progress [${stepName}] (${extra.file?.name ?? ''}): ${value}${retry}`)
 
   const mainWindow = getMainWindow()
   if (mainWindow && mainWindow.webContents) {
     mainWindow.webContents.send('globalProgress', {
       value,
       stepName,
-      modName: extra.modName,
-      modIndex: extra.modIndex,
-      totalMods: extra.totalMods,
+      // The file name stays in the log: it means nothing to a player.
+      count: extra.file && {
+        kind: extra.file.kind,
+        index: extra.file.index,
+        total: extra.file.total
+      },
       retry: extra.retry
     })
   }
@@ -154,7 +150,7 @@ export const progressManager = new ProgressManager(stepsConfig, (value, stepName
 
 export const handleJavaCallback = {
   onStep(step) {
-    progressManager.clearModInfo()
+    progressManager.clearCurrentFile()
     let progress
     let stepName = StepName.INSTALL_JAVA
 
@@ -180,7 +176,7 @@ export const handleJavaCallback = {
 }
 
 export function handleNexusModLoaderCallback(step) {
-  progressManager.clearModInfo()
+  progressManager.clearCurrentFile()
   let progress
   let stepName = StepName.DOWNLOAD_MODLOADER
 
@@ -216,15 +212,15 @@ export const handleNexusModsCallback = {
     progressManager.updateStep(stepName, progress)
   },
 
-  onProgress(downloaded, total, name) {
-    progressManager.setCurrentModInfo(name, downloaded, total)
+  onProgress(downloaded, total, name, { kind, index, total: totalOfKind }) {
+    progressManager.setCurrentFile({ name, kind, index, total: totalOfKind })
     const percent = total === 0 ? 0 : downloaded / total
     progressManager.updateStep(StepName.UPDATING_MODS, percent)
   }
 }
 
 export function handleMCLCEvent(e) {
-  progressManager.clearModInfo()
+  progressManager.clearCurrentFile()
   let percent = 0
   let stepName = StepName.DOWNLOAD_MC
 

@@ -144,10 +144,27 @@ function stopWhenHopeless() {
   }
 }
 
+// Nexus_Mods counts mods and pack settings together ("12 of 697"). A player knows about mods, so
+// each file also gets its place among those of its kind.
+function countingByKind(callback, registered) {
+  return {
+    onStep: (step) => callback?.onStep?.(step),
+    onProgress: (done, total, name) => {
+      const mod = isMod(registered[done - 1].getFilePath())
+      const sameKind = (files) => files.filter((f) => isMod(f.getFilePath()) === mod).length
+      callback?.onProgress?.(done, total, name, {
+        kind: mod ? 'mods' : 'files',
+        index: sameKind(registered.slice(0, done)),
+        total: sameKind(registered)
+      })
+    }
+  }
+}
+
 // Nexus_Mods keeps its registered files private; this records them through the public method.
 function recordingNexusMods(gameDir, callback) {
-  const nexusMods = new NexusMods(gameDir, callback)
   const registered = []
+  const nexusMods = new NexusMods(gameDir, countingByKind(callback, registered))
   const guard = stopWhenHopeless()
   const add = nexusMods.addModFile.bind(nexusMods)
   nexusMods.addModFile = (modFile) => {
@@ -232,11 +249,11 @@ function removeStalePackFiles(gameDir, previousFiles, registered, logger) {
 }
 
 async function syncFromCache({ gameDir, callback, files }) {
-  const nexusMods = new NexusMods(gameDir, callback)
-  for (const f of files) {
-    if (!isMod(f.path) && fs.existsSync(path.join(gameDir, f.path))) continue
-    nexusMods.addModFile(new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
-  }
+  const checked = files
+    .filter((f) => isMod(f.path) || !fs.existsSync(path.join(gameDir, f.path)))
+    .map((f) => new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
+  const nexusMods = new NexusMods(gameDir, countingByKind(callback, checked))
+  for (const f of checked) nexusMods.addModFile(f)
   const result = await nexusMods.updateMods(true, false)
   return Array.isArray(result?.failures) ? result.failures : []
 }

@@ -55,8 +55,9 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
   }
   class NexusMods {
-    constructor(gameDir) {
+    constructor(gameDir, callback) {
       this.gameDir = gameDir
+      this.callback = callback
       this.files = []
       this.updateArgs = null
       m.instances.push(this)
@@ -83,6 +84,9 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
     async updateMods(...args) {
       this.updateArgs = args
+      this.files.forEach((f, i) =>
+        this.callback.onProgress(i + 1, this.files.length, path.basename(f.filePath))
+      )
       if (m.syncsFiles) {
         const failures = []
         for (const f of this.files) {
@@ -187,6 +191,21 @@ describe('syncPack online', () => {
       'mods/ae2.jar',
       'mods/arffornia.jar',
       'config/a.toml'
+    ])
+  })
+
+  it('counts the mods apart from the settings of the pack', async () => {
+    // Arrange
+    const onProgress = vi.fn()
+
+    // Act
+    await run({ callback: { onProgress } })
+
+    // Assert
+    expect(onProgress.mock.calls).toEqual([
+      [1, 3, 'ae2.jar', { kind: 'mods', index: 1, total: 2 }],
+      [2, 3, 'arffornia.jar', { kind: 'mods', index: 2, total: 2 }],
+      [3, 3, 'a.toml', { kind: 'files', index: 1, total: 1 }]
     ])
   })
 
