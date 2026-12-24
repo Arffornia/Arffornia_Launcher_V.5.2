@@ -1,3 +1,4 @@
+import { isFirstInstance, showWindowOnSecondStart } from './singleInstance'
 import { dataDirMigrations } from './migrateDataDirs'
 import { app, BrowserWindow } from 'electron'
 import path, { join } from 'path'
@@ -99,6 +100,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!isFirstInstance) return
   electronApp.setAppUserModelId(appUserModelId())
 
   app.on('browser-window-created', (_, window) => {
@@ -115,6 +117,7 @@ app.whenReady().then(() => {
   registerShaderManagerHandlers()
 
   createWindow()
+  showWindowOnSecondStart(getMainWindow)
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
