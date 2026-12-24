@@ -4,6 +4,7 @@ import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
+  isJavaRunning: false,
   root: '',
   downloadNeoforge: vi.fn(),
   downloadAndExtract: vi.fn(),
@@ -41,6 +42,9 @@ vi.mock('../../src/main/neoforgeDownloader', () => ({ downloadNeoforge: m.downlo
 vi.mock('../../src/main/utils', () => ({ getArchType: () => 'x64', getOsType: () => 'linux' }))
 vi.mock('@arffornia/nexus_java', () => ({
   NexusJava: class {
+    getJavaPath() {
+      return '/java/bin/java'
+    }
     isJavaInstalled() {
       return fs.existsSync(path.join(m.root, 'java', 'bin'))
     }
@@ -54,6 +58,7 @@ vi.mock('@arffornia/nexus_java', () => ({
   JavaType: { JRE: 'jre' },
   JavaVersionInfo: class {}
 }))
+vi.mock('../../src/main/runningProgram', () => ({ isProgramRunning: () => m.isJavaRunning }))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
   PACK_CACHE_FILE: '.arffornia/verified-pack.json'
@@ -136,6 +141,15 @@ describe('repairInstallation', () => {
     const result = await manager.repairInstallation()
 
     expect(result).toEqual({ ok: false, reason: 'game_running' })
+  })
+
+  it('refuses while a game started by an earlier launcher runs', async () => {
+    m.isJavaRunning = true
+    const result = await manager.repairInstallation()
+    m.isJavaRunning = false
+
+    expect(result).toEqual({ ok: false, reason: 'game_running' })
+    expect(m.downloadAndExtract).not.toHaveBeenCalled()
   })
 
   it('blocks a launch while a repair runs', async () => {
