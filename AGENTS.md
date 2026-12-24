@@ -28,7 +28,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `resources/` | Icons bundled with the app |
 | `package.json#build` | electron-builder config, the live one (electron-builder ignores a config file when this key exists) |
 | `electron-builder.beta.cjs`, `src/shared/channel.js` | "Arffornia Launcher Beta" (spec 016): beta app id, data folder `beta/`, `beta` update channel; built by `beta.yml` |
-| `.github/workflows/` | `ci.yml` (PR checks), `release.yml` (tag -> installers), `beta.yml` (rolling `beta` pre-release + PR artifacts), `security.yml` (Trivy) |
+| `.github/workflows/` | `ci.yml` (PR checks), `release.yml` (tag -> installers), `beta.yml` (rolling `beta` pre-release + PR artifacts), `security.yml` (Trivy), `windows-first-run.yml` (manual: installed app up to the game on Windows) |
 
 ## Commands
 
@@ -82,6 +82,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   networkDown })` in `test/e2e/launch.cjs`): it fakes the Microsoft login and can make every DNS lookup
   fail, to check the network-down message. `E2E_SCREENSHOT_DIR=<dir>` saves screenshots of the main screens.
   Never real Microsoft credentials in CI.
+- Windows: `windows-first-run.yml` (manual trigger) installs the real installer on a GitHub runner and goes
+  up to the game's title screen with a simulated Microsoft account (`test/windows/`). Run it before a release.
 - Real launch smoke: `make smoke` (`tools/launch-smoke.sh`, `test/smoke/`) runs `launchMC()` against
   the Test slot with an offline profile, a temporary data root and a private Xvfb, until the game
   log reaches the title screen. Several GB, never in CI; run it before handing a launch change to
