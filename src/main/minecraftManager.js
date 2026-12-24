@@ -9,8 +9,8 @@ import { addNotification, logger, getMainWindow } from '.'
 import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions, isLowMemoryPc } from './memory'
-import { PACK_CACHE_FILE, syncPack } from './packSync'
-import { isDiskFull, missingDiskGb } from './diskSpace'
+import { PACK_CACHE_FILE, peekPack, syncPack } from './packSync'
+import { fullInstallGb, isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
@@ -192,9 +192,16 @@ const INSTALLED_STAMP = path.join(
   `${launcherSettings.GAME_VERSION}.verified.json`
 )
 
-function missingInstallGb() {
+async function missingInstallGb() {
   if (fs.existsSync(path.join(launcherSettings.GAME_DIR, INSTALLED_STAMP))) return 0
-  return missingDiskGb([launcherSettings.GAME_DIR, launcherSettings.JAVA_DIR])
+  const dirs = [launcherSettings.GAME_DIR, launcherSettings.JAVA_DIR]
+  // Room for the biggest pack is room for any: only a nearly full disk needs to know which one.
+  if (missingDiskGb(dirs) === 0) return 0
+  const pack = await peekPack({
+    configUrl: launcherSettings.PACK_CONFIG_URL,
+    environmentId: launcherSettings.ENVIRONMENT.id
+  })
+  return missingDiskGb(dirs, { neededGb: fullInstallGb(pack) })
 }
 
 function syncGamePack(onRetry) {
@@ -294,7 +301,7 @@ export async function launchMC() {
       return
     }
 
-    const missingGb = missingInstallGb()
+    const missingGb = await missingInstallGb()
     if (missingGb > 0) {
       logger.error(`Launch aborted: ${missingGb} GB missing on the disk of the install.`)
       addNotification('notifications.disk_space_low', 'error', { size: missingGb }, RETRY_ACTION)
