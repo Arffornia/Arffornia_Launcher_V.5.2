@@ -2,6 +2,10 @@
    loads tokens.css; the fallbacks keep the component usable alone (in game, launcher). */
 .arf-pg {
   --pg-orange: var(--arf-color-brand-orange, #ff7300);
+  --pg-orange-ink: var(--pg-orange);
+  --pg-teal-ink: var(--pg-teal);
+  --pg-locked-ink: var(--pg-muted);
+  --pg-locked-opacity: .4;
   --pg-teal: var(--arf-color-brand-teal, #2fd1c1);
   --pg-in: var(--arf-color-tier-3, #7ea6c4);
   --pg-out: var(--arf-color-brand-orange, #ff7300);
@@ -59,6 +63,10 @@
   --pg-in: #25597f;
   --pg-out: #b84400;
   --pg-teal: var(--arf-color-brand-teal-deep, #0f7f77);
+  --pg-orange-ink: #a13d08;
+  --pg-teal-ink: #0b655e;
+  --pg-locked-ink: var(--pg-text);
+  --pg-locked-opacity: .7;
   --pg-danger: #a82020;
   --pg-cross: #60369f;
   --pg-shade: rgba(92, 52, 18, .3);
@@ -68,7 +76,7 @@
 
 .arf-pg__top { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; padding: 12px 16px; background: var(--pg-surface); border-bottom: 1px solid var(--pg-line); }
 .arf-pg__brand { display: grid; align-content: center; gap: 2px; margin-right: 8px; min-width: 140px; }
-.arf-pg__brand b { font: 700 22px/1 var(--pg-display); letter-spacing: .06em; color: var(--pg-orange); text-transform: uppercase; }
+.arf-pg__brand b { font: 700 22px/1 var(--pg-display); letter-spacing: .06em; color: var(--pg-orange-ink); text-transform: uppercase; }
 .arf-pg__brand span { font: 600 12px var(--pg-body); letter-spacing: .08em; color: var(--pg-muted); }
 .arf-pg__widget { flex: 1 1 300px; min-width: 0; background: var(--pg-raised); border: 1px solid var(--pg-line-soft); border-radius: 12px; padding: 10px 14px; display: grid; gap: 7px; }
 .arf-pg__widget h2 { margin: 0; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font: 600 12px var(--pg-body); letter-spacing: .1em; text-transform: uppercase; color: var(--pg-muted); }
@@ -77,7 +85,7 @@
 .arf-pg__bar > i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--pg-orange); }
 .arf-pg__tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--pg-text); opacity: .7; border-radius: 1px; }
 .arf-pg__hint { margin: 0; font-size: 12px; color: var(--pg-muted); }
-.arf-pg__hint b { color: var(--pg-orange); font-weight: 600; }
+.arf-pg__hint b { color: var(--pg-orange-ink); font-weight: 600; }
 .arf-pg__phases { display: flex; gap: 3px; }
 .arf-pg__phases i { flex: 1; height: 10px; border-radius: 3px; background: var(--pg-line-soft); }
 .arf-pg__phases i.is-done { background: var(--pg-teal); }
@@ -96,7 +104,7 @@
 .arf-pg__tagbar { display: flex; gap: 6px; overflow-x: auto; padding: 8px 16px 0; background: var(--pg-surface); scrollbar-width: thin; }
 .arf-pg__chip--tag { height: 26px; padding: 0 10px; }
 .arf-pg__chip--tag small { font: 600 11px var(--pg-body); color: var(--pg-faint); font-variant-numeric: tabular-nums; }
-.arf-pg__chip--tag.is-on { border-color: var(--pg-orange); color: var(--pg-orange); }
+.arf-pg__chip--tag.is-on { border-color: var(--pg-orange); color: var(--pg-orange-ink); }
 .arf-pg__chip.is-on { background: var(--pg-raised); color: var(--pg-text); border-color: var(--pg-faint); }
 .arf-pg__chip:focus-visible, .arf-pg__tool:focus-visible, .arf-pg__link:focus-visible, .arf-pg__close:focus-visible { outline: 2px solid var(--pg-orange); outline-offset: 2px; }
 .arf-pg__search { flex: 0 1 300px; min-width: 160px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--pg-line); background: var(--pg-raised); color: var(--pg-faint); font: 13px var(--pg-body); cursor: text; text-align: left; }
@@ -114,7 +122,7 @@
 .arf-pg__band { pointer-events: none; }
 .arf-pg__band-bg { fill: var(--pg-canvas); stroke: var(--pg-line-soft); }
 .arf-pg__col-label { font: 700 13px var(--pg-display); letter-spacing: .14em; fill: var(--pg-muted); }
-.arf-pg__col-label.is-current { fill: var(--pg-orange); }
+.arf-pg__col-label.is-current { fill: var(--pg-orange-ink); }
 .arf-pg__row-rule { stroke: var(--pg-line-soft); stroke-width: 1; }
 .arf-pg__row-label { font: 700 15px var(--pg-display); letter-spacing: .04em; fill: var(--pg-text); }
 
@@ -145,10 +153,10 @@
 .arf-pg__node.is-available .arf-pg__tile { stroke: var(--pg-orange); }
 .arf-pg__node.is-available .arf-pg__glow { stroke: var(--pg-orange); stroke-opacity: .28; }
 .arf-pg__node.is-locked .arf-pg__tile { fill: var(--pg-surface); stroke-dasharray: 4 3; }
-.arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-muted); }
+.arf-pg__node.is-locked .arf-pg__caption { fill: var(--pg-locked-ink); }
 /* The whole graph stays visible, but only what the player can select stands out: locked milestones recede.
    Some colour stays so items that differ only by colour (the Green Thumb seeds) still read apart. */
-.arf-pg__node.is-locked { opacity: .4; filter: saturate(.35); }
+.arf-pg__node.is-locked { opacity: var(--pg-locked-opacity); filter: saturate(.35); }
 .arf-pg__node.is-locked:hover, .arf-pg__node.is-locked:focus-visible, .arf-pg__node.is-locked.is-active,
 .arf-pg__node.is-locked.is-selected, .arf-pg__node.is-locked.is-upstream, .arf-pg__node.is-locked.is-downstream,
 .arf-pg__node.is-locked.is-mark-target { opacity: 1; filter: none; }
@@ -199,7 +207,7 @@
 .arf-pg__tools { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 4px; background: var(--pg-glass); border: 1px solid var(--pg-line-soft); border-radius: 12px; backdrop-filter: blur(6px); }
 .arf-pg__tool { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--pg-text); cursor: pointer; }
 .arf-pg__tool:hover { background: var(--pg-line-soft); }
-.arf-pg__tool--target { color: var(--pg-orange); }
+.arf-pg__tool--target { color: var(--pg-orange-ink); }
 .arf-pg__tool--theme { border-left: 1px solid var(--pg-line-soft); border-radius: 0 8px 8px 0; }
 .arf-pg__glyph { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -216,8 +224,8 @@
 .arf-pg__panel h3 { margin: 0; font: 700 18px/1.2 var(--pg-display); color: var(--pg-text); }
 .arf-pg__meta { margin: 2px 0 6px; font-size: 12px; color: var(--pg-muted); }
 .arf-pg__state { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 11px var(--pg-body); letter-spacing: .04em; border: 1px solid; }
-.arf-pg__state.is-done { color: var(--pg-teal); }
-.arf-pg__state.is-available { color: var(--pg-orange); }
+.arf-pg__state.is-done { color: var(--pg-teal-ink); }
+.arf-pg__state.is-available { color: var(--pg-orange-ink); }
 .arf-pg__state.is-locked { color: var(--pg-faint); }
 .arf-pg__desc { margin: 12px 0 0; color: var(--pg-muted); font-size: 13px; }
 .arf-pg__panel h4 { margin: 16px 0 6px; font: 600 11px var(--pg-body); letter-spacing: .12em; text-transform: uppercase; color: var(--pg-faint); }
@@ -241,6 +249,7 @@
 .arf-pg__palette-box { width: min(620px, 100%); max-height: calc(100% - 40px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--pg-surface); border: 1px solid var(--pg-line); border-radius: 14px; box-shadow: var(--pg-shadow); overflow: hidden; animation: arf-pg-rise 180ms cubic-bezier(.2, .8, .2, 1); }
 .arf-pg__palette-field { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--pg-line-soft); color: var(--pg-faint); }
 .arf-pg__palette-field input { flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; color: var(--pg-text); font: 16px var(--pg-body); outline: none; }
+.arf-pg[data-theme="light"] .arf-pg__palette-field input::placeholder { color: var(--pg-faint); }
 .arf-pg__results { list-style: none; margin: 0; padding: 6px; overflow-y: auto; }
 .arf-pg__result { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 9px; cursor: pointer; }
 .arf-pg__result.is-cursor { background: var(--pg-raised); box-shadow: inset 0 0 0 1px var(--pg-line); }
@@ -250,7 +259,7 @@
 .arf-pg__result-text b { font: 600 14px var(--pg-body); color: var(--pg-text); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .arf-pg__result-text small { font-size: 12px; color: var(--pg-faint); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .arf-pg__result-kind { font: 600 10.5px var(--pg-body); letter-spacing: .08em; text-transform: uppercase; color: var(--pg-faint); }
-.arf-pg__result.is-cursor .arf-pg__result-kind { color: var(--pg-orange); }
+.arf-pg__result.is-cursor .arf-pg__result-kind { color: var(--pg-orange-ink); }
 .arf-pg__results-empty { padding: 18px; text-align: center; color: var(--pg-faint); }
 .arf-pg__palette-keys { margin: 0; padding: 8px 16px; border-top: 1px solid var(--pg-line-soft); font-size: 11.5px; color: var(--pg-faint); }
 @keyframes arf-pg-fade { from { opacity: 0; } }

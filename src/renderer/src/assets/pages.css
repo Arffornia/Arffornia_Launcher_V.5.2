@@ -278,7 +278,7 @@ label.lp-row__txt {
   font: 600 12px var(--ui-display);
   color: #fff;
   text-align: left;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  background: var(--lf-thumb-foot);
 }
 .lp-bg i {
   position: absolute;

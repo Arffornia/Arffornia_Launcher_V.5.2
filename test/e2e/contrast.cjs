@@ -3,6 +3,7 @@
 
 const HIDE_TEXT = `*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important;
   text-shadow: none !important; transition: none !important; caret-color: transparent !important; }
+  ::placeholder { color: transparent !important; }
   text, tspan { fill: transparent !important; }
   [data-contrast-clip] { background-image: none !important; }`
 
@@ -81,6 +82,28 @@ function collectTexts() {
       opacity,
       need: isLarge ? 3 : 4.5,
       rects: boxes.map(([x, y, width, height]) => [x + scrollX, y + scrollY, width, height])
+    })
+  }
+
+  // What is typed in a field, or its placeholder, is no text node of the page.
+  for (const field of document.querySelectorAll('input, textarea')) {
+    if (/^(checkbox|radio|file|hidden|range|color|image)$/.test(field.type) || field.disabled)
+      continue
+    const text = field.value || field.placeholder
+    const box = field.getBoundingClientRect()
+    if (!text || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+      continue
+    if (box.width < 8 || box.height < 8 || field.closest('[inert]')) continue
+    if (isCutOff(field, [box.x, box.y, box.width, box.height]) || isUnderTopBar(field, box.y))
+      continue
+    const style = getComputedStyle(field, field.value ? null : '::placeholder')
+    found.push({
+      text: text.slice(0, 40),
+      element: `field ${field.name || field.className || field.tagName.toLowerCase()}`,
+      colors: [channels(style.color)],
+      opacity: Number(style.opacity),
+      need: 4.5,
+      rects: [[box.x + 3, box.y + 3, box.width - 6, box.height - 6]]
     })
   }
   return found

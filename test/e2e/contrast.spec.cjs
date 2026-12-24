@@ -23,7 +23,8 @@ const knownDark = (run, scene) =>
   (run.ink === '#8f7d8a' && run.ratio >= 3.45) ||
   (scene > 0 && OVER_SCENE.test(run.element) && run.ratio >= 1.8)
 
-// Tilted text: its box also covers the scene around it. test/unit/renderer/themeTokens.test.js checks its colours.
+// Tilted text: its box also covers the scene around it. In light it sits on a strip of paper, and
+// test/unit/renderer/themeTokens.test.js checks those two colours. In dark nothing measures it: it has a dark edge.
 const isTilted = (run) => run.element.includes('lh-splash__text')
 
 let workDir
@@ -36,7 +37,7 @@ test.afterEach(() => {
 
 for (const theme of ['light', 'dark']) {
   test(`every text is readable in the ${theme} theme`, async () => {
-    test.setTimeout(150_000)
+    test.setTimeout(240_000)
     const { app, window } = await launchApp(workDir, { mockMainProcess: true })
     try {
       // The window takes the size of the screen, and a bare xvfb-run gives 640x480.
@@ -55,8 +56,8 @@ for (const theme of ['light', 'dark']) {
         await window.locator('.lp-bg').nth(scene).click()
         await window.evaluate((hash) => (location.hash = hash), `#/${route}`)
         await window.waitForTimeout(1200)
-        for (const part of ['top', 'end']) {
-          const hasMore = await window.evaluate((where) => {
+        for (let part = 0, hasMore = true; hasMore; part++) {
+          hasMore = await window.evaluate((step) => {
             const scroller = [...document.querySelectorAll('.lf *')]
               .filter(
                 (el) =>
@@ -64,14 +65,11 @@ for (const theme of ['light', 'dark']) {
                   /auto|scroll/.test(getComputedStyle(el).overflowY)
               )
               .sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0]
-            if (!scroller) return where === 'top'
-            scroller.scrollTo({
-              top: where === 'top' ? 0 : scroller.scrollHeight,
-              behavior: 'instant'
-            })
-            return true
+            if (!scroller) return false
+            const top = step * scroller.clientHeight * 0.7
+            scroller.scrollTo({ top, behavior: 'instant' })
+            return top + scroller.clientHeight < scroller.scrollHeight - 1
           }, part)
-          if (!hasMore) continue
           await window.waitForTimeout(500)
           const name = route.split('/')[0] || `home-${scene}`
           await shot(window, `contrast-${theme}-${name}-${part}`)
@@ -93,6 +91,19 @@ for (const theme of ['light', 'dark']) {
               )
           )
         }
+      }
+
+      await window.evaluate(() => (location.hash = '#/stages'))
+      await window.locator('.lst-sum--note').getByRole('button', { name: 'Sign in' }).click()
+      for (const state of ['done', 'available']) {
+        const node = window.locator(`.arf-pg__node.is-${state}`).first()
+        await node.press('Enter')
+        await expect(window.locator(`.arf-pg__state.is-${state}`)).toBeVisible()
+        await window.waitForTimeout(400)
+        const runs = await measureContrast(app, window)
+        const chip = runs.filter((run) => run.element.includes('arf-pg__state'))
+        expect(chip).toHaveLength(1)
+        unreadable.push(...chip.filter((run) => run.ratio < run.need))
       }
       expect(unreadable).toEqual([])
     } finally {

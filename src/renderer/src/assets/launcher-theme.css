@@ -29,6 +29,7 @@
   --lf-title-shadow: drop-shadow(
     0 0 20px color-mix(in srgb, var(--arf-color-brand-orange) 32%, transparent)
   );
+  --lf-thumb-foot: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
   --lf-splash: #ffff55;
   --lf-splash-shadow: 2px 2px 0 #3f3f15, 0 0 12px rgba(22, 16, 23, 0.7);
   --lf-splash-paper: none; /* by day the line is written on a strip of paper: the scene behind is both light and dark */
@@ -83,6 +84,7 @@
   --lf-tile: var(--ui-s3);
   --lf-hover: rgba(96, 60, 28, 0.1);
   --lf-title-shadow: none;
+  --lf-thumb-foot: linear-gradient(transparent, rgba(48, 29, 14, 0.84) 45%);
   --lf-splash: #9c3a00;
   --lf-splash-shadow: none;
   --lf-splash-paper: #fff1d2;
