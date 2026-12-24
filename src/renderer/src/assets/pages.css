@@ -11,6 +11,19 @@
   gap: 14px;
   margin-top: 18px;
 }
+@media (max-width: 860px) {
+  .lp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf .ui-sec-h {
+    align-items: flex-start;
+  }
+  /* The bar of the window takes the whole width there: the background plaque goes under it. */
+  .cap {
+    top: 52px;
+    padding-block: 6px;
+  }
+}
 .lp-card {
   padding: 20px 22px;
   scroll-margin-top: 64px;
