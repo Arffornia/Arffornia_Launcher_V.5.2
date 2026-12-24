@@ -1,0 +1,114 @@
+/*
+    Colours of the launcher's own parts that depend on the theme. The shared palette is site/theme.css, a copy of the
+    website's (tools/sync-site-theme.sh). No other launcher stylesheet may hold a [data-theme] colour rule
+    (test/unit/themeTokens.test.js).
+*/
+:root,
+[data-theme='dark'] {
+  --lf-glass: rgba(31, 23, 34, 0.58);
+  --lf-glass2: rgba(53, 41, 57, 0.55);
+  --lf-shade:
+    linear-gradient(
+      90deg,
+      rgba(22, 16, 23, 0.7) 0%,
+      rgba(22, 16, 23, 0.5) 22%,
+      rgba(22, 16, 23, 0) 40%,
+      rgba(22, 16, 23, 0) 70%,
+      rgba(22, 16, 23, 0.4) 100%
+    ),
+    linear-gradient(0deg, rgba(22, 16, 23, 0.7) 0%, transparent 22%),
+    linear-gradient(180deg, rgba(22, 16, 23, 0.5) 0%, transparent 14%);
+  --lf-more: transparent; /* paper under the links written over the scene */
+  --lf-veil: rgba(22, 16, 23, 0.5);
+  --lf-rail: none;
+  --lf-plate: color-mix(in srgb, var(--arf-color-plum-950) 90%, transparent);
+  --lf-nav-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 10px 26px rgba(0, 0, 0, 0.45);
+  --lf-plate-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13), 0 8px 22px rgba(0, 0, 0, 0.4);
+  --lf-tile: var(--arf-color-plum-850);
+  --lf-hover: rgba(255, 255, 255, 0.09);
+  --lf-title-shadow: drop-shadow(
+    0 0 20px color-mix(in srgb, var(--arf-color-brand-orange) 32%, transparent)
+  );
+  --lf-thumb-foot: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  --lf-splash: #ffff55;
+  --lf-splash-shadow: 2px 2px 0 #3f3f15, 0 0 12px rgba(22, 16, 23, 0.7);
+  --lf-splash-paper: none; /* by day the line is written on a strip of paper: the scene behind is both light and dark */
+  --lf-splash-paper-edge: none;
+  --lf-title: var(--ui-num);
+  --lf-panel: #160020d1;
+  --lf-panel-text: #fff;
+  --lf-arrow: white;
+  --lf-body-fade: linear-gradient(
+    180deg,
+    rgba(22, 16, 23, 0) 0,
+    rgba(22, 16, 23, 0.28) 200px,
+    rgba(22, 16, 23, 0.42) 100%
+  );
+  --lf-price: var(--ui-orange2);
+  --lf-cap: color-mix(in srgb, var(--arf-color-plum-950) 78%, transparent);
+  --lf-cap-text: #f3eaf0;
+  --lf-cap-by: var(--arf-color-brand-orange);
+  --lf-cap-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 3px 0 0 var(--arf-color-brand-orange),
+    0 8px 22px rgba(0, 0, 0, 0.35);
+  --lf-cap-pin: rgba(255, 255, 255, 0.1);
+  --lf-cap-pin-hover: rgba(255, 255, 255, 0.18);
+  --lf-graph: color-mix(in srgb, var(--ui-bg) 90%, transparent);
+  --lf-tip: linear-gradient(180deg, #2c2130, #1f1722);
+  --lf-tip-shadow: inset 0 0 0 1px rgba(255, 154, 60, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
+  --lf-drop: rgba(0, 0, 0, 0.35);
+  --lf-drop-deep: rgba(0, 0, 0, 0.4);
+}
+
+[data-theme='light'] {
+  --lf-glass: rgba(255, 252, 246, 0.86);
+  --lf-glass2: rgba(246, 235, 217, 0.9);
+  --lf-shade:
+    linear-gradient(
+      90deg,
+      rgba(240, 228, 208, 0.97) 0%,
+      rgba(240, 228, 208, 0.95) max(36%, 470px),
+      rgba(240, 228, 208, 0) max(58%, 700px)
+    ),
+    linear-gradient(0deg, rgba(240, 228, 208, 0.85) 0%, rgba(240, 228, 208, 0) 22%);
+  --lf-more: rgba(255, 252, 246, 0.92);
+  --lf-veil: rgba(240, 228, 208, 0.8);
+  --lf-rail: linear-gradient(90deg, rgba(255, 252, 246, 0.75), rgba(255, 252, 246, 0));
+  --lf-plate: rgba(255, 252, 246, 0.95);
+  --lf-nav-shadow:
+    inset 0 0 0 1px var(--ui-b1), 0 1px 2px rgba(92, 52, 18, 0.2),
+    0 10px 22px -4px rgba(92, 52, 18, 0.3);
+  --lf-plate-shadow:
+    inset 0 0 0 1px var(--ui-b1), 0 1px 2px rgba(92, 52, 18, 0.18),
+    0 8px 18px -4px rgba(92, 52, 18, 0.26);
+  --lf-tile: var(--ui-s3);
+  --lf-hover: rgba(96, 60, 28, 0.1);
+  --lf-title-shadow: none;
+  --lf-thumb-foot: linear-gradient(transparent, rgba(48, 29, 14, 0.84) 45%);
+  --lf-splash: #9c3a00;
+  --lf-splash-shadow: none;
+  --lf-splash-paper: #fff1d2;
+  --lf-splash-paper-edge: 0 0 0 4px #fff1d2, 0 3px 8px 4px rgba(92, 52, 18, 0.3);
+  --lf-title: linear-gradient(180deg, #c94c00, #a13d08);
+  --lf-panel: var(--ui-s1);
+  --lf-panel-text: var(--ui-text);
+  --lf-arrow: var(--ui-text);
+  --lf-body-fade: linear-gradient(
+    180deg,
+    rgba(240, 228, 208, 0) 0,
+    rgba(240, 228, 208, 0.82) 200px,
+    rgba(240, 228, 208, 0.9) 100%
+  );
+  --lf-price: var(--ui-accent);
+  --lf-cap: rgba(255, 252, 246, 0.95);
+  --lf-cap-text: var(--ui-text);
+  --lf-cap-by: var(--ui-accent);
+  --lf-cap-shadow: var(--lf-plate-shadow);
+  --lf-cap-pin: rgba(96, 60, 28, 0.1);
+  --lf-cap-pin-hover: rgba(96, 60, 28, 0.18);
+  --lf-graph: color-mix(in srgb, var(--ui-s1) 93%, transparent);
+  --lf-tip: #fffcf6;
+  --lf-tip-shadow: inset 0 0 0 1px rgba(161, 61, 8, 0.4), 0 8px 20px rgba(92, 52, 18, 0.24);
+  --lf-drop: rgba(92, 52, 18, 0.26);
+  --lf-drop-deep: rgba(92, 52, 18, 0.3);
+}

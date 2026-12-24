@@ -307,7 +307,7 @@
   background: color-mix(in srgb, var(--ui-s1) 94%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--ui-b2),
-    0 18px 40px rgba(0, 0, 0, 0.35);
+    0 18px 40px var(--lf-drop);
   clip-path: var(--ui-chamfer);
   backdrop-filter: blur(12px);
   transform: translateX(calc(100% + 24px));
@@ -431,7 +431,7 @@
   --pg-display: var(--ui-display);
   --pg-body: var(--ui-body);
   --pg-bg: transparent;
-  --pg-canvas: color-mix(in srgb, var(--ui-bg) 90%, transparent);
+  --pg-canvas: var(--lf-graph);
   --pg-surface: var(--ui-s1);
   --pg-raised: var(--ui-s2);
   --pg-line-soft: var(--ui-b1);
@@ -443,9 +443,6 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   font-family: var(--ui-body);
-}
-.lst .arf-pg[data-theme='light'] {
-  --pg-canvas: color-mix(in srgb, var(--ui-s1) 93%, transparent);
 }
 .lst .arf-pg__top,
 .lst .arf-pg__tool--theme {
@@ -544,7 +541,7 @@
   background: color-mix(in srgb, var(--ui-s1) 96%, transparent);
   box-shadow:
     inset 0 0 0 1px var(--ui-b2),
-    0 18px 40px rgba(0, 0, 0, 0.35);
+    0 18px 40px var(--lf-drop);
   clip-path: var(--ui-chamfer);
   scrollbar-width: thin;
 }
@@ -570,7 +567,7 @@
   border-radius: 0;
   box-shadow:
     inset 0 0 0 1px var(--ui-b2),
-    0 18px 40px rgba(0, 0, 0, 0.4);
+    0 18px 40px var(--lf-drop-deep);
   clip-path: var(--ui-chamfer);
 }
 .lst .arf-pg__result {

@@ -291,7 +291,7 @@ label.lp-row__txt {
   font: 600 12px var(--ui-display);
   color: #fff;
   text-align: left;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78));
+  background: var(--lf-thumb-foot);
 }
 .lp-bg i {
   position: absolute;
@@ -409,7 +409,7 @@ label.lp-row__txt {
 .lpf-skin--css {
   margin-bottom: 18px;
 }
-.lf .ui-dark .ui-btn--ghost {
+.lf .ui-scene .ui-btn--ghost {
   background: var(--ui-s2);
 }
 .lf .profile-badge-sum__foot a {

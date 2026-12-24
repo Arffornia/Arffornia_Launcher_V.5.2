@@ -6,7 +6,7 @@
     </div>
 
     <template v-else>
-      <section class="profile-banner ui-dark" aria-labelledby="profile-name" data-open>
+      <section class="profile-banner ui-scene" aria-labelledby="profile-name" data-open>
         <div class="profile-banner__skin">
           <canvas
             v-show="viewer3d"

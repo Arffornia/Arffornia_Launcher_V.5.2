@@ -176,7 +176,7 @@ onUnmounted(() => {
 .nav-button {
   background-color: var(--arf-bg);
   border: 2px solid var(--arf-accent);
-  color: white;
+  color: var(--lf-arrow);
   cursor: pointer;
   border-radius: 50%;
   width: 50px;
