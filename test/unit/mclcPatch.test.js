@@ -188,6 +188,27 @@ describe('asset verification', () => {
     expect(downloads).toEqual([sha1('aaa')])
   })
 
+  it('downloads a file once when several assets share it, as Minecraft sounds do', async () => {
+    seedIndex({ 'dig/cloth4.ogg': 'same', 'step/cloth4.ogg': 'same' })
+    handler = makeHandler()
+    handler.version = { assetIndex: { url: 'unused' } }
+    // Like a real download: the file is emptied, then filled a little later.
+    let delayMs = 5
+    handler.downloadAsync = vi.fn(async (url, directory, name) => {
+      const file = path.join(directory, name)
+      fs.mkdirSync(directory, { recursive: true })
+      fs.writeFileSync(file, '')
+      await new Promise((resolve) => setTimeout(resolve, (delayMs += 20)))
+      fs.writeFileSync(file, contents[name].slice(0, 2))
+      await new Promise((resolve) => setTimeout(resolve, delayMs))
+      fs.writeFileSync(file, contents[name])
+    })
+
+    await handler.getAssets()
+
+    expect(handler.downloadAsync).toHaveBeenCalledTimes(1)
+  })
+
   it('skips hashing on the next launch once the files were verified', async () => {
     seedIndex({ 'a.png': 'aaa' })
     placeObject('aaa')
