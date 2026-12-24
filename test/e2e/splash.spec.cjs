@@ -78,8 +78,8 @@ test('splash holds still pictures when the player asks for less motion', async (
   await splash.waitForFunction(() => document.querySelector('#scene img')?.naturalWidth > 0)
   await expect(splash.locator('video')).toHaveCount(0)
   await expect(splash.locator('.dyk .view img')).toHaveCount(3)
-  expect(await splash.locator('.dyk .view img').first().getAttribute('style')).not.toContain(
-    'scale'
-  )
+  const card = splash.locator('.dyk .view img').first()
+  await expect(card).toHaveAttribute('style', /opacity/)
+  await expect(card).not.toHaveAttribute('style', /scale/)
   expect(errors).toEqual([])
 })
