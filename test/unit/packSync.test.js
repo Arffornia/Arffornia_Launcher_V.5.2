@@ -225,6 +225,17 @@ describe('syncPack online', () => {
       expect(result.network.kind).toBe('unreachable')
     })
 
+    it('stops at the first file that timed out, it already waited for every try', async () => {
+      m.syncFailures.push(
+        Object.assign(new Error('timeout of 30000ms exceeded'), { code: 'ECONNABORTED' })
+      )
+
+      const result = await run()
+
+      expect(m.synced).toHaveLength(1)
+      expect(result.network.kind).toBe('timeout')
+    })
+
     it('goes on after a single file that failed', async () => {
       m.syncFailures.push(reset(), null, reset())
 

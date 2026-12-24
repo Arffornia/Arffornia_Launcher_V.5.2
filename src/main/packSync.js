@@ -119,9 +119,10 @@ function stopWhenNetworkIsDown() {
         if (status === 'downloaded') failuresInARow = 0
         return status
       } catch (error) {
-        const isNetworkFailure = describeNetworkError(error).kind !== null
-        failuresInARow = isNetworkFailure ? failuresInARow + 1 : 0
-        if (failuresInARow >= MAX_NETWORK_FAILURES_IN_A_ROW) downError = error
+        const { kind } = describeNetworkError(error)
+        failuresInARow = kind ? failuresInARow + 1 : 0
+        // A file that timed out already took 4 tries of 30 s.
+        if (kind === 'timeout' || failuresInARow >= MAX_NETWORK_FAILURES_IN_A_ROW) downError = error
         throw error
       }
     }
