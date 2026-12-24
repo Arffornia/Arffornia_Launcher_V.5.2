@@ -5,7 +5,7 @@
         <div class="ui-eyebrow">{{ t('home.hero.eyebrow') }}</div>
         <div class="lh-brand">
           <h1 class="lh-title">{{ t('home.hero.title') }}</h1>
-          <span v-if="splash" class="lh-splash" data-splash
+          <span v-if="splash && !serverClosed" class="lh-splash" data-splash
             ><span class="lh-splash__text">{{ splash }}</span></span
           >
         </div>
@@ -51,7 +51,9 @@ const splashes = ref(null)
 const splash = computed(() => {
   const lines = splashes.value
   if (!lines) return ''
-  return lines[locale.value] || lines.en || ''
+  const line = lines[locale.value] || lines.en || ''
+  // French puts a space before these signs: unbreakable, or a wrapped line could start with one.
+  return line.replace(/ (?=[!?:;»])/g, '\u00a0')
 })
 
 // The proxy draws a new MOTD entry on every ping, so each visit of Home gets its own line.
