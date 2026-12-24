@@ -430,7 +430,7 @@
       "milestones": "{done} / {total} objectifs",
       "left": "Encore {left} pour {pct} %, puis livre le module pour ouvrir l’étape {next}.",
       "met": "{pct} % atteints : livre le module pour ouvrir l’étape {next}.",
-      "module": "Module de l’étape {n}",
+      "module": "Module Noyau : ouvre l’étape {n}",
       "last": "Dernière étape"
     },
     "catalog": {
@@ -509,7 +509,7 @@
       "open_tree": "Ouvrir l’arbre",
       "targeted": "Ciblé",
       "stage": "Étape {number}",
-      "module": "Ascenseur spatial, étape {number}",
+      "module": "Module Noyau, étape {number}",
       "module_hint": "À livrer pour ouvrir l’étape suivante",
       "delivered": "{done} / {total} livrés",
       "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les objectifs sont faits.",
