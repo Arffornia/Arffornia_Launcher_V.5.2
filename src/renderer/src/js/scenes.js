@@ -6,6 +6,10 @@ import beehiveWebp from '../assets/hero/beehive.webp'
 import beehiveMp4 from '../assets/hero/beehive.mp4'
 import beehiveDayWebp from '../assets/hero/beehive-day.webp'
 import beehiveDayMp4 from '../assets/hero/beehive-day.mp4'
+import kilnWebp from '../assets/hero/kiln.webp'
+import kilnMp4 from '../assets/hero/kiln.mp4'
+import kilnDayWebp from '../assets/hero/kiln-day.webp'
+import kilnDayMp4 from '../assets/hero/kiln-day.mp4'
 import millWebp from '../assets/hero/bg-player1.webp'
 import workshopWebp from '../assets/hero/bg-player2.webp'
 
@@ -41,6 +45,19 @@ export const SCENES = [
       text: {
         en: 'A brick kiln shaped like a beehive, fed by robot arms and conveyor belts.',
         fr: 'Un four en briques en forme de ruche, alimenté par des bras robotisés et des tapis roulants.'
+      }
+    }
+  },
+  {
+    id: 'kiln',
+    pos: '76% 50%',
+    dark: { image: kilnWebp, video: kilnMp4 },
+    light: { image: kilnDayWebp, video: kilnDayMp4 },
+    caption: {
+      credit: ARFFORNIA_RENDER,
+      text: {
+        en: 'A rotary kiln and its robot arms: ore comes in on the belts, ingots leave for the chests.',
+        fr: 'Un four rotatif et ses bras robotisés : le minerai arrive par les tapis, les lingots repartent vers les coffres.'
       }
     }
   },

@@ -382,6 +382,7 @@
   "scenes": {
     "line": "Gear line",
     "beehive": "Beehive kiln",
+    "kiln": "Smelter line",
     "mill": "The windmill",
     "workshop": "Underground workshop"
   },

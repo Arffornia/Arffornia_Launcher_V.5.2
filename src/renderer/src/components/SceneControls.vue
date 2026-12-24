@@ -81,6 +81,7 @@ const swapping = ref(false)
 const names = computed(() => ({
   line: t('scenes.line'),
   beehive: t('scenes.beehive'),
+  kiln: t('scenes.kiln'),
   mill: t('scenes.mill'),
   workshop: t('scenes.workshop')
 }))
