@@ -18,6 +18,11 @@
   .lf .ui-sec-h {
     align-items: flex-start;
   }
+  /* The bar of the window takes the whole width there: the background plaque goes under it. */
+  .cap {
+    top: 52px;
+    padding-block: 6px;
+  }
 }
 .lp-card {
   padding: 20px 22px;

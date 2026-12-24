@@ -1368,13 +1368,6 @@ body {
     translate 0.25s,
     visibility 0s;
 }
-/* The bar of the window takes the whole width there: the plaque goes under it. */
-@media (max-width: 860px) {
-  .cap {
-    top: 52px;
-    padding-block: 6px;
-  }
-}
 [data-theme='light'] .cap {
   --cap-bg: rgba(255, 255, 255, 0.82);
   color: #2a1f2b;
