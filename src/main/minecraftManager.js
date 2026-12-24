@@ -10,6 +10,7 @@ import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions, isLowMemoryPc } from './memory'
 import { PACK_CACHE_FILE, syncPack } from './packSync'
+import { isProgramRunning } from './runningProgram'
 import { isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
@@ -159,8 +160,8 @@ export async function submitPendingCrash(comment) {
   return result.ok
 }
 
-async function installJava(onRetry) {
-  const nexusJava = new NexusJava(
+function createNexusJava() {
+  return new NexusJava(
     launcherSettings.JAVA_DIR,
     new JavaVersionInfo(
       launcherSettings.JAVA_VERSION,
@@ -172,6 +173,10 @@ async function installJava(onRetry) {
     handleJavaCallback,
     true
   )
+}
+
+async function installJava(onRetry) {
+  const nexusJava = createNexusJava()
   if (!nexusJava.isJavaInstalled()) {
     await withNetRetry(
       () => {
@@ -222,6 +227,9 @@ export const REINSTALLED_GAME_DIRS = Object.freeze(['versions', 'natives', 'forg
 export async function repairInstallation() {
   if (isGameRunning) return { ok: false, reason: 'game_running' }
   if (isRepairing) return { ok: false, reason: 'busy' }
+  if (isProgramRunning(createNexusJava().getJavaPath())) {
+    return { ok: false, reason: 'game_running' }
+  }
   isRepairing = true
   progressManager.reset()
   const onRetry = (info) => progressManager.setRetry(info)
@@ -298,6 +306,12 @@ export async function launchMC() {
     const launcher = new Client()
 
     const nexusJava = await installJava(onRetry)
+    if (isProgramRunning(nexusJava.getJavaPath())) {
+      logger.warn('Launch aborted: a game started by an earlier launcher is still running.')
+      addNotification('notifications.game_already_running', 'error')
+      resetLaunchState()
+      return
+    }
 
     const neoforgeInstallerPath = await downloadNeoforge(
       launcherSettings.GAME_DIR,

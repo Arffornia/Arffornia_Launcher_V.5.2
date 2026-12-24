@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
+  isJavaRunning: false,
   launchMSAuth: vi.fn(),
   launchResult: null,
   clients: [],
@@ -67,6 +68,7 @@ vi.mock('../../src/main/diskSpace', async (importOriginal) => ({
   ...(await importOriginal()),
   missingDiskGb: () => m.missingDiskGb
 }))
+vi.mock('../../src/main/runningProgram', () => ({ isProgramRunning: () => m.isJavaRunning }))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
   PACK_CACHE_FILE: '.arffornia/verified-pack.json'
@@ -111,6 +113,7 @@ beforeEach(async () => {
   m.launchResult = null
   m.launchErrors = []
   m.missingDiskGb = 0
+  m.isJavaRunning = false
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
   m.keepLauncherOpen = ''
@@ -198,6 +201,19 @@ describe('launchMC', () => {
     m.launchResult = { pid: 42 }
     await launchMC()
     expect(m.clients[0].opts.overrides.maxSockets).toBeGreaterThan(2)
+  })
+
+  it('does not start a second game when a reopened launcher finds one running', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+    m.isJavaRunning = true
+
+    await launchMC()
+
+    expect(m.clients.filter((client) => client.opts)).toEqual([])
+    expect(m.syncPack).not.toHaveBeenCalled()
+    expect(m.notifications.map((n) => n.message)).toEqual(['notifications.game_already_running'])
+    expect(runningStates()).toEqual([true, false])
   })
 
   it('resets the running state when MCLC returns null', async () => {
