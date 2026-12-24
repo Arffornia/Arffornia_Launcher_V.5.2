@@ -420,14 +420,14 @@
     "next": {
       "button": "Next up · {n}",
       "title": "What you can do now",
-      "text": "Available milestones. Pick one to fly to it.",
+      "text": "Available goals. Pick one to fly to it.",
       "close": "Close",
       "empty": "Nothing to unlock right now: deliver the module to open the next stage.",
       "stage": "Stage {n}"
     },
     "summary": {
       "stage": "Stage {n}",
-      "milestones": "{done} / {total} milestones",
+      "milestones": "{done} / {total} goals",
       "left": "{left} more for {pct} %, then deliver the module to open stage {next}.",
       "met": "{pct} % reached: deliver the module to open stage {next}.",
       "module": "Module for stage {n}",
@@ -463,7 +463,7 @@
       "team": "Team",
       "no_team": "Plays solo",
       "working_on": "Working on",
-      "nothing_targeted": "No milestone picked",
+      "nothing_targeted": "No goal picked",
       "joined": "Joined",
       "last_seen": "Last seen",
       "never_connected": "Not seen in game yet",
@@ -505,14 +505,14 @@
       "day": "{date}: {minutes} min"
     },
     "next": {
-      "title": "Next milestones",
+      "title": "Next goals",
       "open_tree": "Open the tree",
       "targeted": "Targeted",
       "stage": "Stage {number}",
       "module": "Space Elevator, stage {number}",
       "module_hint": "Deliver these to open the next stage",
       "delivered": "{done} / {total} delivered",
-      "none": "Nothing to show yet: the progression is not published or every milestone is done.",
+      "none": "Nothing to show yet: the progression is not published or every goal is done.",
       "hidden": "This progression is private."
     },
     "privacy": {
@@ -527,7 +527,7 @@
       "completed": "Completed {what}",
       "stage_opened": "Opened {what}",
       "stage": "stage {number}",
-      "none": "Nothing yet. Deliveries and milestones show up here."
+      "none": "Nothing yet. Deliveries and goals show up here."
     },
     "badges": {
       "summary_title": "Badges",

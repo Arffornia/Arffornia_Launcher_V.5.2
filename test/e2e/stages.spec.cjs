@@ -25,7 +25,7 @@ test('shows the whole tree signed out, then the player state once signed in', as
     await window.locator('.lst-sum--note').getByRole('button', { name: 'Sign in' }).click()
 
     await expect(window.locator('.lst-sum__line')).toContainText('Stage 1')
-    await expect(window.locator('.lst-sum__line')).toContainText('1 / 3 milestones')
+    await expect(window.locator('.lst-sum__line')).toContainText('1 / 3 goals')
     await expect(window.locator('.arf-pg__node.is-done')).toHaveCount(1)
     await shot(window, 'stages')
     expect(errors).toEqual([])
