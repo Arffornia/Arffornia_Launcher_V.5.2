@@ -10,7 +10,7 @@ const APP_DIR = path.resolve(__dirname, '../..')
 
 async function launchApp(workDir) {
   const app = await electron.launch({
-    args: ['--no-sandbox', APP_DIR],
+    args: ['--no-sandbox', `--user-data-dir=${path.join(workDir, 'electron')}`, APP_DIR],
     cwd: workDir,
     env: { ...process.env, XDG_DATA_HOME: workDir, LOCALAPPDATA: workDir, NODE_ENV: 'production' }
   })
