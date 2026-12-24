@@ -10,7 +10,7 @@
         :type="notif.type"
         :action="notif.action"
         :time="notif.time"
-        :countdown="notif.type !== 'error'"
+        :countdown="!notif.sticky"
         @close="notificationStore.removeNotification(notif.id)"
       />
     </TransitionGroup>

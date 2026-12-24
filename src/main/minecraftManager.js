@@ -206,7 +206,14 @@ function syncGamePack(onRetry) {
     callback: handleNexusModsCallback,
     logger,
     onRetry,
-    onFetched: () => progressManager.updateStep(StepName.FETCHING_MODS, 1)
+    onFetched: () => progressManager.updateStep(StepName.FETCHING_MODS, 1),
+    onPlayerModsRemoved: (fileNames) =>
+      addNotification(
+        'notifications.player_mods_removed',
+        'msg',
+        { files: fileNames.join(', ') },
+        { sticky: true }
+      )
   })
 }
 
