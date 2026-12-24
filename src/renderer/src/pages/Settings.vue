@@ -376,7 +376,7 @@ import { useUserStore } from '../stores/userStore'
 import { THEMES, useShellStore } from '../stores/shellStore'
 import { SCENES, sceneMedia } from '../js/scenes'
 import { ENVIRONMENTS, buildVersion, isBeta } from '../../../shared/channel'
-import { DEFAULT_RAM_GB, fromFlag, toFlag } from '../../../shared/defaults'
+import { COMFORTABLE_RAM_GB, DEFAULT_RAM_GB, fromFlag, toFlag } from '../../../shared/defaults'
 import { currentEnvironment } from '../js/environment'
 import logo from '@res/img/Crafting_Table.png'
 
@@ -403,9 +403,11 @@ const ramShare = computed(() =>
   totalRAM.value ? Math.min(100, Math.round((selectedRAM.value / totalRAM.value) * 100)) : 0
 )
 const ramHint = computed(() =>
-  totalRAM.value
-    ? t('settings.game.ram_hint_pc', { total: totalRAM.value, amount: recommendedRAM.value })
-    : t('settings.game.ram_hint', { amount: recommendedRAM.value })
+  maxRAM.value && maxRAM.value < COMFORTABLE_RAM_GB
+    ? t('settings.game.ram_hint_low', { total: totalRAM.value })
+    : totalRAM.value
+      ? t('settings.game.ram_hint_pc', { total: totalRAM.value, amount: recommendedRAM.value })
+      : t('settings.game.ram_hint', { amount: recommendedRAM.value })
 )
 const themeHint = computed(() =>
   shell.themePref === 'system'

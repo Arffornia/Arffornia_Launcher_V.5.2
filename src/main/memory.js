@@ -1,6 +1,6 @@
 // Java heap size for the game, from the player's "allocatedRam" setting (in GB).
 
-import { DEFAULT_RAM_GB } from '../shared/defaults'
+import { COMFORTABLE_RAM_GB, DEFAULT_RAM_GB } from '../shared/defaults'
 
 export { DEFAULT_RAM_GB }
 
@@ -19,6 +19,12 @@ export function maxAllocatableRamGb(totalGb) {
   const total = Number.isFinite(totalGb) ? Math.floor(totalGb) : 0
   return Math.max(MIN_RAM_GB, total - RESERVED_RAM_GB)
 }
+
+/**
+ * True when the PC itself is too small, whatever the player picks in Settings.
+ * @param {number} totalGb - total system memory in GB
+ */
+export const isLowMemoryPc = (totalGb) => maxAllocatableRamGb(totalGb) < COMFORTABLE_RAM_GB
 
 /**
  * MCLC `memory` option from the saved setting.
