@@ -2,7 +2,7 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { isDiskFull, missingDiskGb } from '../../src/main/diskSpace'
+import { fullInstallGb, isDiskFull, missingDiskGb } from '../../src/main/diskSpace'
 
 const GB = 1024 ** 3
 let dir
@@ -26,7 +26,20 @@ describe('missingDiskGb', () => {
     fs.mkdirSync(path.join(dir, 'mods'))
     fs.writeFileSync(path.join(dir, 'mods', 'a.jar'), Buffer.alloc(1024 ** 2))
 
-    expect(missingDiskGb([dir], { ...free(1), fullInstallGb: 1 + 1024 ** 2 / GB })).toBe(0)
+    expect(missingDiskGb([dir], { ...free(1), neededGb: 1 + 1024 ** 2 / GB })).toBe(0)
+  })
+
+  it('lets the small pack in where the full one does not fit', () => {
+    const missing = (pack) => missingDiskGb([dir], { ...free(2.5), neededGb: fullInstallGb(pack) })
+
+    expect([missing('demo-launcher'), missing('launcher')]).toEqual([0, 1])
+  })
+
+  it('counts a pack of unknown size as the biggest one', () => {
+    expect([fullInstallGb('next-launcher'), fullInstallGb(null)]).toEqual([
+      fullInstallGb('launcher'),
+      fullInstallGb('launcher')
+    ])
   })
 
   it('lets the install go on when the free space cannot be read', () => {

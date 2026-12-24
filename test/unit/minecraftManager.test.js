@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   nexusJavaInstalled: true,
   downloadAndExtract: vi.fn(),
   syncPack: vi.fn(),
+  peekPack: vi.fn(),
   sent: [],
   notifications: [],
   allocatedRam: '',
@@ -65,10 +66,11 @@ vi.mock('@arffornia/nexus_java', () => ({
 }))
 vi.mock('../../src/main/diskSpace', async (importOriginal) => ({
   ...(await importOriginal()),
-  missingDiskGb: () => m.missingDiskGb
+  missingDiskGb: (_dirs, { neededGb = 3 } = {}) => Math.max(0, Math.ceil(neededGb - m.freeGb))
 }))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
+  peekPack: m.peekPack,
   PACK_CACHE_FILE: '.arffornia/verified-pack.json'
 }))
 vi.mock('minecraft-launcher-core', async () => {
@@ -110,7 +112,8 @@ beforeEach(async () => {
   m.notifications.length = 0
   m.launchResult = null
   m.launchErrors = []
-  m.missingDiskGb = 0
+  m.freeGb = 100
+  m.peekPack.mockReset().mockResolvedValue('launcher')
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
   m.keepLauncherOpen = ''
@@ -270,7 +273,7 @@ describe('launchMC', () => {
     })
 
     it('says how much to free before downloading anything', async () => {
-      m.missingDiskGb = 2
+      m.freeGb = 1
 
       await launchMC()
 
@@ -279,6 +282,17 @@ describe('launchMC', () => {
       ])
       expect(m.downloadNeoforge).not.toHaveBeenCalled()
       expect(runningStates()).toEqual([true, false])
+    })
+
+    it('installs the small pack where the full one would not fit', async () => {
+      m.freeGb = 2.5
+      m.launchResult = { pid: 1 }
+      m.peekPack.mockResolvedValue('demo-launcher')
+
+      await launchMC()
+
+      expect(m.notifications).toEqual([])
+      expect(m.syncPack).toHaveBeenCalled()
     })
   })
 

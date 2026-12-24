@@ -2,8 +2,21 @@ import fs from 'fs'
 import path from 'path'
 
 const GB = 1024 ** 3
-/** Java, Minecraft and the pack take about 2.1 GB (measured 2026-12-24); the rest is for the first start and the world. */
-export const FULL_INSTALL_GB = 3
+// Java, Minecraft and the pack once installed, by pack folder of Provisioning (measured 2026-12-24).
+const INSTALLED_GB = { launcher: 2.1, 'demo-launcher': 1.3 }
+// For the first start and the world.
+const SPARE_GB = 0.9
+
+/**
+ * GB to have free for a whole install of `pack`; those of the biggest pack when it is not known.
+ * @param {string | null} [pack]
+ */
+export function fullInstallGb(pack = null) {
+  const installed = Object.hasOwn(INSTALLED_GB, pack)
+    ? INSTALLED_GB[pack]
+    : Math.max(...Object.values(INSTALLED_GB))
+  return installed + SPARE_GB
+}
 
 const DISK_FULL = /\b(ENOSPC|EDQUOT)\b/
 
@@ -41,12 +54,10 @@ function folderBytes(dir) {
  * GB the player has to free before an install can finish, 0 when there is enough room (or when the
  * free space cannot be read: the download then reports a full disk itself).
  * @param {string[]} dirs folders of the install, already downloaded files count as done
- * @param {{ statfs?: typeof fs.statfsSync, fullInstallGb?: number }} [options]
+ * @param {{ statfs?: typeof fs.statfsSync, neededGb?: number }} [options] `neededGb` for the whole
+ *   install, see fullInstallGb
  */
-export function missingDiskGb(
-  dirs,
-  { statfs = fs.statfsSync, fullInstallGb = FULL_INSTALL_GB } = {}
-) {
+export function missingDiskGb(dirs, { statfs = fs.statfsSync, neededGb = fullInstallGb() } = {}) {
   let freeBytes
   try {
     const { bavail, bsize } = statfs(dirs[0])
@@ -55,6 +66,6 @@ export function missingDiskGb(
     return 0
   }
   const installedBytes = dirs.reduce((sum, dir) => sum + folderBytes(dir), 0)
-  const missingBytes = fullInstallGb * GB - installedBytes - freeBytes
+  const missingBytes = neededGb * GB - installedBytes - freeBytes
   return missingBytes > 0 ? Math.ceil(missingBytes / GB) : 0
 }

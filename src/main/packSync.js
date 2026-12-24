@@ -158,6 +158,16 @@ function recordingNexusMods(gameDir, callback) {
   return { nexusMods, registered }
 }
 
+/**
+ * The pack this environment would install, asked once.
+ * @param {{ configUrl: string, environmentId: string }} options
+ * @returns {Promise<string | null>} null when it cannot be read: syncPack then reports the problem
+ */
+export async function peekPack({ configUrl, environmentId }) {
+  const retry = (url) => ({ url, delaysMs: [] })
+  return choosePack({ configUrl, environmentId, fetchText: fetchJsonText, retry }).catch(() => null)
+}
+
 async function fetchPackDocuments({ modListUrl, externalFilesUrl, retry }) {
   const modList = JSON.parse(await withNetRetry(() => fetchJsonText(modListUrl), retry(modListUrl)))
 

@@ -96,7 +96,7 @@ vi.mock('@arffornia/nexus_mods', () => {
   return { NexusMods, ModFile, getHashTypeFromStr: (s) => s.toUpperCase() }
 })
 
-const { syncPack, readPackCache } = await import('../../src/main/packSync')
+const { peekPack, syncPack, readPackCache } = await import('../../src/main/packSync')
 
 const CONFIG = 'https://test.arffornia.com/pack/config/'
 const PACKS = `${CONFIG}packs.json`
@@ -509,6 +509,16 @@ describe('syncPack with a pack choice', () => {
       'mods/arffornia.jar',
       'config/demo.toml'
     ])
+  })
+
+  it('tells which pack would be installed, or nothing when the choice cannot be read', async () => {
+    const peek = () => peekPack({ configUrl: CONFIG, environmentId: 'slot' })
+    choose({ slot: 'demo-launcher' })
+    const readable = await peek()
+    failTimes(PACKS, 1)
+    const unreachable = await peek()
+
+    expect([readable, unreachable]).toEqual(['demo-launcher', null])
   })
 
   it('installs the default pack when the choice does not name its environment', async () => {
