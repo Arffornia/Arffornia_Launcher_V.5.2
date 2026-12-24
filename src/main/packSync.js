@@ -3,8 +3,8 @@ import fs from 'fs'
 import path from 'path'
 import { NexusMods, ModFile, getHashTypeFromStr } from '@arffornia/nexus_mods'
 import { lockUrlFor, splitModList } from './modLock'
-import { choosePack, packUrls } from './packChoice'
 import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
+import { choosePack, packUrls } from './packChoice'
 
 // Pack sync for a launch: fetch the mod list, its lock and the external files index (each with
 // bounded retries), then download and verify every file with Nexus_Mods.
