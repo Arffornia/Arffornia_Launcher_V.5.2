@@ -236,6 +236,14 @@ describe('syncPack online', () => {
       expect(result.network.kind).toBe('timeout')
     })
 
+    it('stops at the first file when the disk is full', async () => {
+      m.syncFailures.push(Object.assign(new Error('ENOSPC: no space left'), { code: 'ENOSPC' }))
+
+      await run()
+
+      expect(m.synced).toHaveLength(1)
+    })
+
     it('goes on after a single file that failed', async () => {
       m.syncFailures.push(reset(), null, reset())
 
