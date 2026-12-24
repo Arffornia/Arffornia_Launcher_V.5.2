@@ -9,6 +9,8 @@ import { loadEnvironment } from './js/environment'
 import { vReveal } from './js/reveal'
 
 import './assets/tokens.css'
+import './assets/site/theme.css'
+import './assets/launcher-theme.css'
 import './assets/site/ui.css'
 import './assets/site/home.css'
 import './assets/site/profile.css'

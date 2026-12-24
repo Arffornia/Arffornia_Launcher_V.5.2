@@ -13,8 +13,8 @@ body {
 /* ---------- frame ---------- */
 .lf {
   --rail: 84px;
-  --glass: rgba(31, 23, 34, 0.58);
-  --glass2: rgba(53, 41, 57, 0.55);
+  --glass: var(--lf-glass);
+  --glass2: var(--lf-glass2);
   position: relative;
   width: 100%;
   height: 100vh;
@@ -23,10 +23,6 @@ body {
   color: var(--ui-text);
   font: 15px/1.6 var(--ui-body);
   isolation: isolate;
-}
-[data-theme='light'] .lf {
-  --glass: rgba(255, 250, 252, 0.62);
-  --glass2: rgba(239, 228, 234, 0.7);
 }
 .lf *,
 .lf *::before,
@@ -110,42 +106,16 @@ body {
 .lf-shade {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(22, 16, 23, 0.7) 0%,
-      rgba(22, 16, 23, 0.5) 22%,
-      rgba(22, 16, 23, 0) 40%,
-      rgba(22, 16, 23, 0) 70%,
-      rgba(22, 16, 23, 0.4) 100%
-    ),
-    linear-gradient(0deg, rgba(22, 16, 23, 0.7) 0%, transparent 22%),
-    linear-gradient(180deg, rgba(22, 16, 23, 0.5) 0%, transparent 14%);
+  background: var(--lf-shade);
   transition: opacity 0.4s;
-}
-[data-theme='light'] .lf-shade {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(245, 238, 241, 0.92) 0%,
-      rgba(245, 238, 241, 0.6) 22%,
-      rgba(245, 238, 241, 0) 40%,
-      rgba(245, 238, 241, 0) 70%,
-      rgba(245, 238, 241, 0.45) 100%
-    ),
-    linear-gradient(0deg, rgba(245, 238, 241, 0.8) 0%, transparent 22%),
-    linear-gradient(180deg, rgba(245, 238, 241, 0.5) 0%, transparent 14%);
 }
 .lf-shade::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(22, 16, 23, 0.5);
+  background: var(--lf-veil);
   opacity: 0;
   transition: opacity 0.3s;
-}
-[data-theme='light'] .lf-shade::after {
-  background: rgba(245, 238, 241, 0.55);
 }
 .lf[data-cur]:not([data-cur='home']) .lf-shade::after {
   opacity: 1;
@@ -164,9 +134,7 @@ body {
   align-items: center;
   padding: 16px 0 18px;
   -webkit-app-region: no-drag;
-}
-[data-theme='light'] .lf-rail {
-  background: linear-gradient(90deg, rgba(255, 250, 252, 0.7), rgba(255, 250, 252, 0.25));
+  background: var(--lf-rail);
 }
 .lf-tile--me {
   overflow: hidden;
@@ -185,16 +153,8 @@ body {
   gap: 6px;
   padding: 8px;
   border-radius: 15px;
-  background: color-mix(in srgb, var(--arf-color-plum-950) 90%, transparent);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
-    0 10px 26px rgba(0, 0, 0, 0.45);
-}
-[data-theme='light'] .lf-nav {
-  background: rgba(255, 250, 252, 0.92);
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 36, 58, 0.16),
-    0 8px 22px rgba(70, 36, 58, 0.18);
+  background: var(--lf-plate);
+  box-shadow: var(--lf-nav-shadow);
 }
 /* single buttons need no group plate */
 .lf-nav--bottom,
@@ -220,13 +180,10 @@ body {
   height: 52px;
   padding: 7px;
   border-radius: 10px;
-  background: var(--arf-color-plum-850);
+  background: var(--lf-tile);
   transition:
     background-color 0.2s ease,
     transform 0.12s ease;
-}
-[data-theme='light'] .lf-tile {
-  background: #efe4ea;
 }
 .lf-tile img,
 .lf-tile .px {
@@ -335,17 +292,9 @@ body {
   height: 38px;
   padding: 0 4px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--arf-color-plum-950) 90%, transparent);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
-    0 8px 22px rgba(0, 0, 0, 0.4);
+  background: var(--lf-plate);
+  box-shadow: var(--lf-plate-shadow);
   backdrop-filter: blur(8px);
-}
-[data-theme='light'] .lf-grp {
-  background: rgba(255, 250, 252, 0.92);
-  box-shadow:
-    inset 0 0 0 1px rgba(70, 36, 58, 0.16),
-    0 8px 22px rgba(70, 36, 58, 0.18);
 }
 .lf-grp__sep {
   width: 1px;
@@ -447,10 +396,7 @@ body {
   transition: background 0.15s;
 }
 .lf-link:hover {
-  background: rgba(255, 255, 255, 0.09);
-}
-[data-theme='light'] .lf-link:hover {
-  background: rgba(70, 36, 58, 0.08);
+  background: var(--lf-hover);
 }
 .lf-link img {
   width: 22px;
@@ -499,11 +445,8 @@ body {
   border-radius: 6px;
 }
 .lf-win:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--lf-hover);
   color: var(--ui-text);
-}
-[data-theme='light'] .lf-win:hover {
-  background: rgba(0, 0, 0, 0.08);
 }
 .lf-win--x:hover {
   background: #c42b1c;
@@ -654,14 +597,11 @@ body {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: var(--ui-num);
+  background: var(--lf-title);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--arf-color-brand-orange) 32%, transparent));
-}
-[data-theme='light'] .lh-title {
-  filter: drop-shadow(0 2px 0 rgba(255, 255, 255, 0.6));
+  filter: var(--lf-title-shadow);
 }
 
 /* Minecraft title-screen splash: the server MOTD line, pulsing. It hangs from the title's lower right
@@ -688,17 +628,11 @@ body {
   margin-top: 18%;
   rotate: 21deg;
   font: 700 16px/1.15 var(--ui-display);
-  color: #ffff55;
-  text-shadow:
-    2px 2px 0 #3f3f15,
-    0 0 12px rgba(22, 16, 23, 0.7);
+  color: var(--lf-splash);
+  text-shadow: var(--lf-splash-shadow);
+  background: var(--lf-splash-paper);
+  box-shadow: var(--lf-splash-paper-edge);
   animation: lh-splash-pulse 1s ease-in-out infinite alternate;
-}
-[data-theme='light'] .lh-splash__text {
-  color: #ffe23a;
-  text-shadow:
-    2px 2px 0 #3f3f15,
-    0 0 10px rgba(63, 50, 21, 0.55);
 }
 @keyframes lh-splash-pulse {
   to {
@@ -808,27 +742,18 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(22, 16, 23, 0) 0,
-    rgba(22, 16, 23, 0.28) 200px,
-    rgba(22, 16, 23, 0.42) 100%
-  );
+  background: var(--lf-body-fade);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px);
   mask-image: linear-gradient(180deg, transparent 0, #000 220px);
 }
-[data-theme='light'] .lh-body::before {
-  background: linear-gradient(
-    180deg,
-    rgba(245, 238, 241, 0) 0,
-    rgba(245, 238, 241, 0.35) 200px,
-    rgba(245, 238, 241, 0.5) 100%
-  );
-}
 .lh-body .ui-wrap {
   padding: 0 32px;
+}
+.lh-sec .ui-more {
+  background: var(--lf-more);
+  box-shadow: 0 0 0 6px var(--lf-more);
 }
 .lh-sec {
   padding: 8px 0 22px;
@@ -1083,10 +1008,7 @@ body {
 }
 .lh-item span {
   font: 700 16px var(--ui-display);
-  color: var(--ui-orange2);
-}
-[data-theme='light'] .lh-item span {
-  color: var(--ui-accent);
+  color: var(--lf-price);
 }
 .lh-item s {
   font-size: 12px;
@@ -1293,12 +1215,10 @@ body {
   left: 0;
   max-width: 280px;
   padding: 6px 12px 6px 14px;
-  background: linear-gradient(180deg, #2c2130, #1f1722);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 154, 60, 0.35),
-    0 8px 20px rgba(0, 0, 0, 0.4);
+  background: var(--lf-tip);
+  box-shadow: var(--lf-tip-shadow);
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-  color: #f2eaef;
+  color: var(--ui-text);
   font: 600 12.5px/1.35 var(--ui-display);
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -1334,17 +1254,10 @@ body {
 .lf-tip[hidden] {
   display: none;
 }
-[data-theme='light'] .lf-tip {
-  background: linear-gradient(180deg, #fffafc, #f3e9ee);
-  box-shadow:
-    inset 0 0 0 1px rgba(192, 80, 14, 0.35),
-    0 8px 20px rgba(70, 36, 58, 0.18);
-  color: #2a1d2c;
-}
 
 /* ---------- background caption (components/SceneCaption.vue): a museum plaque, top-left ---------- */
 .cap {
-  --cap-bg: color-mix(in srgb, var(--arf-color-plum-950) 78%, transparent);
+  --cap-bg: var(--lf-cap);
   position: absolute;
   z-index: 7;
   left: calc(var(--rail) + 20px);
@@ -1357,24 +1270,13 @@ body {
   padding: 12px 14px 12px 12px;
   border-radius: 12px;
   background: var(--cap-bg);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.13),
-    inset 3px 0 0 var(--arf-color-brand-orange),
-    0 8px 22px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--lf-cap-shadow);
   backdrop-filter: blur(8px);
-  color: #f3eaf0;
+  color: var(--lf-cap-text);
   transition:
     opacity 0.25s,
     translate 0.25s,
     visibility 0s;
-}
-[data-theme='light'] .cap {
-  --cap-bg: rgba(255, 255, 255, 0.82);
-  color: #2a1f2b;
-  box-shadow:
-    inset 0 0 0 1px rgba(42, 31, 43, 0.12),
-    inset 3px 0 0 var(--arf-color-brand-orange),
-    0 8px 22px rgba(42, 31, 43, 0.15);
 }
 .cap:not(.is-open) {
   align-items: center;
@@ -1422,7 +1324,7 @@ body {
 }
 .cap__by {
   font: 600 11.5px/1.3 var(--ui-display);
-  color: var(--arf-color-brand-orange);
+  color: var(--lf-cap-by);
 }
 .cap__text {
   margin: 4px 0 0;
@@ -1437,21 +1339,15 @@ body {
   margin-left: 2px;
   border: 0;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--lf-cap-pin);
   color: inherit;
   font: 700 12px/20px var(--ui-display);
   cursor: pointer;
 }
 .cap__pin:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--lf-cap-pin-hover);
 }
 .cap__pin:focus-visible {
   outline: 2px solid var(--arf-color-brand-orange);
   outline-offset: 2px;
-}
-[data-theme='light'] .cap__pin {
-  background: rgba(42, 31, 43, 0.08);
-}
-[data-theme='light'] .cap__pin:hover {
-  background: rgba(42, 31, 43, 0.14);
 }

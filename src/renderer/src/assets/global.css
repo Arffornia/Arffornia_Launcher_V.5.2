@@ -9,8 +9,8 @@
 }
 
 .panel-surface {
-  color: #fff;
-  background-color: #160020d1;
+  color: var(--lf-panel-text);
+  background-color: var(--lf-panel);
   border: 3px solid var(--arf-accent);
   border-radius: 10px;
 }

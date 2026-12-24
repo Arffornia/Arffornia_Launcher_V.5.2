@@ -6,6 +6,8 @@ change the website package, then sync.
 
 Source commit: 919f6414f856776284d9cda5891721eb5a4eb805
 
+The light palette of `style.css` is already the one of the warm paper theme, taken ahead of the next full sync.
+
 ```bash
 tools/sync-progression-graph.sh ../Arffornia_Website
 ```

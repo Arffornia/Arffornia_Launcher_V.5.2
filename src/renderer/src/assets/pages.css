@@ -396,7 +396,7 @@ label.lp-row__txt {
 .lpf-skin--css {
   margin-bottom: 18px;
 }
-.lf .ui-dark .ui-btn--ghost {
+.lf .ui-scene .ui-btn--ghost {
   background: var(--ui-s2);
 }
 .lf .profile-badge-sum__foot a {

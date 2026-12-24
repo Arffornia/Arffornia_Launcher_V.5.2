@@ -103,6 +103,9 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - The renderer imports `src/main/launcherSettings.js` directly (bundled twice).
 - `src/renderer/src/vendor/progression-graph/` is a copy of the website's progression viewer (Paliers
   page). Never edit it here: change Arffornia_Website, then `tools/sync-progression-graph.sh`.
+- Colours: `assets/site/` is a copy of the website's palette and styles (`tools/sync-site-theme.sh`, never edit it here);
+  the launcher's own theme colours are named in `assets/launcher-theme.css`. No other stylesheet holds a `[data-theme]`
+  colour. `test/e2e/contrast.spec.cjs` measures every page in both themes: add new pages to its list.
 - MCLC `debug` events contain the full launch command line.
 - The pack comes from `Arffornia_Provisioning`'s mutable `main` on raw.githubusercontent. `config/packs.json` there says which
   folder each environment installs (`launcher` = the full pack, `demo-launcher` = the small one); `src/main/packChoice.js` reads it
