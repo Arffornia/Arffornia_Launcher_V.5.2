@@ -183,8 +183,8 @@ function syncGamePack(onRetry) {
   progressManager.updateStep(StepName.FETCHING_MODS, 0.1)
   return syncPack({
     gameDir: launcherSettings.GAME_DIR,
-    modListUrl: launcherSettings.JSON_MOD_LIST_URL,
-    externalFilesUrl: launcherSettings.JSON_EXTERNAL_FILES_URL,
+    configUrl: launcherSettings.PACK_CONFIG_URL,
+    environmentId: launcherSettings.ENVIRONMENT.id,
     callback: handleNexusModsCallback,
     logger,
     onRetry,

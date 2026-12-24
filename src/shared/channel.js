@@ -8,7 +8,7 @@
 //                     `beta` pre-release, environment picker.
 // Pure module: imported by main and by the renderer, so no Node built-ins here.
 
-import { ARFFORNIA_API_ENDPOINT, JSON_EXTERNAL_FILES_URL, JSON_MOD_LIST_URL } from './endpoints'
+import { ARFFORNIA_API_ENDPOINT, PACK_CONFIG_URL } from './endpoints'
 
 export const BETA = 'beta'
 
@@ -38,13 +38,11 @@ export function isBeta(channel = buildChannel()) {
   return channel === BETA
 }
 
-const STAGING_PACK_URL = 'https://staging.arffornia.com/pack/config/launcher/'
-// The slot has its own pack-files, which swaps in the mod build of the PR holding the slot.
-const SLOT_PACK_URL = 'https://test.arffornia.com/pack/config/launcher/'
-
 /**
  * Game environments the beta can target (spec 016). Staging and Test slot share the staging website
- * and the test server, each with its own pack; in phase 3 a PR can take the test slot over.
+ * and the test server, each with its own pack files; the slot's swap in the mod build of the PR
+ * holding the slot. `packConfig` is the environment's Provisioning `config/` folder: its packs.json
+ * says which pack to install (src/main/packChoice.js).
  */
 export const ENVIRONMENTS = [
   {
@@ -52,8 +50,7 @@ export const ENVIRONMENTS = [
     enabled: true,
     website: 'https://arffornia.com',
     api: ARFFORNIA_API_ENDPOINT,
-    modList: JSON_MOD_LIST_URL,
-    externalFiles: JSON_EXTERNAL_FILES_URL,
+    packConfig: PACK_CONFIG_URL,
     server: 'arffornia.com:25565'
   },
   {
@@ -61,8 +58,7 @@ export const ENVIRONMENTS = [
     enabled: true,
     website: 'https://staging.arffornia.com',
     api: 'https://staging.arffornia.com/api/',
-    modList: `${STAGING_PACK_URL}modList.json`,
-    externalFiles: STAGING_PACK_URL,
+    packConfig: 'https://staging.arffornia.com/pack/config/',
     server: 'test.arffornia.com:25566'
   },
   {
@@ -70,8 +66,7 @@ export const ENVIRONMENTS = [
     enabled: true,
     website: 'https://staging.arffornia.com',
     api: 'https://staging.arffornia.com/api/',
-    modList: `${SLOT_PACK_URL}modList.json`,
-    externalFiles: SLOT_PACK_URL,
+    packConfig: 'https://test.arffornia.com/pack/config/',
     server: 'test.arffornia.com:25566'
   }
 ]

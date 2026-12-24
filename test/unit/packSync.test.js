@@ -82,7 +82,9 @@ vi.mock('@arffornia/nexus_mods', () => {
 
 const { syncPack, readPackCache } = await import('../../src/main/packSync')
 
-const BASE = 'https://test.arffornia.com/pack/config/launcher/'
+const CONFIG = 'https://test.arffornia.com/pack/config/'
+const PACKS = `${CONFIG}packs.json`
+const BASE = `${CONFIG}launcher/`
 const LIST = `${BASE}modList.json`
 const LOCK = `${BASE}modList.lock.json`
 const INDEX = `${BASE}index.json`
@@ -100,8 +102,8 @@ let gameDir
 const run = (extra = {}) =>
   syncPack({
     gameDir,
-    modListUrl: LIST,
-    externalFilesUrl: BASE,
+    configUrl: CONFIG,
+    environmentId: 'slot',
     logger,
     sleep: async () => {},
     ...extra
@@ -162,7 +164,7 @@ describe('syncPack online', () => {
     await run()
 
     // Assert
-    expect(readPackCache(gameDir, LIST).map((f) => f.path)).toEqual([
+    expect(readPackCache(gameDir, (url) => url === LIST).map((f) => f.path)).toEqual([
       'mods/ae2.jar',
       'mods/arffornia.jar',
       'config/a.toml'
@@ -213,7 +215,7 @@ describe('syncPack online', () => {
 
     // Assert
     expect(result).toEqual({ source: 'online', failures: [failure], network: null })
-    expect(readPackCache(gameDir, LIST)).toBeNull()
+    expect(readPackCache(gameDir, (url) => url === LIST)).toBeNull()
   })
 
   it('gives up on pack files after 4 tries and describes the network failure', async () => {
@@ -347,15 +349,39 @@ describe('syncPack with the verified pack cache', () => {
     expect(m.instances[0].files.map((f) => f.getFilePath())).toContain('config/a.toml')
   })
 
-  it('ignores a verified pack saved for another mod list', async () => {
+  it('ignores a verified pack saved for another environment', async () => {
     // Arrange
+    const other = 'https://staging.arffornia.com/pack/config/'
     await installOnce()
-    failTimes('https://staging.arffornia.com/modList.json', 4)
+    failTimes(`${other}packs.json`, 4)
 
     // Act
-    const error = await run({ modListUrl: 'https://staging.arffornia.com/modList.json' }).catch(
-      (e) => e
-    )
+    const error = await run({ configUrl: other }).catch((e) => e)
+
+    // Assert
+    expect(error.code).toBe('ENOTFOUND')
+  })
+
+  it('launches from the verified pack when the pack choice stays unreachable', async () => {
+    // Arrange
+    await installOnce()
+    failTimes(PACKS, 4)
+
+    // Act
+    const result = await run()
+
+    // Assert
+    expect(result.source).toBe('cache')
+  })
+
+  it('refuses the verified pack of the previous choice when the new pack is unreachable', async () => {
+    // Arrange
+    await installOnce()
+    m.responses.set(PACKS, JSON.stringify({ schema: 1, packs: { slot: 'demo-launcher' } }))
+    failTimes(`${CONFIG}demo-launcher/modList.json`, 4)
+
+    // Act
+    const error = await run().catch((e) => e)
 
     // Assert
     expect(error.code).toBe('ENOTFOUND')
@@ -382,9 +408,105 @@ describe('syncPack with the verified pack cache', () => {
     fs.writeFileSync(file, JSON.stringify(cache))
 
     // Act
-    const files = readPackCache(gameDir, LIST)
+    const files = readPackCache(gameDir, (url) => url === LIST)
 
     // Assert
     expect(files).toBeNull()
+  })
+})
+
+describe('syncPack with a pack choice', () => {
+  const DEMO = `${CONFIG}demo-launcher/`
+  const choose = (packs, schema = 1) => m.responses.set(PACKS, JSON.stringify({ schema, packs }))
+
+  function publishDemo() {
+    m.responses.set(
+      `${DEMO}modList.json`,
+      JSON.stringify({
+        mods: { curseforge: [], modrinth: [], 'github-releases': [{ assetName: 'arffornia.jar' }] }
+      })
+    )
+    m.responses.set(
+      `${DEMO}index.json`,
+      JSON.stringify({ files: [{ path: 'config/demo.toml', hash: SHA1 }] })
+    )
+  }
+
+  it('installs the pack published for its environment', async () => {
+    // Arrange
+    choose({ production: 'launcher', slot: 'demo-launcher' })
+    publishDemo()
+
+    // Act
+    await run()
+
+    // Assert
+    expect(m.instances[0].files.map((f) => f.getFilePath())).toEqual([
+      'mods/arffornia.jar',
+      'config/demo.toml'
+    ])
+  })
+
+  it('installs the default pack when the choice does not name its environment', async () => {
+    // Arrange
+    choose({ production: 'demo-launcher' })
+
+    // Act
+    await run()
+
+    // Assert
+    expect(m.requested).toContain(LIST)
+  })
+
+  it.each([
+    ['an unknown schema', { slot: 'launcher' }, 2],
+    ['a path instead of a folder name', { slot: '../../evil' }, 1],
+    ['a missing list', undefined, 1]
+  ])('installs nothing when the choice has %s', async (_, packs, schema) => {
+    // Arrange
+    choose(packs, schema)
+
+    // Act
+    const error = await run().catch((e) => e)
+
+    // Assert
+    expect(error).toBeInstanceOf(Error)
+    expect(m.instances).toHaveLength(0)
+  })
+
+  it('removes the files of the previous pack and keeps those of the player', async () => {
+    // Arrange
+    await run()
+    choose({ slot: 'demo-launcher' })
+    publishDemo()
+    fs.mkdirSync(path.join(gameDir, 'config'), { recursive: true })
+    for (const file of ['config/a.toml', 'config/demo.toml', 'options.txt']) {
+      fs.writeFileSync(path.join(gameDir, file), '')
+    }
+
+    // Act
+    await run()
+
+    // Assert
+    expect(fs.readdirSync(path.join(gameDir, 'config'))).toEqual(['demo.toml'])
+    expect(fs.existsSync(path.join(gameDir, 'options.txt'))).toBe(true)
+  })
+
+  it('keeps the files of the previous pack while the new one is incomplete', async () => {
+    // Arrange
+    await run()
+    choose({ slot: 'demo-launcher' })
+    publishDemo()
+    fs.mkdirSync(path.join(gameDir, 'config'), { recursive: true })
+    fs.writeFileSync(path.join(gameDir, 'config/a.toml'), '')
+    m.updateResults.push({
+      failures: [{ stage: 'download', name: 'mods/arffornia.jar', error: 'Hash mismatch for x' }]
+    })
+
+    // Act
+    await run()
+
+    // Assert
+    expect(fs.existsSync(path.join(gameDir, 'config/a.toml'))).toBe(true)
   })
 })

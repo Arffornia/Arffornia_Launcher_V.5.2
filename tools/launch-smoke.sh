@@ -5,7 +5,7 @@
 #   make smoke                      # fresh data root
 #   SMOKE_DNS_FAULT_MS=5000 SMOKE_ROOT=<root of a previous run> make smoke
 # Env: SMOKE_OUT (logs), SMOKE_ROOT (data root, reused to skip downloads), SMOKE_ENV,
-#      SMOKE_DNS_FAULT_MS, SMOKE_USE_DISPLAY=1 (use $DISPLAY instead of Xvfb).
+#      SMOKE_PACK_CONFIG_URL (another Provisioning config/ folder), SMOKE_DNS_FAULT_MS, SMOKE_USE_DISPLAY=1 (use $DISPLAY instead of Xvfb).
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
