@@ -109,6 +109,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   at every launch, so changing pack needs no launcher release. No file or no entry means `launcher`; an invalid file stops the launch.
 - After a clean sync, `packSync` deletes the files of the previous sync that the pack no longer has. Player files are never in that list.
 - The Nexus libraries come from the public npm registry, not from git.
+  `patches/@arffornia+nexus_java+1.0.5.patch` carries fixes from Nexus_Java (main and its PR #29) until 1.0.6 is
+  published: update the dependency, then delete the patch and `test/unit/nexusJavaPatch.test.js`.
 - Network calls of the launch go through `withNetRetry` (`src/main/netRetry.js`): 4 tries, ~10 s.
   Nexus_Mods' own retry skips `ENOTFOUND`, so `src/main/packSync.js` retries its failed files as
   a whole. After a clean sync, `packSync` saves the verified file list in
