@@ -42,6 +42,7 @@ import {
 const MCLC_MAX_SOCKETS = 16
 
 let isGameRunning = false
+let isGameStarting = false
 let isRepairing = false
 // The last crash, kept until the player sends or ignores it. Holds the launch's Minecraft token.
 let pendingCrash = null
@@ -49,15 +50,18 @@ let pendingCrash = null
 const JAVA_API_URL = 'https://api.azul.com/metadata/v1/zulu/packages/'
 const RETRY_ACTION = { action: 'retry_launch' }
 
-function updateGameState(isRunning) {
-  if (isGameRunning === isRunning) return
+/** @param {boolean} isRunning @param {boolean} [isStarting] true until the game itself starts */
+function updateGameState(isRunning, isStarting = false) {
+  if (isGameRunning === isRunning && isGameStarting === isStarting) return
 
   isGameRunning = isRunning
+  isGameStarting = isStarting
 
   const mainWindow = getMainWindow()
   if (mainWindow && mainWindow.webContents) {
     mainWindow.webContents.send('gameRunningState', {
-      isRunning
+      isRunning,
+      isStarting
     })
   }
 }
@@ -269,7 +273,7 @@ export async function launchMC() {
   }
 
   progressManager.reset()
-  updateGameState(true)
+  updateGameState(true, true)
 
   const onRetry = (info) => progressManager.setRetry(info)
   let splash = null
@@ -406,6 +410,7 @@ export async function launchMC() {
     // minutes on a first install and would otherwise eat the splash timeout.
     launcher.once('arguments', () => {
       gameSpawned = true
+      updateGameState(true)
       endMclcPhase()
       logger.info(`MCLC preparation before Java start: ${Date.now() - mclcStartedAt} ms`)
       splash = openLaunchSplash({

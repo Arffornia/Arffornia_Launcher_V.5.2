@@ -130,8 +130,11 @@ beforeEach(async () => {
   ;({ launchMC } = await import('../../src/main/minecraftManager'))
 })
 
+const gameStates = () => m.sent.filter((s) => s.channel === 'gameRunningState').map((s) => s.data)
 const runningStates = () =>
-  m.sent.filter((s) => s.channel === 'gameRunningState').map((s) => s.data.isRunning)
+  gameStates()
+    .map((s) => s.isRunning)
+    .filter((isRunning, i, all) => isRunning !== all[i - 1])
 
 describe('launchMC', () => {
   it('tells the game its version, for problem reports sent from inside the game', async () => {
@@ -301,6 +304,18 @@ describe('launchMC', () => {
 
     // Assert
     expect(m.splashOpenedBeforeSpawn).toBe(false)
+  })
+
+  it('says the game is only starting until Java is spawned', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+
+    await launchMC()
+
+    expect(gameStates()).toEqual([
+      { isRunning: true, isStarting: true },
+      { isRunning: true, isStarting: false }
+    ])
   })
 
   it('does not open the splash when MCLC cannot start the game', async () => {

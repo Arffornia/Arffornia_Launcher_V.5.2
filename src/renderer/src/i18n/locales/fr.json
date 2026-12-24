@@ -35,6 +35,7 @@
       "title": "Arffornia",
       "play": "Jouer",
       "closed": "Serveur fermé",
+      "starting": "Lancement",
       "running": "En jeu"
     },
     "news": {
@@ -108,9 +109,14 @@
   },
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
-    "launch_failed": "Impossible de lancer le jeu. Consultez les journaux pour plus de détails.",
-    "mod_sync_failed": "Impossible de télécharger {count} fichier(s) de mod. Vérifiez votre connexion et réessayez.",
-    "login_failed": "Échec de la connexion !",
+    "launch_failed": "Le jeu n'a pas pu démarrer. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "mod_sync_failed": "Impossible de télécharger {count} fichier(s) du jeu. Vérifie ta connexion, puis réessaie.",
+    "login_failed": "La connexion à ton compte n'a pas abouti. Réessaie dans un instant.",
+    "login_cancelled": "Connexion annulée. Clique sur Jouer pour te connecter.",
+    "login_expired": "Ta session a expiré. Clique sur Jouer pour te reconnecter.",
+    "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Clique sur Jouer pour choisir un autre compte.",
+    "login_no_xbox": "Ce compte Microsoft n'a pas encore de profil Xbox. Crée-le sur xbox.com, puis réessaie.",
+    "login_child": "Ce compte est un compte enfant : un adulte doit l'ajouter à son groupe familial Microsoft avant de jouer.",
     "update_downloaded": "Mise à jour {version} téléchargée !\nElle sera installée au prochain démarrage.",
     "update_downloaded_unknown": "Une mise à jour du launcher a été téléchargée !\nElle sera installée au prochain démarrage.",
     "shader_installed": "Shader installé avec succès !",

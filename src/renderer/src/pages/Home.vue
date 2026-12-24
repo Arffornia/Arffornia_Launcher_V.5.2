@@ -68,6 +68,7 @@ onMounted(async () => {
 const serverClosed = computed(() => server.state === 'closed')
 const playDisabled = computed(() => shell.gameRunning || serverClosed.value)
 const playLabel = computed(() => {
+  if (shell.gameStarting) return t('home.hero.starting')
   if (shell.gameRunning) return t('home.hero.running')
   if (serverClosed.value) return t('home.hero.closed')
   return t('home.hero.play')

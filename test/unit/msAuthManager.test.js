@@ -1,3 +1,4 @@
+import { EventEmitter } from 'events'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -9,10 +10,15 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('msmc', () => ({
   Auth: vi.fn(function () {
+    mocks.auth.createLink = () => 'https://login.live.com/oauth20_authorize.srf?mkt=en-US'
     return mocks.auth
   })
 }))
-vi.mock('electron', () => ({ app: { getLocale: () => 'en-US' } }))
+vi.mock('electron', async () => {
+  const { EventEmitter: Emitter } = await import('events')
+  mocks.app = Object.assign(new Emitter(), { getLocale: () => 'en-US' })
+  return { app: mocks.app }
+})
 vi.mock('../../src/main/index.js', () => ({
   logger: mocks.logger,
   addNotification: mocks.addNotification
@@ -67,6 +73,18 @@ describe('launchMSAuth', () => {
     await launchMSAuth(true)
 
     expect(currentUser.getName()).toBe('Alex')
+  })
+
+  it.each([
+    ['fr', 'fr-FR'],
+    ['en', 'en-US']
+  ])('asks Microsoft for its page in the launcher language (%s)', async (lang, market) => {
+    currentUser.setLang(lang)
+    mocks.auth.launch.mockResolvedValue(xboxManager('Alex'))
+
+    await launchMSAuth(true)
+
+    expect(mocks.auth.createLink()).toContain(`mkt=${market}`)
   })
 
   it('notifies the user and stays logged out when the refresh fails', async () => {
@@ -135,6 +153,89 @@ describe('launchMSAuth on a flaky network', () => {
     expect(error.code).toBe('ENOTFOUND')
     expect(mocks.addNotification).not.toHaveBeenCalled()
     expect(mocks.store.get('refreshToken')).toBe('old')
+  })
+})
+
+describe('launchMSAuth when the player cannot sign in', () => {
+  const microsoftWindow = () =>
+    Object.assign(new EventEmitter(), {
+      webContents: new EventEmitter(),
+      focus: vi.fn(),
+      close: vi.fn()
+    })
+
+  it.each([
+    ['error.gui.closed', 'login_cancelled', 'msg'],
+    [{ ts: 'error.auth.minecraft.profile' }, 'login_no_minecraft', 'error'],
+    [{ ts: 'error.auth.xsts.userNotFound' }, 'login_no_xbox', 'error'],
+    [{ ts: 'error.auth.xsts.child' }, 'login_child', 'error'],
+    [{ ts: 'error.auth.xsts.bannedCountry' }, 'login_failed', 'error']
+  ])('explains %j with %s', async (failure, key, type) => {
+    mocks.auth.launch.mockRejectedValue(failure)
+
+    await launchMSAuth(true)
+
+    expect(mocks.addNotification.mock.calls).toEqual([[`notifications.${key}`, type]])
+  })
+
+  it('forgets an account without Minecraft so that the next click can pick another one', async () => {
+    const noLicence = xboxManager('Steve')
+    noLicence.getMinecraft = async () => {
+      throw { ts: 'error.auth.minecraft.profile', response: { status: 404 } }
+    }
+    mocks.auth.launch.mockResolvedValue(noLicence)
+
+    await launchMSAuth(true)
+
+    expect(mocks.store.has('refreshToken')).toBe(false)
+  })
+
+  it('opens the Microsoft window when the saved session has expired', async () => {
+    mocks.store.set('refreshToken', 'expired')
+    mocks.auth.refresh.mockRejectedValue({ ts: 'error.auth.microsoft', response: { status: 400 } })
+    mocks.auth.launch.mockResolvedValue(xboxManager('Alex'))
+
+    const result = await launchMSAuth(true)
+
+    expect(result.name).toBe('Alex')
+    expect(mocks.addNotification).not.toHaveBeenCalled()
+  })
+
+  it('brings the open Microsoft window to the front on a second click', async () => {
+    const window = microsoftWindow()
+    let finish
+    mocks.auth.launch.mockImplementation(() => {
+      mocks.app.emit('browser-window-created', {}, window)
+      return new Promise((resolve) => (finish = resolve))
+    })
+
+    const first = launchMSAuth(true)
+    await vi.waitFor(() => expect(finish).toBeDefined())
+    const second = launchMSAuth(true)
+    finish(xboxManager('Alex'))
+    await Promise.all([first, second])
+
+    expect(mocks.auth.launch).toHaveBeenCalledTimes(1)
+    expect(window.focus).toHaveBeenCalled()
+  })
+
+  it('reports a network problem when the Microsoft page cannot load', async () => {
+    const window = microsoftWindow()
+    mocks.auth.launch.mockImplementation(() => {
+      mocks.app.emit('browser-window-created', {}, window)
+      return new Promise((_resolve, reject) => {
+        window.close.mockImplementation(() => reject('error.gui.closed'))
+        window.webContents.emit('did-fail-load', {}, -106, 'ERR_INTERNET_DISCONNECTED', '', true)
+      })
+    })
+
+    await launchMSAuth(true)
+
+    expect(mocks.addNotification).toHaveBeenCalledWith(
+      expect.stringMatching(/^notifications\.network_/),
+      'error',
+      { host: 'login.live.com' }
+    )
   })
 })
 
