@@ -290,6 +290,7 @@ export async function launchMC() {
         await saver.load('allocatedRam'),
         os.totalmem() / 1024 / 1024 / 1024
       ),
+      customArgs: [`-Darffornia.launcher.version=${launcherVersion() ?? ''}`],
       overrides: {
         detached: true,
         maxSockets: MCLC_MAX_SOCKETS
