@@ -315,6 +315,20 @@ describe('launchMC', () => {
     expect(m.openLaunchSplash).not.toHaveBeenCalled()
   })
 
+  it.each([
+    [4, ['notifications.low_memory']],
+    [7.8, []]
+  ])('warns before the launch only when the PC is small (%d GB)', async (totalGb, expected) => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+    m.totalGb = totalGb
+
+    await launchMC()
+
+    expect(m.notifications.map((n) => n.message)).toEqual(expected)
+    expect(runningStates()[0]).toBe(true)
+  })
+
   it('does not open the splash when login fails', async () => {
     // Arrange
     m.launchMSAuth.mockResolvedValue(null)

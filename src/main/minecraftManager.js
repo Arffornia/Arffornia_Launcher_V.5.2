@@ -8,7 +8,7 @@ import { getArchType, getOsType } from './utils'
 import { addNotification, logger, getMainWindow } from '.'
 import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
-import { computeMemoryOptions } from './memory'
+import { computeMemoryOptions, isLowMemoryPc } from './memory'
 import { PACK_CACHE_FILE, syncPack } from './packSync'
 import { isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
@@ -302,6 +302,11 @@ export async function launchMC() {
       { onRetry }
     )
 
+    const totalRamGb = os.totalmem() / 1024 / 1024 / 1024
+    if (isLowMemoryPc(totalRamGb)) {
+      addNotification('notifications.low_memory', 'msg', { total: Math.round(totalRamGb) })
+    }
+
     let opts = {
       clientPackage: null,
       authorization: authToken,
@@ -312,10 +317,7 @@ export async function launchMC() {
         type: launcherSettings.GAME_VERSION_TYPE
       },
       forge: neoforgeInstallerPath,
-      memory: computeMemoryOptions(
-        await saver.load('allocatedRam'),
-        os.totalmem() / 1024 / 1024 / 1024
-      ),
+      memory: computeMemoryOptions(await saver.load('allocatedRam'), totalRamGb),
       customArgs: [`-Darffornia.launcher.version=${launcherVersion() ?? ''}`],
       overrides: {
         detached: true,

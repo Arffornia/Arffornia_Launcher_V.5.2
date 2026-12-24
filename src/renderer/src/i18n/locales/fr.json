@@ -133,6 +133,7 @@
     "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
     "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
     "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
+    "low_memory": "Ton PC a {total} Go de mémoire : le jeu risque d'être lent. Ferme tes autres programmes.",
     "repair_running": "Une réparation est en cours : attends la fin avant de jouer.",
     "repair_game_running": "Ferme le jeu avant de réparer l'installation."
   },
@@ -168,6 +169,7 @@
       "ram_recommended": "{amount} Go (recommandé)",
       "ram_hint": "{amount} Go conviennent à la plupart des PC.",
       "ram_hint_pc": "Ton PC a {total} Go. {amount} Go conviennent à la plupart des PC.",
+      "ram_hint_low": "Ton PC a {total} Go : c'est peu pour ce jeu. Ferme tes autres programmes avant de jouer.",
       "ram_share": "{used} Go sur {total} Go pour le jeu",
       "keep_open": "Garder le launcher ouvert pendant le jeu",
       "keep_open_on": "Le launcher reste ouvert à côté du jeu.",
