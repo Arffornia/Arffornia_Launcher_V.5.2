@@ -13,7 +13,7 @@
     "profile_title": "Ton profil",
     "login": "Se connecter",
     "home": "Accueil",
-    "stages": "Paliers",
+    "stages": "Étapes",
     "notifications": "Notifications",
     "shaders": "Shaders",
     "settings": "Réglages",
@@ -25,7 +25,7 @@
     "players": "{online} / {max}",
     "of_max": " / {max}",
     "closed": "Fermé",
-    "title_open": "Serveur ouvert : {online} / {max} joueurs",
+    "title_open": "Serveur ouvert : {online} / {max} joueurs",
     "title_closed": "Serveur fermé",
     "title_unknown": "État du serveur indisponible"
   },
@@ -39,10 +39,10 @@
       "running": "En jeu"
     },
     "news": {
-      "eyebrow": "News",
+      "eyebrow": "Actualités",
       "title": "Quoi de neuf sur le serveur",
-      "more": "Toutes les news →",
-      "empty": "Aucune news à afficher pour le moment."
+      "more": "Toutes les actualités →",
+      "empty": "Aucune actualité à afficher pour le moment."
     },
     "shop": {
       "eyebrow": "Boutique",
@@ -108,7 +108,7 @@
     }
   },
   "notifications": {
-    "game_already_running": "Le jeu est déjà lancé !",
+    "game_already_running": "Le jeu est déjà lancé !",
     "launch_failed": "Le jeu n'a pas pu démarrer. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
     "mod_sync_failed": "Impossible de télécharger {count} fichier(s) du jeu. Vérifie ta connexion, puis réessaie.",
     "login_failed": "La connexion à ton compte n'a pas abouti. Réessaie dans un instant.",
@@ -116,15 +116,15 @@
     "login_expired": "Ta session a expiré. Clique sur Jouer pour te reconnecter.",
     "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Clique sur Jouer pour choisir un autre compte.",
     "login_no_xbox": "Ce compte Microsoft n'a pas encore de profil Xbox. Crée-le sur xbox.com, puis réessaie.",
-    "login_child": "Ce compte est un compte enfant : un adulte doit l'ajouter à son groupe familial Microsoft avant de jouer.",
-    "update_downloaded": "Mise à jour {version} téléchargée !\nElle sera installée au prochain démarrage.",
-    "update_downloaded_unknown": "Une mise à jour du launcher a été téléchargée !\nElle sera installée au prochain démarrage.",
-    "shader_installed": "Shader installé avec succès !",
-    "shader_install_failed": "Échec de l'installation du shader : {error}",
-    "shader_updated": "Shader mis à jour vers {file} !",
-    "shader_update_failed": "Échec de la mise à jour du shader : {error}",
+    "login_child": "Ce compte est un compte enfant : un adulte doit l'ajouter à son groupe familial Microsoft avant de jouer.",
+    "update_downloaded": "Mise à jour {version} téléchargée !\nElle sera installée au prochain démarrage.",
+    "update_downloaded_unknown": "Une mise à jour du launcher a été téléchargée !\nElle sera installée au prochain démarrage.",
+    "shader_installed": "Shader installé avec succès !",
+    "shader_install_failed": "Échec de l'installation du shader : {error}",
+    "shader_updated": "Shader mis à jour vers {file} !",
+    "shader_update_failed": "Échec de la mise à jour du shader : {error}",
     "shaders_disabled": "Shaders désactivés.",
-    "shader_activated": "Shader activé !",
+    "shader_activated": "Shader activé !",
     "shader_activate_failed": "Impossible de changer le shader actif.",
     "shader_uninstalled": "Shader désinstallé.",
     "shader_uninstall_failed": "Impossible de désinstaller le shader.",
@@ -132,27 +132,27 @@
     "network_timeout": "{host} met trop de temps à répondre. Vérifie ta connexion, puis réessaie.",
     "network_server_error": "{host} rencontre un problème pour le moment. Réessaie dans quelques minutes.",
     "network_failed_unknown_host": "La connexion a été coupée pendant le téléchargement des fichiers du jeu. Vérifie ta connexion, puis réessaie.",
-    "player_mods_removed": "Retiré du dossier des mods, car absent du pack d'Arffornia : {files}. Le serveur demande les mêmes mods à tout le monde.",
-    "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue.",
+    "player_mods_removed": "Retiré du dossier des mods, car absent du pack d'Arffornia : {files}. Le serveur demande les mêmes mods à tout le monde.",
+    "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue.",
     "game_stopped_for_memory": "Le système a arrêté le jeu, sans doute parce que ton PC n'avait plus assez de mémoire. Ferme tes autres programmes, puis relance. Si cela recommence, baisse la mémoire du jeu dans les Réglages ({amount} Go en ce moment).",
     "game_stopped_for_memory_low": "Le système a arrêté le jeu, sans doute parce que ton PC n'avait plus assez de mémoire. Ferme tes autres programmes, surtout le navigateur, puis relance.",
-    "crash_report_sent": "Rapport de plantage envoyé. Merci, l’équipe va regarder !",
+    "crash_report_sent": "Rapport de plantage envoyé. Merci, l’équipe va regarder !",
     "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
     "disk_space_low": "Il manque de la place sur le disque pour installer le jeu. Libère environ {size} Go, puis réessaie.",
-    "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
+    "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
     "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
     "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
-    "low_memory": "Ton PC a {total} Go de mémoire : le jeu risque d'être lent. Ferme tes autres programmes.",
-    "repair_running": "Une réparation est en cours : attends la fin avant de jouer.",
+    "low_memory": "Ton PC a {total} Go de mémoire : le jeu risque d'être lent. Ferme tes autres programmes.",
+    "repair_running": "Une réparation est en cours : attends la fin avant de jouer.",
     "repair_game_running": "Ferme le jeu avant de réparer l'installation."
   },
   "progress": {
-    "status": "{label} - {percent} %",
+    "status": "{label} - {percent} %",
     "count": {
       "mods": "Mods, {index} sur {total}",
       "files": "Réglages du pack, {index} sur {total}"
     },
-    "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
+    "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
     "retrying_unknown_host": "Souci réseau, nouvel essai ({attempt}/{max})...",
     "steps": {
       "IDLE": "Inactif",
@@ -181,7 +181,7 @@
       "ram_recommended": "{amount} Go (recommandé)",
       "ram_hint": "{amount} Go conviennent à la plupart des PC.",
       "ram_hint_pc": "Ton PC a {total} Go. {amount} Go conviennent à la plupart des PC.",
-      "ram_hint_low": "Ton PC a {total} Go : c'est peu pour ce jeu. Ferme tes autres programmes avant de jouer.",
+      "ram_hint_low": "Ton PC a {total} Go : c'est peu pour ce jeu. Ferme tes autres programmes avant de jouer.",
       "ram_share": "{used} Go sur {total} Go pour le jeu",
       "keep_open": "Garder le launcher ouvert pendant le jeu",
       "keep_open_on": "Le launcher reste ouvert à côté du jeu.",
@@ -193,7 +193,7 @@
       "language_hint": "La langue du launcher et de l'écran de chargement du jeu.",
       "theme": "Thème",
       "theme_hint": "Sombre ou clair, pour tout le launcher.",
-      "theme_system_hint": "Suit le réglage de ton ordinateur (en ce moment : {current}).",
+      "theme_system_hint": "Suit le réglage de ton ordinateur (en ce moment : {current}).",
       "themes": {
         "dark": "Sombre",
         "light": "Clair",
@@ -201,7 +201,7 @@
       },
       "animations": "Animations",
       "animations_on": "Fonds animés, transitions et effets au survol.",
-      "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
+      "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
     },
     "background": {
       "title": "Fond d'écran",
@@ -230,17 +230,17 @@
       "shaders_dir_hint": "Pour ajouter un pack de shaders à la main.",
       "open": "Ouvrir",
       "crash_hint": "Si le jeu plante, le launcher te propose d'envoyer le rapport à l'équipe.",
-      "logs_dir": "Dossier des logs",
+      "logs_dir": "Dossier des journaux",
       "logs_dir_hint": "Les journaux du jeu, à envoyer à l'équipe en cas de souci.",
-      "crash_dir": "Dossier des crashs",
+      "crash_dir": "Dossier des plantages",
       "crash_dir_hint": "Un fichier par plantage du jeu.",
       "repair": "Réparer l'installation",
       "repair_hint": "Retélécharge Java et l'installeur NeoForge, vérifie chaque mod et remplace ceux qui sont abîmés. Minecraft et NeoForge sont réinstallés au prochain lancement. Tes mondes, captures et réglages sont conservés.",
       "repair_action": "Réparer",
-      "repair_confirm": "Réparer maintenant ? Ça peut prendre quelques minutes.",
+      "repair_confirm": "Réparer maintenant ? Ça peut prendre quelques minutes.",
       "repair_confirm_action": "Oui, réparer",
       "cancel": "Annuler",
-      "repairing": "Réparation… {percent} %",
+      "repairing": "Réparation… {percent} %",
       "repair_blocked": "Ferme le jeu pour réparer l'installation."
     },
     "about": {
@@ -264,7 +264,7 @@
   "shaders": {
     "eyebrow": "Shaders",
     "title": "Embellis ton monde",
-    "subtitle": "Un pack de shaders change la lumière, l'eau et le ciel du jeu. Choisis-en un : il est actif à ta prochaine partie.",
+    "subtitle": "Un pack de shaders change la lumière, l'eau et le ciel du jeu. Choisis-en un : il est actif à ta prochaine partie.",
     "open_folder": "Ouvrir le dossier",
     "sort_label": "Trier par",
     "sort_downloads": "Les plus populaires",
@@ -336,7 +336,7 @@
         "dyk": {
           "label": "Le savais-tu ?",
           "smelter": "La Fonderie s’arrête quand sa sortie est pleine. Prévois l’évacuation avant d’en construire une deuxième.",
-          "assembler": "L’Assembleuse fabrique engrenages, tôles et châssis, les pièces que tes prochaines machines demandent.",
+          "assembler": "L’Assembleuse fabrique engrenages, plaques et châssis, les pièces que tes prochaines machines demandent.",
           "elevator": "Les objectifs livrés à l’ascenseur spatial remplissent la barre d’étape. Appuie sur G pour voir ce qu’il faut."
         }
       },
@@ -349,12 +349,12 @@
   },
   "crash_report": {
     "title": "Rapport de plantage",
-    "question": "Le jeu a planté. Envoyer le rapport à l’équipe ?",
+    "question": "Le jeu a planté. Envoyer le rapport à l’équipe ?",
     "details": "Le rapport contient le fichier de plantage et la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
     "details_no_file": "Le rapport contient la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
-    "exit_code": "Code de sortie : {code}",
-    "comment_label": "Que faisais-tu ? (facultatif)",
-    "comment_placeholder": "Ex. : j’ai ouvert le livre de quêtes sur le serveur de test",
+    "exit_code": "Code de sortie : {code}",
+    "comment_label": "Que faisais-tu ? (facultatif)",
+    "comment_placeholder": "Ex. : j’ai ouvert les objectifs avec G sur le serveur de test",
     "send": "Envoyer",
     "sending": "Envoi...",
     "ignore": "Ignorer",
@@ -398,12 +398,12 @@
   "scenes": {
     "line": "Ligne d’engrenages",
     "beehive": "Four en ruche",
-    "kiln": "Ligne du Smelter",
+    "kiln": "Ligne de la Fonderie",
     "mill": "Le moulin",
     "workshop": "Atelier souterrain"
   },
   "stages": {
-    "eyebrow": "Paliers",
+    "eyebrow": "Étapes",
     "title": "Ta progression",
     "website": "Ouvrir sur le site →",
     "loading": "Chargement de ton arbre de progression…",
@@ -422,16 +422,16 @@
       "title": "Ce que tu peux faire",
       "text": "Les objectifs disponibles. Choisis-en un pour y aller.",
       "close": "Fermer",
-      "empty": "Rien à débloquer pour l'instant : livre le module pour ouvrir le palier suivant.",
-      "stage": "Palier {n}"
+      "empty": "Rien à débloquer pour l'instant : livre le module pour ouvrir l’étape suivante.",
+      "stage": "Étape {n}"
     },
     "summary": {
-      "stage": "Palier {n}",
+      "stage": "Étape {n}",
       "milestones": "{done} / {total} objectifs",
-      "left": "Encore {left} pour {pct} %, puis livre le module pour ouvrir le palier {next}.",
-      "met": "{pct} % atteints : livre le module pour ouvrir le palier {next}.",
-      "module": "Module du palier {n}",
-      "last": "Dernier palier"
+      "left": "Encore {left} pour {pct} %, puis livre le module pour ouvrir l’étape {next}.",
+      "met": "{pct} % atteints : livre le module pour ouvrir l’étape {next}.",
+      "module": "Module Noyau : ouvre l’étape {n}",
+      "last": "Dernière étape"
     },
     "catalog": {
       "signed_out": "Connecte-toi pour voir où tu en es dans l'arbre.",
@@ -448,7 +448,7 @@
     "offline": "Hors ligne",
     "solo": "Solo",
     "in_team": "Équipe",
-    "stage_tag": "Palier {number}",
+    "stage_tag": "Étape {number}",
     "on_website": "Ouvrir sur le site",
     "my_progression": "Ma progression",
     "see_progression": "Voir la progression",
@@ -484,9 +484,9 @@
       "streak_unit": "aucun jour | jour d’affilée | jours d’affilée",
       "best_streak": "Meilleure série",
       "best_unit": "jour | jour | jours",
-      "stage": "Palier",
+      "stage": "Étape",
       "stage_unit": "sur {total}",
-      "keys": "Clés de caisse",
+      "keys": "Clés de coffre",
       "keys_unit": "qui attendent en jeu"
     },
     "week": {
@@ -495,24 +495,24 @@
       "claimed": "récupérée",
       "today": "Aujourd’hui",
       "claim_hint": "Connecte-toi au serveur aujourd’hui pour la récupérer.",
-      "claimed_today": "La récompense du jour est récupérée. À demain !"
+      "claimed_today": "La récompense du jour est récupérée. À demain !"
     },
     "heatmap": {
       "label": "Jours joués ces 6 derniers mois",
       "summary": "6 derniers mois · aucun jour joué | 6 derniers mois · {n} jour joué | 6 derniers mois · {n} jours joués",
       "less": "Moins",
       "more": "Plus",
-      "day": "{date} : {minutes} min"
+      "day": "{date} : {minutes} min"
     },
     "next": {
       "title": "Prochains objectifs",
       "open_tree": "Ouvrir l’arbre",
       "targeted": "Ciblé",
-      "stage": "Palier {number}",
-      "module": "Ascenseur spatial, palier {number}",
-      "module_hint": "À livrer pour ouvrir le palier suivant",
+      "stage": "Étape {number}",
+      "module": "Module Noyau, étape {number}",
+      "module_hint": "À livrer pour ouvrir l’étape suivante",
       "delivered": "{done} / {total} livrés",
-      "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les objectifs sont faits.",
+      "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les objectifs sont faits.",
       "hidden": "Cette progression est privée."
     },
     "privacy": {
@@ -525,8 +525,8 @@
       "title": "Récemment",
       "delivered": "A livré {what}",
       "completed": "A terminé {what}",
-      "stage_opened": "A ouvert le {what}",
-      "stage": "palier {number}",
+      "stage_opened": "A ouvert l’{what}",
+      "stage": "étape {number}",
       "none": "Rien pour l’instant. Les livraisons et les objectifs apparaîtront ici."
     },
     "badges": {
@@ -553,8 +553,8 @@
       "next_level": "Niveau {level}",
       "points": "{n} point | {n} points",
       "share": "Obtenu par {value} des joueurs actifs",
-      "retired": "Retiré : ne s’obtient plus",
-      "retired_dated": "Retiré : ne s’obtenait que du {from} au {until}",
+      "retired": "Retiré : ne s’obtient plus",
+      "retired_dated": "Retiré : ne s’obtenait que du {from} au {until}",
       "window": "À obtenir du {from} au {until}",
       "rarity_later": "La rareté s’affiche dès que {count} joueurs sont actifs. En attendant, le rang dit si un badge est difficile.",
       "tiers": {
