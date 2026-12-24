@@ -38,6 +38,10 @@ export const useNotificationStore = defineStore('notification', {
       const notif = this.notifications.find((n) => n.id === id)
       if (notif) notif.toast = false
     },
+    /** A new launch makes the Retry of the previous one obsolete; it stays on the Notifications page. */
+    hideLaunchErrors() {
+      for (const n of this.notifications) if (n.action === 'retry_launch') n.toast = false
+    },
     removeNotification(id) {
       const index = this.notifications.findIndex((notif) => notif.id === id)
       if (index !== -1) {

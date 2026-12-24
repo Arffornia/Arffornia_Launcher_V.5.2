@@ -16,6 +16,7 @@ vi.mock('../../../src/renderer/src/js/scenes', () => ({
 
 const { useShellStore, SLIDE_INTERVAL_MS } =
   await import('../../../src/renderer/src/stores/shellStore')
+const { useNotificationStore } = await import('../../../src/renderer/src/stores/notificationStore')
 const { readServerStatus, useServerStore } =
   await import('../../../src/renderer/src/stores/serverStore')
 const { usePodiumStore } = await import('../../../src/renderer/src/stores/podiumStore')
@@ -40,6 +41,32 @@ beforeEach(() => {
   }
 })
 afterEach(() => vi.useRealTimers())
+
+describe('shell game state', () => {
+  it('tells a launch on its way from a game that runs', async () => {
+    const shell = useShellStore()
+    await shell.watchGameState()
+
+    gameListener({ isRunning: true, isStarting: true })
+    expect(shell.gameStarting).toBe(true)
+
+    gameListener({ isRunning: true, isStarting: false })
+    expect(shell.gameStarting).toBe(false)
+    expect(shell.gameRunning).toBe(true)
+  })
+
+  it('hides the error of the previous launch when a new one begins', async () => {
+    const shell = useShellStore()
+    const store = useNotificationStore()
+    await shell.watchGameState()
+    store.addNotification('notifications.launch_failed', 'error', {}, { action: 'retry_launch' })
+    store.addNotification('notifications.shader_failed', 'error')
+
+    gameListener({ isRunning: true, isStarting: true })
+
+    expect(store.toasts.map((n) => n.messageKey)).toEqual(['notifications.shader_failed'])
+  })
+})
 
 describe('shell slideshow', () => {
   it('moves to the next scene after the interval', () => {
