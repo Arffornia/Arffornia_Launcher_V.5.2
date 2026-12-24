@@ -346,9 +346,7 @@
           <img class="ls-about__logo" :src="logo" alt="" />
           <div class="ls-about__txt">
             <b id="launcherVersion">{{
-              beta
-                ? t('settings.about.version_beta', { version: launcherVersion })
-                : t('settings.about.version', { version: launcherVersion })
+              t('settings.about.version', { version: launcherVersion })
             }}</b>
             <small>{{ t('settings.about.tagline') }}</small>
           </div>
