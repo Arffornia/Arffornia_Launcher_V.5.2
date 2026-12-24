@@ -59,6 +59,30 @@ export function detectCrash({ exitCode, gameDir, before }) {
   }
 }
 
+// Windows never kills a program to free memory: it refuses the memory, and Java stops by itself
+// with one of these lines, or the process ends with one of these NTSTATUS codes.
+const JAVA_REFUSED_MEMORY =
+  /insufficient memory for the Java Runtime Environment|Could not reserve enough space for .*object heap/
+const WINDOWS_NO_MEMORY_CODES = new Set([0xc0000017, 0xc000012d])
+
+/** @param {string} output a piece of the game's output */
+export const saysJavaRefusedMemory = (output) => JAVA_REFUSED_MEMORY.test(output)
+
+/**
+ * True when the PC, not the game, ended the session for lack of memory. SIGKILL is how Linux and
+ * macOS do it; a player who force-quits a frozen game looks the same. The game's own full heap
+ * (java.lang.OutOfMemoryError) is an ordinary crash: it needs more memory, not less.
+ * @param {{ exitCode: number | null, signal: string | null | undefined, javaRefusedMemory: boolean, hasCrashReport: boolean }} end
+ */
+export function wasStoppedForMemory({ exitCode, signal, javaRefusedMemory, hasCrashReport }) {
+  if (hasCrashReport) return false
+  return (
+    signal === 'SIGKILL' ||
+    javaRefusedMemory ||
+    (typeof exitCode === 'number' && WINDOWS_NO_MEMORY_CODES.has(exitCode >>> 0))
+  )
+}
+
 /**
  * The last `count` lines of `text`.
  * @param {string} text

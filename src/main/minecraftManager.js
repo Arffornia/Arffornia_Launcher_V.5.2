@@ -9,6 +9,7 @@ import { addNotification, logger, getMainWindow } from '.'
 import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions, isLowMemoryPc } from './memory'
+import { COMFORTABLE_RAM_GB } from '../shared/defaults'
 import { PACK_CACHE_FILE, syncPack } from './packSync'
 import { isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
@@ -23,7 +24,9 @@ import {
   detectCrash,
   fetchWebsiteToken,
   listCrashReports,
-  sendCrashReport
+  saysJavaRefusedMemory,
+  sendCrashReport,
+  wasStoppedForMemory
 } from './crashReport'
 import { buildVersion } from '../shared/channel'
 import { app } from 'electron'
@@ -82,12 +85,25 @@ export function registerGameStateHandlers() {
 }
 
 /**
- * Called when the game process exits. Offers to send a report when the game crashed.
+ * Called when the game process exits. Says so when the PC ran out of memory, and offers to send a
+ * report when the game crashed.
  * @param {number | null} exitCode
- * @param {{ authToken: any, before: string[], redact: (text: string) => string }} launch
+ * @param {{ authToken: any, before: string[], redact: (text: string) => string, signal?: string | null, javaRefusedMemory?: boolean, heapGb?: number }} launch
  */
-export function handleGameExit(exitCode, { authToken, before, redact }) {
+export function handleGameExit(
+  exitCode,
+  { authToken, before, redact, signal = null, javaRefusedMemory = false, heapGb = 0 }
+) {
   const crash = detectCrash({ exitCode, gameDir: launcherSettings.GAME_DIR, before })
+  const hasCrashReport = crash.crashReportPath !== null
+  if (wasStoppedForMemory({ exitCode, signal, javaRefusedMemory, hasCrashReport })) {
+    logger.warn(`Game stopped for lack of memory (exit code ${exitCode}, signal ${signal}).`)
+    if (heapGb > COMFORTABLE_RAM_GB) {
+      addNotification('notifications.game_stopped_for_memory', 'error', { amount: heapGb })
+    } else {
+      addNotification('notifications.game_stopped_for_memory_low', 'error')
+    }
+  }
   if (!crash.crashed) return
   logger.warn(
     `Game crashed (exit code ${crash.exitCode}, crash report: ${crash.crashReportPath ? 'yes' : 'no'}).`
@@ -111,7 +127,7 @@ export function handleGameExit(exitCode, { authToken, before, redact }) {
   }
   getMainWindow()?.webContents?.send('crashDetected', {
     exitCode: crash.exitCode,
-    hasCrashReport: crash.crashReportPath !== null
+    hasCrashReport
   })
 }
 
@@ -373,7 +389,11 @@ export async function launchMC() {
 
     const redact = createRedactor(authorizationSecrets(authToken))
     launcher.on('debug', (e) => logger.debug(redact(e)))
-    launcher.on('data', (e) => logger.info(redact(e)))
+    let javaRefusedMemory = false
+    launcher.on('data', (e) => {
+      javaRefusedMemory ||= saysJavaRefusedMemory(e)
+      logger.info(redact(e))
+    })
     let launchError = null
     launcher.on('launch-error', (e) => (launchError = e))
 
@@ -398,6 +418,7 @@ export async function launchMC() {
     const crashReportsBefore = listCrashReports(launcherSettings.GAME_DIR)
     // MCLC also emits 'close' when Java cannot start; that is a launch failure, not a crash.
     let gameSpawned = false
+    let gameProcess = null
     const keepOpen = keepsLauncherOpen(await saver.load('keepLauncherOpen'))
     let minimizedForGame = false
     launcher.on('close', (exitCode) => {
@@ -406,7 +427,15 @@ export async function launchMC() {
       logger.info(`Game closed (exit code ${exitCode}).`)
       if (!gameSpawned) return
       try {
-        handleGameExit(exitCode, { authToken, before: crashReportsBefore, redact })
+        handleGameExit(exitCode, {
+          authToken,
+          before: crashReportsBefore,
+          redact,
+          // MCLC only passes the exit code on.
+          signal: gameProcess?.signalCode,
+          javaRefusedMemory,
+          heapGb: parseInt(opts.memory.max, 10)
+        })
       } catch (error) {
         logger.error(`Crash detection failed: ${error.message}`)
       }
@@ -429,7 +458,7 @@ export async function launchMC() {
     })
 
     // MCLC resolves null (often without a 'close' event) when it cannot start the game.
-    const gameProcess = await withNetRetry(
+    gameProcess = await withNetRetry(
       async () => {
         launchError = null
         const started = await launcher.launch(opts)
