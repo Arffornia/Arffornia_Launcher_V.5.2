@@ -11,6 +11,14 @@
   gap: 14px;
   margin-top: 18px;
 }
+@media (max-width: 860px) {
+  .lp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf .ui-sec-h {
+    align-items: flex-start;
+  }
+}
 .lp-card {
   padding: 20px 22px;
   scroll-margin-top: 64px;

@@ -242,6 +242,13 @@
   }
 }
 
+@media (max-width: 860px) {
+  .lst-head {
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+}
+
 /* ---------- tree panel ---------- */
 .lst-view {
   position: relative;
