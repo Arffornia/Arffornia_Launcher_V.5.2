@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('msmc', () => ({
   Auth: vi.fn(function () {
+    mocks.auth.createLink = () => 'https://login.live.com/oauth20_authorize.srf?mkt=en-US'
     return mocks.auth
   })
 }))
@@ -72,6 +73,18 @@ describe('launchMSAuth', () => {
     await launchMSAuth(true)
 
     expect(currentUser.getName()).toBe('Alex')
+  })
+
+  it.each([
+    ['fr', 'fr-FR'],
+    ['en', 'en-US']
+  ])('asks Microsoft for its page in the launcher language (%s)', async (lang, market) => {
+    currentUser.setLang(lang)
+    mocks.auth.launch.mockResolvedValue(xboxManager('Alex'))
+
+    await launchMSAuth(true)
+
+    expect(mocks.auth.createLink()).toContain(`mkt=${market}`)
   })
 
   it('notifies the user and stays logged out when the refresh fails', async () => {

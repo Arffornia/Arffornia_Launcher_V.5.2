@@ -23,6 +23,9 @@ Module._load = function (request, ...rest) {
   const loaded = realLoad.call(this, request, ...rest)
   if (request !== 'msmc') return loaded
   class FakeAuth {
+    createLink() {
+      return 'https://login.live.com/oauth20_authorize.srf'
+    }
     async launch() {
       return fakeXboxManager
     }

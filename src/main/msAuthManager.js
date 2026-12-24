@@ -24,8 +24,19 @@ const codeOf = (err) => (typeof err === 'string' ? err : err?.ts)
 let signInWindow = null
 let pendingSignIn = null
 
+// msmc always asks Microsoft for its page in English.
+function useLauncherLanguage(authManager) {
+  const createLink = authManager.createLink.bind(authManager)
+  authManager.createLink = (redirect) => {
+    const link = new URL(createLink(redirect))
+    link.searchParams.set('mkt', currentUser.getLang() === 'fr' ? 'fr-FR' : 'en-US')
+    return link.href
+  }
+}
+
 /** Opens Microsoft's page and waits for the player. A page that cannot load fails as a network error. */
 async function askMicrosoft(authManager) {
+  useLauncherLanguage(authManager)
   let loadError = null
   const onWindow = (_event, window) => {
     signInWindow = window
