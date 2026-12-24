@@ -61,6 +61,10 @@ vi.mock('@arffornia/nexus_java', () => ({
   JavaType: { JRE: 'jre' },
   JavaVersionInfo: class {}
 }))
+vi.mock('../../src/main/diskSpace', async (importOriginal) => ({
+  ...(await importOriginal()),
+  missingDiskGb: () => m.missingDiskGb
+}))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
   PACK_CACHE_FILE: '.arffornia/verified-pack.json'
@@ -75,6 +79,11 @@ vi.mock('minecraft-launcher-core', async () => {
       }
       async launch(opts) {
         this.opts = opts
+        const launchError = m.launchErrors.shift()
+        if (launchError) {
+          this.emit('launch-error', launchError)
+          return null
+        }
         if (!m.launchResult) return null
         m.splashOpenedBeforeSpawn = m.openLaunchSplash.mock.calls.length > 0
         this.emit('arguments', ['-Xmx4G'])
@@ -98,6 +107,8 @@ beforeEach(async () => {
   m.sent.length = 0
   m.notifications.length = 0
   m.launchResult = null
+  m.launchErrors = []
+  m.missingDiskGb = 0
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
   m.keepLauncherOpen = ''
@@ -190,6 +201,80 @@ describe('launchMC', () => {
     await launchMC()
     expect(runningStates()).toEqual([true, false])
     expect(m.notifications.some((n) => n.type === 'error')).toBe(true)
+  })
+
+  describe('when Minecraft files cannot be downloaded', () => {
+    const cut = () =>
+      Object.assign(
+        new Error('Could not download 1.21.1.jar', {
+          cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+        }),
+        { requestUrl: 'https://piston-data.mojang.com/client.jar' }
+      )
+    beforeEach(() => {
+      vi.useFakeTimers()
+      m.launchMSAuth.mockResolvedValue(auth)
+      m.launchResult = { pid: 42 }
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('starts the game once a retry succeeds', async () => {
+      m.launchErrors = [cut(), cut()]
+
+      const launch = launchMC()
+      await vi.runAllTimersAsync()
+      await launch
+
+      expect(runningStates()).toEqual([true])
+    })
+
+    it('names the unreachable service when every try fails', async () => {
+      m.launchErrors = [cut(), cut(), cut(), cut()]
+
+      const launch = launchMC()
+      await vi.runAllTimersAsync()
+      await launch
+
+      expect(m.notifications).toMatchObject([
+        { message: 'notifications.network_unreachable', params: { host: 'piston-data.mojang.com' } }
+      ])
+      expect(runningStates()).toEqual([true, false])
+    })
+  })
+
+  describe('when the disk is full', () => {
+    const noSpace = () =>
+      Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
+    beforeEach(() => m.launchMSAuth.mockResolvedValue(auth))
+
+    it('says so when Minecraft cannot be written', async () => {
+      m.launchErrors = [new Error('Could not download 1.21.1.jar', { cause: noSpace() })]
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([{ message: 'notifications.disk_full' }])
+    })
+
+    it('says so when a mod cannot be written', async () => {
+      const failures = [{ stage: 'download', name: 'mods/a.jar', error: noSpace().message }]
+      m.syncPack.mockResolvedValue({ source: 'online', failures, network: null })
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([{ message: 'notifications.disk_full' }])
+    })
+
+    it('says how much to free before downloading anything', async () => {
+      m.missingDiskGb = 2
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([
+        { message: 'notifications.disk_space_low', params: { size: 2 } }
+      ])
+      expect(m.downloadNeoforge).not.toHaveBeenCalled()
+      expect(runningStates()).toEqual([true, false])
+    })
   })
 
   it('opens the splash in the launcher language when MCLC spawns Java', async () => {

@@ -14,6 +14,8 @@ const HOST_LABELS = [
   ['neoforged.net', 'mod_loader'],
   ['github.com', 'mods'],
   ['githubusercontent.com', 'mods'],
+  ['forgecdn.net', 'mods'],
+  ['cdn.modrinth.com', 'mods'],
   ['modrinth.com', 'shaders'],
   ['mcstatus.io', 'status'],
   ['minotar.net', 'skins'],

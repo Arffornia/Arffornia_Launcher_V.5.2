@@ -12,6 +12,8 @@ describe('hostLabelKey', () => {
     ['sessionserver.mojang.com', 'hosts.minecraft'],
     ['maven.neoforged.net', 'hosts.mod_loader'],
     ['raw.githubusercontent.com', 'hosts.mods'],
+    ['mediafilez.forgecdn.net', 'hosts.mods'],
+    ['cdn.modrinth.com', 'hosts.mods'],
     ['api.modrinth.com', 'hosts.shaders'],
     ['api.mcstatus.io', 'hosts.status']
   ])('names %s as %s', (host, key) => {

@@ -8,7 +8,10 @@ const m = vi.hoisted(() => ({
   failures: new Map(),
   requested: [],
   updateResults: [],
-  instances: []
+  instances: [],
+  synced: [],
+  syncFailures: [],
+  syncsFiles: false
 }))
 
 vi.mock('axios', () => ({
@@ -34,6 +37,12 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
     getFilePath() {
       return this.filePath
+    }
+    async sync() {
+      m.synced.push(this.filePath)
+      const failure = m.syncFailures.shift()
+      if (failure) throw failure
+      return 'downloaded'
     }
     getHash() {
       return this.hash
@@ -74,6 +83,13 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
     async updateMods(...args) {
       this.updateArgs = args
+      if (m.syncsFiles) {
+        const failures = []
+        for (const f of this.files) {
+          await f.sync().catch((e) => failures.push({ name: f.filePath, error: e.message }))
+        }
+        return { failures }
+      }
       return m.updateResults.shift() ?? { failures: [] }
     }
   }
@@ -115,6 +131,9 @@ beforeEach(() => {
   m.failures.clear()
   m.requested.length = 0
   m.updateResults.length = 0
+  m.synced.length = 0
+  m.syncFailures.length = 0
+  m.syncsFiles = false
   m.instances.length = 0
   m.responses.set(
     LIST,
@@ -189,6 +208,51 @@ describe('syncPack online', () => {
     // Assert
     expect(result.failures).toEqual([])
     expect(m.instances).toHaveLength(2)
+  })
+
+  describe('when files fail one after the other', () => {
+    const reset = () => Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+    beforeEach(() => {
+      m.syncsFiles = true
+      const files = Array.from({ length: 700 }, (_, i) => ({ path: `config/${i}`, hash: SHA1 }))
+      m.responses.set(INDEX, JSON.stringify({ files }))
+    })
+
+    it('stops trying the other files once the network is down, and says so', async () => {
+      m.syncFailures.push(reset(), reset())
+
+      const result = await run()
+
+      expect(m.synced).toHaveLength(2)
+      expect(result.network.kind).toBe('unreachable')
+    })
+
+    it('stops at the first file that timed out, it already waited for every try', async () => {
+      m.syncFailures.push(
+        Object.assign(new Error('timeout of 30000ms exceeded'), { code: 'ECONNABORTED' })
+      )
+
+      const result = await run()
+
+      expect(m.synced).toHaveLength(1)
+      expect(result.network.kind).toBe('timeout')
+    })
+
+    it('stops at the first file when the disk is full', async () => {
+      m.syncFailures.push(Object.assign(new Error('ENOSPC: no space left'), { code: 'ENOSPC' }))
+
+      await run()
+
+      expect(m.synced).toHaveLength(1)
+    })
+
+    it('goes on after a single file that failed', async () => {
+      m.syncFailures.push(reset(), null, reset())
+
+      await run()
+
+      expect(m.synced).toHaveLength(702)
+    })
   })
 
   it('leaves timeouts to the retry of Nexus_Mods instead of multiplying it', async () => {

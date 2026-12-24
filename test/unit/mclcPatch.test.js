@@ -87,6 +87,71 @@ describe('library verification', () => {
   })
 })
 
+describe('interrupted Minecraft downloads', () => {
+  const cut = Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+  const jarPath = () => path.join(root, 'versions', '1.21.1', '1.21.1.jar')
+
+  function withVersion(overrides) {
+    handler = makeHandler(overrides)
+    handler.options.directory = path.join(root, 'versions', '1.21.1')
+    handler.version = { downloads: { client: { url: 'https://x/client.jar', sha1: sha1('jar') } } }
+    fs.mkdirSync(handler.options.directory, { recursive: true })
+  }
+
+  it('does not accept a truncated Minecraft jar', async () => {
+    withVersion()
+    fs.writeFileSync(jarPath(), 'j')
+
+    expect(await handler.hasValidJar(jarPath())).toBe(false)
+  })
+
+  it('stops the launch and keeps nothing when the Minecraft jar is cut', async () => {
+    withVersion()
+    contents['1.21.1.jar'] = 'j'
+    handler.lastDownloadError = cut
+
+    await expect(handler.getJar()).rejects.toMatchObject({ cause: cut })
+
+    expect(fs.readdirSync(handler.options.directory)).toEqual([])
+  })
+
+  it('stops the launch when a library is still damaged after its download', async () => {
+    handler = makeHandler()
+    contents['lib-1.0.jar'] = 'l'
+    const artifact = { path: 'org/lib-1.0.jar', sha1: sha1('lib'), url: 'https://x/lib.jar' }
+    const library = { name: 'org:lib:1.0', downloads: { artifact } }
+
+    await expect(
+      handler.downloadToDirectory(path.join(root, 'libraries'), [library], 'classes')
+    ).rejects.toThrow(/lib-1\.0\.jar/)
+  })
+
+  it('reports the network error when the version list cannot be fetched on a first install', async () => {
+    withVersion({ url: { meta: 'https://meta' } })
+    handler.baseRequest = { get: (url, done) => done(cut) }
+
+    await expect(handler.getVersion()).rejects.toMatchObject({
+      code: 'ECONNRESET',
+      requestUrl: 'https://meta/mc/game/version_manifest.json'
+    })
+  })
+
+  it('gives up on a dead connection after a few assets, not after all of them', async () => {
+    handler = makeHandler({ maxSockets: 2 })
+    handler.version = { assetIndex: { url: 'unused' } }
+    handler.downloadAsync = vi.fn(async () => {})
+    const objects = {}
+    for (let i = 0; i < 500; i++) objects[`${i}.png`] = { hash: sha1(String(i)), size: 1 }
+    const indexes = path.join(root, 'assets', 'indexes')
+    fs.mkdirSync(indexes, { recursive: true })
+    fs.writeFileSync(path.join(indexes, '1.21.1.json'), JSON.stringify({ objects }))
+
+    await expect(handler.getAssets()).rejects.toThrow(/Could not download/)
+
+    expect(handler.downloadAsync.mock.calls.length).toBeLessThan(20)
+  })
+})
+
 describe('asset verification', () => {
   const assetsDir = () => path.join(root, 'assets')
   const objectPath = (hash) => path.join(assetsDir(), 'objects', hash.slice(0, 2), hash)
@@ -168,13 +233,13 @@ describe('asset verification', () => {
     expect(downloads).toEqual([sha1('aaa')])
   })
 
-  it('does not write the verified stamp when a download failed', async () => {
+  it('stops the launch, without the verified stamp, when an asset is still missing', async () => {
     seedIndex({ 'a.png': 'aaa' })
     handler = makeHandler()
     handler.version = { assetIndex: { url: 'unused' } }
     handler.downloadAsync = vi.fn(async () => false)
 
-    await handler.getAssets()
+    await expect(handler.getAssets()).rejects.toThrow(/Could not download/)
 
     expect(fs.existsSync(path.join(assetsDir(), 'indexes', '1.21.1.verified.json'))).toBe(false)
   })

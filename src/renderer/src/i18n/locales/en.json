@@ -129,6 +129,8 @@
     "mod_list_cached": "{host} is unreachable: launching with the last verified mod pack. If the server refuses you, try again once you are back online.",
     "crash_report_sent": "Crash report sent. Thanks, the team will look into it!",
     "crash_report_failed": "The crash report could not be sent. Try again after your next crash, or tell us on Discord.",
+    "disk_space_low": "There is not enough disk space to install the game. Free about {size} GB, then try again.",
+    "disk_full": "Your disk is full. Free a few GB, then try again: what is already downloaded is kept.",
     "repair_done": "Installation repaired. The next launch reinstalls Minecraft and NeoForge.",
     "repair_failed": "The repair did not finish. Check your connection, then try again.",
     "repair_running": "A repair is in progress: wait for it to finish before playing.",

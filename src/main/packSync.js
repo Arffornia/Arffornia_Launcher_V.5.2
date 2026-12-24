@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { NexusMods, ModFile, getHashTypeFromStr } from '@arffornia/nexus_mods'
 import { lockUrlFor, splitModList } from './modLock'
+import { isDiskFull } from './diskSpace'
 import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 import { choosePack, packUrls } from './packChoice'
 
@@ -110,12 +111,47 @@ export function writePackCache(gameDir, modListUrl, modFiles, fsImpl = fs) {
   return true
 }
 
+// Nexus_Mods goes through every file one by one and retries each: with the connection gone, the 700
+// files of the pack would take half an hour to fail. After this many files in a row, the others fail
+// at once with the same error. A full disk stops at the first file.
+const MAX_NETWORK_FAILURES_IN_A_ROW = 2
+
+function stopWhenHopeless() {
+  let failuresInARow = 0
+  let fatalError = null
+  return (modFile) => {
+    const sync = modFile.sync.bind(modFile)
+    modFile.sync = async (...args) => {
+      if (fatalError) throw fatalError
+      try {
+        const status = await sync(...args)
+        if (status === 'downloaded') failuresInARow = 0
+        return status
+      } catch (error) {
+        const { kind } = describeNetworkError(error)
+        failuresInARow = kind ? failuresInARow + 1 : 0
+        // A file that timed out already took 4 tries of 30 s.
+        if (
+          isDiskFull(error) ||
+          kind === 'timeout' ||
+          failuresInARow >= MAX_NETWORK_FAILURES_IN_A_ROW
+        ) {
+          fatalError = error
+        }
+        throw error
+      }
+    }
+  }
+}
+
 // Nexus_Mods keeps its registered files private; this records them through the public method.
 function recordingNexusMods(gameDir, callback) {
   const nexusMods = new NexusMods(gameDir, callback)
   const registered = []
+  const guard = stopWhenHopeless()
   const add = nexusMods.addModFile.bind(nexusMods)
   nexusMods.addModFile = (modFile) => {
+    guard(modFile)
     registered.push(modFile)
     add(modFile)
   }
