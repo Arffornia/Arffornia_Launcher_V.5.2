@@ -33,7 +33,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 
 ```bash
 npm ci            # install (postinstall runs electron-builder install-app-deps)
-make check        # lint + arch + tests + build; must pass before a PR
+make check        # lint + format check + arch + tests + build; must pass before a PR
 make lint         # eslint . (read-only); npm run lint:fix to autofix
 make test         # unit tests (Vitest, test/unit/)
 make build        # electron-vite build -> out/
@@ -103,7 +103,7 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - `src/renderer/src/vendor/progression-graph/` is a copy of the website's progression viewer (Paliers
   page). Never edit it here: change Arffornia_Website, then `tools/sync-progression-graph.sh`.
 - MCLC `debug` events contain the full launch command line.
-- The mod list (`Arffornia_Network`) and external files (`Arffornia_Provisioning`) are fetched from
+- The mod list (`config/launcher/modList.json`) and external files (`config/launcher/`) are both fetched from `Arffornia_Provisioning`'s
   mutable `main` branches on raw.githubusercontent.
 - The Nexus libraries come from the public npm registry, not from git.
 - Network calls of the launch go through `withNetRetry` (`src/main/netRetry.js`): 4 tries, ~10 s.
@@ -121,5 +121,5 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 ## Related repos
 
 - `Arffornia/Arffornia_Website`: the API the launcher reads (`/api/...`).
-- `Arffornia/Arffornia_Network`, `Arffornia/Arffornia_Provisioning`: modpack manifests and files.
+- `Arffornia/Arffornia_Provisioning`: modpack manifest and files.
 - `Arffornia/Nexus_Java`, `Nexus_Logger`, `Nexus_Saver`, `Nexus_Mods`: owner libraries used here.
