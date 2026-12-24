@@ -1,0 +1,227 @@
+diff --git a/node_modules/@arffornia/nexus_java/dist/src/AzulApiRequest.js b/node_modules/@arffornia/nexus_java/dist/src/AzulApiRequest.js
+index 8bd6cce..8ea1d70 100644
+--- a/node_modules/@arffornia/nexus_java/dist/src/AzulApiRequest.js
++++ b/node_modules/@arffornia/nexus_java/dist/src/AzulApiRequest.js
+@@ -7,12 +7,14 @@ exports.AzulApiRequest = void 0;
+ const axios_1 = __importDefault(require("axios"));
+ const url_1 = require("url");
+ const package_json_1 = __importDefault(require("./../package.json"));
++const OsType_1 = require("./distribution/OsType");
+ class AzulApiRequest {
+     static AZUL_ENDPOINT = 'https://api.azul.com/metadata/v1/zulu/packages/';
+     javaVersionInfo;
+     archiveUrl;
+     archiveFullName;
+     javaHomeDirName;
++    sha256;
+     constructor(javaVersionInfo) {
+         this.javaVersionInfo = javaVersionInfo;
+     }
+@@ -30,18 +32,40 @@ class AzulApiRequest {
+         this.archiveUrl = new url_1.URL(javaVersion.download_url);
+         this.archiveFullName = javaVersion.name;
+         this.javaHomeDirName = javaVersion.name.replace(`.${this.javaVersionInfo.getArchiveType()}`, '');
++        this.sha256 = await this.resolveSha256(javaVersion);
++    }
++    /**
++     * Returns the SHA-256 published by Azul for the package. The list endpoint returns it when asked
++     * with `include_fields=sha256_hash`; otherwise fall back to the package detail endpoint.
++     */
++    async resolveSha256(javaVersion) {
++        let sha256 = javaVersion.sha256_hash;
++        if (!AzulApiRequest.isSha256(sha256) && javaVersion.package_uuid) {
++            const detail = await this.getJson(`${AzulApiRequest.AZUL_ENDPOINT}${encodeURIComponent(javaVersion.package_uuid)}`);
++            sha256 = detail?.sha256_hash;
++        }
++        if (!AzulApiRequest.isSha256(sha256)) {
++            throw new Error(`No valid sha256_hash published by Azul for ${javaVersion.name}`);
++        }
++        return sha256.toLowerCase();
++    }
++    static isSha256(value) {
++        return typeof value === 'string' && /^[0-9a-fA-F]{64}$/.test(value);
+     }
+     getUserAgent() {
+         const { name, version, repository } = package_json_1.default;
+         return `${name}/${version} (${repository?.url || 'no-repo'})`;
+     }
+     async getAPIResponse() {
++        return await this.getJson(this.buildRequestUrl().toString());
++    }
++    async getJson(requestUrl) {
+         try {
+-            const requestUrl = this.buildRequestUrl().toString();
+             const response = await axios_1.default.get(requestUrl, {
+                 headers: {
+                     'User-Agent': this.getUserAgent(),
+                 },
++                timeout: 30_000,
+             });
+             if (response.status === 200) {
+                 return response.data;
+@@ -54,10 +78,14 @@ class AzulApiRequest {
+             throw new Error(`Error during API request: ${error}`);
+         }
+     }
++    // Azul's `linux` mixes glibc and musl builds in no fixed order, and a musl JRE cannot start on glibc distributions.
++    static toAzulOs(osType) {
++        return osType === OsType_1.OsType.LINUX ? 'linux-glibc' : osType;
++    }
+     buildRequestUrl() {
+         const queryParams = new URLSearchParams({
+             java_version: this.javaVersionInfo.getJavaVersion(),
+-            os: this.javaVersionInfo.getOsType(),
++            os: AzulApiRequest.toAzulOs(this.javaVersionInfo.getOsType()),
+             arch: this.javaVersionInfo.getArchType(),
+             java_package_type: this.javaVersionInfo.getJavaType(),
+             javafx_bundled: String(this.javaVersionInfo.isWithJavaFx()),
+@@ -66,6 +94,7 @@ class AzulApiRequest {
+             archive_type: this.javaVersionInfo.getArchiveType(),
+             page: '1',
+             page_size: '1',
++            include_fields: 'sha256_hash',
+         });
+         return new url_1.URL(`${AzulApiRequest.AZUL_ENDPOINT}?${queryParams.toString()}`);
+     }
+@@ -78,6 +107,10 @@ class AzulApiRequest {
+     getArchiveFullName() {
+         return this.archiveFullName;
+     }
++    /** Lower-case hex SHA-256 of the archive, as published by Azul. */
++    getSha256() {
++        return this.sha256;
++    }
+     getJavaHomeDirName() {
+         return this.javaHomeDirName;
+     }
+diff --git a/node_modules/@arffornia/nexus_java/dist/src/NexusJava.js b/node_modules/@arffornia/nexus_java/dist/src/NexusJava.js
+index 12ef6e0..92e0050 100644
+--- a/node_modules/@arffornia/nexus_java/dist/src/NexusJava.js
++++ b/node_modules/@arffornia/nexus_java/dist/src/NexusJava.js
+@@ -7,6 +7,8 @@ exports.NexusJava = void 0;
+ const axios_1 = __importDefault(require("axios"));
+ const fs_1 = __importDefault(require("fs"));
+ const path_1 = __importDefault(require("path"));
++const crypto_1 = __importDefault(require("crypto"));
++const promises_1 = require("stream/promises");
+ const child_process_1 = require("child_process");
+ const adm_zip_1 = __importDefault(require("adm-zip"));
+ const tar_1 = require("tar");
+@@ -14,6 +16,8 @@ const Callback_1 = require("./Callback");
+ const OsType_1 = require("./distribution/OsType");
+ const AzulApiRequest_1 = require("./AzulApiRequest");
+ class NexusJava {
++    /** A download that receives nothing for this long fails with code ETIMEDOUT. */
++    static downloadIdleTimeoutMs = 60_000;
+     installPath;
+     javaVersionInfo;
+     callback;
+@@ -35,15 +39,13 @@ class NexusJava {
+         const apiRequest = await AzulApiRequest_1.AzulApiRequest.build(this.javaVersionInfo);
+         const archiveUrl = apiRequest.getArchiveUrl();
+         this.callback?.onStep(Callback_1.Step.DOWNLOADING);
+-        // If the archive doesn't exist, download it
++        const expectedSha256 = apiRequest.getSha256();
++        // Reuse an existing archive only if it is complete and intact
++        if (fs_1.default.existsSync(archivePath) && await NexusJava.sha256File(archivePath) !== expectedSha256) {
++            fs_1.default.rmSync(archivePath, { force: true });
++        }
+         if (!fs_1.default.existsSync(archivePath)) {
+-            const writer = fs_1.default.createWriteStream(archivePath);
+-            const response = await axios_1.default.get(archiveUrl.toString(), { responseType: 'stream' });
+-            response.data.pipe(writer);
+-            await new Promise((resolve, reject) => {
+-                writer.on('finish', resolve);
+-                writer.on('error', reject);
+-            });
++            await this.downloadVerified(archiveUrl.toString(), archivePath, expectedSha256);
+         }
+         this.callback?.onStep(Callback_1.Step.EXTRACTING);
+         // Extract archive
+@@ -69,19 +71,57 @@ class NexusJava {
+         // Return the absolute path to the extracted Java directory
+         return this.getJavaPath();
+     }
+-    isJavaInstalled() {
+-        const javaBinDir = path_1.default.join(this.getJavaInstallDirName(), "bin");
+-        // Check the java bin dir exists
+-        if (!fs_1.default.existsSync(javaBinDir)) {
+-            return false;
++    /**
++     * Downloads `url` to a temporary file next to `destination`, checks its SHA-256 and only then
++     * renames it to `destination`. On any failure the temporary file is removed and nothing is left
++     * at `destination`.
++     */
++    async downloadVerified(url, destination, expectedSha256) {
++        const tmpPath = `${destination}.download`;
++        fs_1.default.rmSync(tmpPath, { force: true });
++        try {
++            const hash = crypto_1.default.createHash('sha256');
++            const idleMs = NexusJava.downloadIdleTimeoutMs;
++            const response = await axios_1.default.get(url, { responseType: 'stream', timeout: idleMs });
++            // A connection that freezes without closing sends no 'error' event: fail it after a silence.
++            const idleTimer = setTimeout(() => response.data.destroy(Object.assign(new Error(`timeout of ${idleMs}ms exceeded while downloading ${url}`), { code: 'ETIMEDOUT' })), idleMs);
++            response.data.on('data', (chunk) => {
++                idleTimer.refresh();
++                hash.update(chunk);
++            });
++            try {
++                await (0, promises_1.pipeline)(response.data, fs_1.default.createWriteStream(tmpPath));
++            }
++            finally {
++                clearTimeout(idleTimer);
++            }
++            const actualSha256 = hash.digest('hex');
++            if (actualSha256 !== expectedSha256) {
++                throw new Error(`Checksum mismatch for ${url}: expected sha256 ${expectedSha256}, got ${actualSha256}`);
++            }
++            fs_1.default.renameSync(tmpPath, destination);
+         }
+-        // Check if the java executable
+-        const javaExecutable = path_1.default.join(javaBinDir, this.javaVersionInfo.getOsType() == OsType_1.OsType.LINUX ? 'java' : 'java.exe');
++        catch (error) {
++            fs_1.default.rmSync(tmpPath, { force: true });
++            throw error;
++        }
++    }
++    static async sha256File(filePath) {
++        const hash = crypto_1.default.createHash('sha256');
++        for await (const chunk of fs_1.default.createReadStream(filePath)) {
++            hash.update(chunk);
++        }
++        return hash.digest('hex');
++    }
++    isJavaInstalled() {
++        const javaExecutable = this.getJavaPath();
++        // Check the java executable exists
+         if (!fs_1.default.existsSync(javaExecutable)) {
+             return false;
+         }
+         try {
+-            const javaVersion = (0, child_process_1.execSync)(`${javaExecutable} --version`, { stdio: 'pipe' }).toString();
++            // execFileSync runs the binary directly (no shell), so paths with spaces work
++            const javaVersion = (0, child_process_1.execFileSync)(javaExecutable, ['--version'], { stdio: 'pipe' }).toString();
+             if (!javaVersion.includes(`build ${this.javaVersionInfo.getJavaVersion()}.`)) {
+                 return false;
+             }
+@@ -93,7 +133,19 @@ class NexusJava {
+         return true;
+     }
+     getJavaPath() {
+-        return path_1.default.resolve(this.getJavaInstallDirName(), "bin", `java${this.javaVersionInfo.getOsType() == OsType_1.OsType.LINUX ? "" : ".exe"}`);
++        return path_1.default.resolve(this.getJavaInstallDirName(), ...this.getJavaExecutableSubPath());
++    }
++    // Location of the java binary inside the extracted Azul archive, per OS
++    getJavaExecutableSubPath() {
++        switch (this.javaVersionInfo.getOsType()) {
++            case OsType_1.OsType.WINDOWS:
++                return ["bin", "java.exe"];
++            case OsType_1.OsType.MACOS:
++                // Azul macOS archives use the bundle layout: <dir>/Contents/Home/bin/java
++                return ["Contents", "Home", "bin", "java"];
++            default:
++                return ["bin", "java"];
++        }
+     }
+     // Generate the path for the standart archive name
+     getArchivePath() {

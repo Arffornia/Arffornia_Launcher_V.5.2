@@ -106,6 +106,8 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - The mod list (`config/launcher/modList.json`) and external files (`config/launcher/`) are both fetched from `Arffornia_Provisioning`'s
   mutable `main` branches on raw.githubusercontent.
 - The Nexus libraries come from the public npm registry, not from git.
+  `patches/@arffornia+nexus_java+1.0.5.patch` carries fixes from Nexus_Java (main and its PR #29) until 1.0.6 is
+  published: update the dependency, then delete the patch and `test/unit/nexusJavaPatch.test.js`.
 - Network calls of the launch go through `withNetRetry` (`src/main/netRetry.js`): 4 tries, ~10 s.
   Nexus_Mods' own retry skips `ENOTFOUND`, so `src/main/packSync.js` retries its failed files as
   a whole. After a clean sync, `packSync` saves the verified file list in
