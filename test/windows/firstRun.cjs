@@ -287,10 +287,8 @@ function simulateInMainProcess(_electron, { pack, mesa }) {
   childProcess.spawn = function (command, ...rest) {
     if (mesa && /[\\/]javaw?\.exe$/i.test(command)) {
       for (const file of nodeFs.readdirSync(mesa)) {
-        nodeFs.copyFileSync(
-          nodePath.join(mesa, file),
-          nodePath.join(nodePath.dirname(command), file)
-        )
+        const target = nodePath.join(nodePath.dirname(command), file)
+        if (!nodeFs.existsSync(target)) nodeFs.copyFileSync(nodePath.join(mesa, file), target)
       }
     }
     return spawnReal.call(this, command, ...rest)
@@ -476,7 +474,7 @@ async function updateWhileOpen(exe) {
   await pageShot(page, 'update-ready')
   await closeLauncher(app, page)
   let after = before
-  for (let i = 0; i < 90 && after === before; i++) {
+  for (let i = 0; i < 90 && after !== downloaded; i++) {
     await sleep(1000)
     after = uninstallEntry()?.DisplayVersion
   }
@@ -593,6 +591,8 @@ async function gameScenario() {
     note(`games after Play in a reopened launcher: ${gameProcesses().length}`)
     await pageShot(session.page, 'play-while-game-runs')
     desktopShot('play-while-game-runs')
+    const refused = read(LAUNCHER_LOG).includes('notifications.game_already_running')
+    check('the reopened launcher says the game is already running', refused)
     check(
       'Play in a reopened launcher starts no second game',
       gameProcesses().length === 1,
