@@ -240,7 +240,7 @@
       "repair_confirm": "Repair now? It can take a few minutes.",
       "repair_confirm_action": "Yes, repair",
       "cancel": "Cancel",
-      "repairing": "Repairing… {percent} %",
+      "repairing": "Repairing… {percent}%",
       "repair_blocked": "Close the game to repair the installation."
     },
     "about": {
@@ -354,7 +354,7 @@
     "details_no_file": "The report holds the end of the game log. Your tokens and the path of your user folder are removed.",
     "exit_code": "Exit code: {code}",
     "comment_label": "What were you doing? (optional)",
-    "comment_placeholder": "E.g. I opened the quest book on the test server",
+    "comment_placeholder": "E.g. I opened the goals with G on the test server",
     "send": "Send",
     "sending": "Sending...",
     "ignore": "Ignore",
@@ -428,8 +428,8 @@
     "summary": {
       "stage": "Stage {n}",
       "milestones": "{done} / {total} goals",
-      "left": "{left} more for {pct} %, then deliver the module to open stage {next}.",
-      "met": "{pct} % reached: deliver the module to open stage {next}.",
+      "left": "{left} more for {pct}%, then deliver the module to open stage {next}.",
+      "met": "{pct}% reached: deliver the module to open stage {next}.",
       "module": "Module for stage {n}",
       "last": "Last stage"
     },

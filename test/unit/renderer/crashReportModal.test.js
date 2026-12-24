@@ -51,7 +51,7 @@ describe('crash report modal', () => {
 
     // Assert
     expect(dialog().querySelector('.crash-question').textContent).toBe(
-      'Le jeu a planté. Envoyer le rapport à l’équipe ?'
+      'Le jeu a planté. Envoyer le rapport à l’équipe ?'
     )
     expect([...dialog().querySelectorAll('button')].map((b) => b.textContent.trim())).toEqual([
       'Ignorer',
