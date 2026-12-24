@@ -145,7 +145,8 @@ autoUpdater.on('update-downloaded', (info) => {
  * @param {string} messageKey e.g. 'notifications.login_failed'
  * @param {'msg' | 'update' | 'error'} type
  * @param {Record<string, string | number>} [params] named interpolation values
- * @param {{ action?: 'retry_launch' }} [options] a button the notification offers
+ * @param {{ action?: 'retry_launch', sticky?: boolean }} [options] a button the notification
+ *   offers; `sticky` keeps it on screen until the player closes it
  */
 export function addNotification(messageKey, type, params = {}, options = {}) {
   if (mainWindow && mainWindow.webContents) {

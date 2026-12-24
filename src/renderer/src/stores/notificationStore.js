@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 
 let nextId = 0
 const KNOWN_ACTIONS = new Set(['retry_launch'])
-/** Errors stay on screen until closed; the rest slide away after this and wait on the Notifications page. */
+/** Errors and sticky ones stay on screen until closed; the rest slide away after this and wait on the Notifications page. */
 export const TOAST_MS = 7000
 
 export const useNotificationStore = defineStore('notification', {
@@ -18,21 +18,24 @@ export const useNotificationStore = defineStore('notification', {
      * @param {string} messageKey translation key, e.g. 'notifications.shader_installed'
      * @param {'msg' | 'update' | 'error'} type
      * @param {Record<string, unknown>} [params] named interpolation values
-     * @param {{ action?: string }} [options] `action: 'retry_launch'` adds a Retry button
+     * @param {{ action?: string, sticky?: boolean }} [options] `action: 'retry_launch'` adds a
+     *   Retry button; `sticky` keeps the message on screen until the player closes it
      */
     addNotification(messageKey, type = 'msg', params = {}, options = {}) {
       const id = `${Date.now()}-${nextId++}`
       const action = KNOWN_ACTIONS.has(options?.action) ? options.action : null
+      const sticky = type === 'error' || options?.sticky === true
       this.notifications.push({
         id,
         messageKey,
         params,
         type,
         action,
+        sticky,
         time: Date.now(),
         toast: true
       })
-      if (type !== 'error') setTimeout(() => this.hideToast(id), TOAST_MS)
+      if (!sticky) setTimeout(() => this.hideToast(id), TOAST_MS)
     },
     hideToast(id) {
       const notif = this.notifications.find((n) => n.id === id)

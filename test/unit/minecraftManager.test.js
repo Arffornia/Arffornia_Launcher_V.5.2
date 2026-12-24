@@ -520,6 +520,29 @@ describe('launchMC', () => {
     ])
   })
 
+  it('tells the player which added mods were removed, until the message is closed', async () => {
+    // Arrange
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+    m.syncPack.mockImplementation(async ({ onPlayerModsRemoved }) => {
+      onPlayerModsRemoved(['a.jar', 'b.jar'])
+      return { source: 'online', failures: [], network: null }
+    })
+
+    // Act
+    await launchMC()
+
+    // Assert
+    expect(m.notifications).toEqual([
+      {
+        message: 'notifications.player_mods_removed',
+        type: 'msg',
+        params: { files: 'a.jar, b.jar' },
+        options: { sticky: true }
+      }
+    ])
+  })
+
   it('never puts an errno in a notification', async () => {
     // Arrange
     m.launchMSAuth.mockResolvedValue(auth)

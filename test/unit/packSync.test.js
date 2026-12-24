@@ -210,6 +210,47 @@ describe('syncPack online', () => {
     expect(m.instances).toHaveLength(2)
   })
 
+  describe('when mods/ holds files the pack does not have', () => {
+    const syncDeleting = async (...deleted) => {
+      m.updateResults.push({ failures: [], deleted })
+      const onPlayerModsRemoved = vi.fn()
+      await run({ onPlayerModsRemoved })
+      return onPlayerModsRemoved
+    }
+
+    it('names the mods the player had added', async () => {
+      const onPlayerModsRemoved = await syncDeleting('MyMinimap.jar', 'old.jar.disabled')
+
+      expect(onPlayerModsRemoved.mock.calls).toEqual([[['MyMinimap.jar', 'old.jar.disabled']]])
+    })
+
+    it('says nothing about a mod dropped by a pack update', async () => {
+      await run()
+
+      const onPlayerModsRemoved = await syncDeleting('ae2.jar')
+
+      expect(onPlayerModsRemoved).not.toHaveBeenCalled()
+    })
+
+    it('says nothing about files of the system or of a cut download', async () => {
+      const onPlayerModsRemoved = await syncDeleting('.DS_Store', 'ae2.jar.0a1b2c.part')
+
+      expect(onPlayerModsRemoved).not.toHaveBeenCalled()
+    })
+
+    it('names them even when a pack file fails, since they are already deleted', async () => {
+      m.updateResults.push({
+        failures: [{ stage: 'download', name: 'mods/ae2.jar', error: 'Hash mismatch for ae2' }],
+        deleted: ['MyMinimap.jar']
+      })
+      const onPlayerModsRemoved = vi.fn()
+
+      await run({ onPlayerModsRemoved })
+
+      expect(onPlayerModsRemoved).toHaveBeenCalledWith(['MyMinimap.jar'])
+    })
+  })
+
   describe('when files fail one after the other', () => {
     const reset = () => Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
     beforeEach(() => {
