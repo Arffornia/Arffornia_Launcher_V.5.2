@@ -123,6 +123,15 @@ const runningStates = () =>
   m.sent.filter((s) => s.channel === 'gameRunningState').map((s) => s.data.isRunning)
 
 describe('launchMC', () => {
+  it('tells the game its version, for problem reports sent from inside the game', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+
+    await launchMC()
+
+    expect(m.clients[0].opts.customArgs).toEqual(['-Darffornia.launcher.version=5.2.3'])
+  })
+
   it('keeps the launcher open while playing when nothing is saved', async () => {
     m.launchMSAuth.mockResolvedValue(auth)
     m.launchResult = { pid: 42 }
