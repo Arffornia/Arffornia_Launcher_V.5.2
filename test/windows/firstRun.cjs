@@ -24,7 +24,7 @@ const ACCENT_HOME = 'C:\\Users\\Rémi Test'
 const SCENARIOS = {
   screen: {},
   game: {},
-  accent: { home: ACCENT_HOME, culture: 'fr-FR' },
+  accent: { home: ACCENT_HOME, culture: 'fr-FR', args: ['--lang=fr'] },
   // A redirected profile, much deeper than C:\Users\<20 characters>.
   'long-path': { home: `C:\\Users\\Rémi Test\\${'dossier-tres-long-'.repeat(5)}fin` },
   locks: { locks: true }
@@ -196,7 +196,12 @@ function checkInstall() {
 /** Starts the app like a double-click, without any test hook, and times its window. */
 async function startLikeAPlayer(exe) {
   const started = Date.now()
-  const child = spawn(exe, [], { env, detached: true, stdio: 'ignore', cwd: path.dirname(exe) })
+  const child = spawn(exe, scenario.args ?? [], {
+    env,
+    detached: true,
+    stdio: 'ignore',
+    cwd: path.dirname(exe)
+  })
   child.unref()
   let ms = null
   while (ms === null && Date.now() - started < 60_000) {
@@ -212,13 +217,18 @@ async function startLikeAPlayer(exe) {
   return child.pid
 }
 
+/** With the launcher's own X. Playwright's close event waits for the game too, so look at the process. */
 async function closeLauncher(app, page) {
-  const closed = app.waitForEvent('close', { timeout: 60_000 })
+  const { pid } = app.process()
   await page.locator('.lf-win--x').click()
-  await closed
+  for (let i = 0; i < 30; i++) {
+    if (!mainProcesses().some((p) => p.ProcessId === pid)) return
+    await sleep(500)
+  }
+  throw new Error('the launcher is still running 15 s after its X')
 }
 
-async function openInstalled(exe, { simulate = true, args = [] } = {}) {
+async function openInstalled(exe, { simulate = true, args = scenario.args ?? [] } = {}) {
   const app = await electron.launch({
     executablePath: exe,
     args,
@@ -318,11 +328,15 @@ async function checkWindowFits(app, page, label) {
     return { bounds: win.getBounds(), area: display.workArea, scale: display.scaleFactor }
   })
   const { bounds: b, area: a, scale } = view
-  const fits =
-    b.x >= a.x && b.y >= a.y && b.x + b.width <= a.x + a.width && b.y + b.height <= a.y + a.height
+  // Windows' own rounding at 125 % and 150 % leaves the window one unit larger.
+  const inside = (left, top, width, height) =>
+    left >= a.x - 2 &&
+    top >= a.y - 2 &&
+    left + width <= a.x + a.width + 2 &&
+    top + height <= a.y + a.height + 2
   check(
     `the window fits the screen (${label})`,
-    fits,
+    inside(b.x, b.y, b.width, b.height),
     `window ${b.width}x${b.height} at ${b.x},${b.y}, usable ${a.width}x${a.height}, scale ${scale}`
   )
   for (const [name, selector] of [
@@ -330,14 +344,7 @@ async function checkWindowFits(app, page, label) {
     ['close', '.lf-win--x']
   ]) {
     const box = await page.locator(selector).boundingBox()
-    const bottom = box ? b.y + box.y + box.height : Infinity
-    const right = box ? b.x + box.x + box.width : Infinity
-    const visible =
-      box &&
-      b.y + box.y >= a.y &&
-      bottom <= a.y + a.height &&
-      right <= a.x + a.width &&
-      b.x + box.x >= a.x
+    const visible = box && inside(b.x + box.x, b.y + box.y, box.width, box.height)
     check(`${name} is on the screen (${label})`, visible, JSON.stringify(box))
   }
 }
@@ -360,7 +367,7 @@ async function screenScenario() {
 
   await stage('double-click', async () => {
     const pid = await startLikeAPlayer(exe)
-    spawn(exe, [], { env, detached: true, stdio: 'ignore' }).unref()
+    spawn(exe, scenario.args ?? [], { env, detached: true, stdio: 'ignore' }).unref()
     await sleep(8000)
     check(
       'a second double-click opens no second launcher',
@@ -393,6 +400,8 @@ async function screenScenario() {
     await closeLauncher(app, page)
   })
 
+  // The launcher keeps the language of its first start: a French PC starts without that file.
+  fs.rmSync(path.join(GAME, 'launcherOptions.json'), { force: true })
   for (const [label, steps, factor] of [
     ['100 %', 0, 1],
     ['125 %', 1, 1.25],
@@ -445,7 +454,9 @@ async function screenScenario() {
 async function updateWhileOpen(exe) {
   const dir = process.env.UPDATE_DIR
   const server = http.createServer((req, res) => {
-    const file = path.join(dir, path.basename(decodeURIComponent(req.url.split('?')[0])))
+    // electron-builder names the file with spaces on disk and with hyphens in latest.yml.
+    const wanted = path.basename(decodeURIComponent(req.url.split('?')[0]))
+    const file = path.join(dir, wanted.endsWith('.exe') ? wanted.replace(/-/g, ' ') : wanted)
     if (!fs.existsSync(file)) return res.writeHead(404).end()
     res.writeHead(200, { 'Content-Length': fs.statSync(file).size })
     fs.createReadStream(file).pipe(res)
@@ -551,6 +562,7 @@ async function gameScenario() {
     check('the game reaches its first screen', true, `${seconds} s after Java`)
     desktopShot('game-first-screen')
     const log = read(GAME_LOG)
+    note(`game language: ${/^lang:.*/m.exec(read(path.join(GAME, 'options.txt')))?.[0]}`)
     note(`renderer: ${/OpenGL.*|Backend API.*/.exec(log)?.[0]}`)
     // The accessibility question of a first start: Escape answers it and opens the title screen.
     desktop('keys', { Keys: '{ESC}' })
@@ -561,7 +573,7 @@ async function gameScenario() {
   if (gameProcesses().length === 0) return
 
   await stage('second launcher while the game runs', async () => {
-    spawn(exe, [], { env, detached: true, stdio: 'ignore' }).unref()
+    spawn(exe, scenario.args ?? [], { env, detached: true, stdio: 'ignore' }).unref()
     await sleep(8000)
     check(
       'no second launcher while the game runs',
@@ -638,6 +650,13 @@ async function main() {
   try {
     await stage(SCENARIO, SCENARIO === 'screen' ? screenScenario : gameScenario)
   } finally {
+    for (const p of [...gameProcesses(), ...mainProcesses()]) {
+      try {
+        process.kill(p.ProcessId)
+      } catch (error) {
+        note(`could not stop ${p.ProcessId}: ${error.message}`)
+      }
+    }
     fs.writeFileSync(stopFile, '')
     await stage('evidence', saveEvidence)
   }

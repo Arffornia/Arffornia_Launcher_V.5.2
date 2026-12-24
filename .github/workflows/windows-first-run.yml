@@ -6,7 +6,7 @@ name: windows-first-run
 on:
   workflow_dispatch:
   push:
-    branches: [ci/windows-first-run]
+    branches: [ci/windows-first-run, ci/windows-first-run-fixed]
 
 permissions:
   contents: read
