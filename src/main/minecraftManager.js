@@ -14,6 +14,7 @@ import { isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
+import { seedGameLanguage } from './gameLanguage'
 import { openLaunchSplash } from './launchSplash'
 import { keepsLauncherOpen, minimizeForGame, restoreAfterGame } from './launcherWindow'
 import {
@@ -358,6 +359,11 @@ export async function launchMC() {
       applyEnvironmentServerList(launcherSettings.GAME_DIR, launcherSettings.ENVIRONMENT, logger)
     } catch (error) {
       logger.warn(`Could not set the server list: ${error.message}`)
+    }
+    try {
+      seedGameLanguage(launcherSettings.GAME_DIR, currentUser.getLang())
+    } catch (error) {
+      logger.warn(`Could not set the game language: ${error.message}`)
     }
 
     logger.info(

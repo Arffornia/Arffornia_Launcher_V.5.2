@@ -11,6 +11,7 @@ const m = vi.hoisted(() => ({
   sent: [],
   notifications: [],
   allocatedRam: '',
+  seedGameLanguage: vi.fn(),
   keepLauncherOpen: '',
   window: null,
   totalGb: 16,
@@ -29,6 +30,7 @@ vi.mock('../../src/main/index.js', () => ({
   getMainWindow: () => m.window
 }))
 vi.mock('../../src/main/ipc', () => ({ handle: vi.fn() }))
+vi.mock('../../src/main/gameLanguage', () => ({ seedGameLanguage: m.seedGameLanguage }))
 vi.mock('../../src/main/launchSplash', () => ({ openLaunchSplash: m.openLaunchSplash }))
 vi.mock('../../src/main/user', () => ({ default: { getLang: () => 'fr' } }))
 vi.mock('../../src/main/ipcHandlers/nexusSaverHandler', () => ({
@@ -292,6 +294,15 @@ describe('launchMC', () => {
     expect(m.openLaunchSplash).toHaveBeenCalledWith(expect.objectContaining({ locale: 'fr' }))
     expect(m.splash.watch).toHaveBeenCalledWith(m.clients[0])
     expect(m.splash.hide).not.toHaveBeenCalled()
+  })
+
+  it('gives the launcher language to the first game', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 42 }
+
+    await launchMC()
+
+    expect(m.seedGameLanguage).toHaveBeenCalledWith(expect.any(String), 'fr')
   })
 
   it('keeps the splash closed during the MCLC asset check', async () => {
