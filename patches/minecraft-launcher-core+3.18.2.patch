@@ -1,5 +1,5 @@
 diff --git a/node_modules/minecraft-launcher-core/components/handler.js b/node_modules/minecraft-launcher-core/components/handler.js
-index 111a797..552b760 100644
+index 111a797..8a22027 100644
 --- a/node_modules/minecraft-launcher-core/components/handler.js
 +++ b/node_modules/minecraft-launcher-core/components/handler.js
 @@ -1,3 +1,4 @@
@@ -156,7 +156,7 @@ index 111a797..552b760 100644
      }
  
      const index = JSON.parse(fs.readFileSync(path.join(assetDirectory, 'indexes', `${assetId}.json`), { encoding: 'utf8' }))
-@@ -172,22 +190,57 @@ class Handler {
+@@ -172,22 +190,58 @@ class Handler {
        total: Object.keys(index.objects).length
      })
  
@@ -178,7 +178,8 @@ index 111a797..552b760 100644
 +    const skipHash = alreadyVerified && !this.options.overrides.verifyAssets
 +    // A few files at a time, so that a dead connection stops the download after a few failures
 +    // instead of timing out on each of the thousands of assets.
-+    const assets = Object.keys(index.objects)
++    // Some names share one file: downloading it twice at once makes one check read a half-written file.
++    const assets = [...new Map(Object.entries(index.objects).map(([name, { hash }]) => [hash, name])).values()]
 +    const sockets = this.options.overrides.maxSockets || 2
 +    let nextAsset = 0
 +    let failedAssets = 0
@@ -218,7 +219,7 @@ index 111a797..552b760 100644
  
      // Copy assets to legacy if it's an older Minecraft version.
      if (this.isLegacy()) {
-@@ -473,6 +526,7 @@ class Handler {
+@@ -473,6 +527,7 @@ class Handler {
  
    async downloadToDirectory (directory, libraries, eventName) {
      const libs = []
@@ -226,7 +227,7 @@ index 111a797..552b760 100644
  
      await Promise.all(libraries.map(async library => {
        if (!library) return
-@@ -501,7 +555,12 @@ class Handler {
+@@ -501,7 +556,12 @@ class Handler {
  
        if (!fs.existsSync(path.join(jarPath, name))) await downloadLibrary(library)
        if (library.downloads && library.downloads.artifact) {
@@ -240,7 +241,7 @@ index 111a797..552b760 100644
        }
  
        counter++
-@@ -513,6 +572,7 @@ class Handler {
+@@ -513,6 +573,7 @@ class Handler {
        libs.push(`${jarPath}${path.sep}${name}`)
      }))
      counter = 0
