@@ -10,6 +10,7 @@ import { handle } from './ipc'
 import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions } from './memory'
 import { PACK_CACHE_FILE, syncPack } from './packSync'
+import { isDiskFull, missingDiskGb } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
@@ -179,6 +180,18 @@ async function installJava(onRetry) {
   return nexusJava
 }
 
+// Written by MCLC (patched) once every asset is verified: the last step of an install.
+const INSTALLED_STAMP = path.join(
+  'assets',
+  'indexes',
+  `${launcherSettings.GAME_VERSION}.verified.json`
+)
+
+function missingInstallGb() {
+  if (fs.existsSync(path.join(launcherSettings.GAME_DIR, INSTALLED_STAMP))) return 0
+  return missingDiskGb([launcherSettings.GAME_DIR, launcherSettings.JAVA_DIR])
+}
+
 function syncGamePack(onRetry) {
   progressManager.updateStep(StepName.FETCHING_MODS, 0.1)
   return syncPack({
@@ -225,14 +238,19 @@ export async function repairInstallation() {
     )
     const pack = await syncGamePack(onRetry)
     if (pack.failures.length > 0 || pack.source === 'cache') {
-      throw new Error(`pack sync left ${pack.failures.length} file(s) unverified`)
+      throw new Error(`pack sync left ${pack.failures.length} file(s) unverified`, {
+        cause: pack.failures[0]?.error
+      })
     }
     logger.info('Installation repaired.')
     addNotification('notifications.repair_done', 'msg')
     return { ok: true }
   } catch (err) {
     logger.error(`Repair failed: ${err}`)
-    addNotification('notifications.repair_failed', 'error')
+    addNotification(
+      isDiskFull(err) ? 'notifications.disk_full' : 'notifications.repair_failed',
+      'error'
+    )
     return { ok: false }
   } finally {
     isRepairing = false
@@ -260,6 +278,14 @@ export async function launchMC() {
     progressManager.clearRetry()
     if (!authToken) {
       logger.warn('Launch aborted: Microsoft authentication failed or was cancelled.')
+      resetLaunchState()
+      return
+    }
+
+    const missingGb = missingInstallGb()
+    if (missingGb > 0) {
+      logger.error(`Launch aborted: ${missingGb} GB missing on the disk of the install.`)
+      addNotification('notifications.disk_space_low', 'error', { size: missingGb }, RETRY_ACTION)
       resetLaunchState()
       return
     }
@@ -303,7 +329,9 @@ export async function launchMC() {
       for (const f of pack.failures.slice(0, 5)) {
         logger.error(`  [${f.stage}] ${f.name}: ${f.error}`)
       }
-      if (pack.network) {
+      if (pack.failures.some((f) => isDiskFull(f.error))) {
+        addNotification('notifications.disk_full', 'error', {}, RETRY_ACTION)
+      } else if (pack.network) {
         notifyNetworkFailure(pack.network)
       } else {
         addNotification(
@@ -406,7 +434,9 @@ export async function launchMC() {
   } catch (err) {
     splash?.hide('launch error')
     logger.error('LaunchMC error: ' + err)
-    if (!notifyNetworkFailure(err)) {
+    if (isDiskFull(err)) {
+      addNotification('notifications.disk_full', 'error', {}, RETRY_ACTION)
+    } else if (!notifyNetworkFailure(err)) {
       addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
     }
     resetLaunchState()

@@ -129,6 +129,8 @@
     "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue.",
     "crash_report_sent": "Rapport de plantage envoyé. Merci, l’équipe va regarder !",
     "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
+    "disk_space_low": "Il manque de la place sur le disque pour installer le jeu. Libère environ {size} Go, puis réessaie.",
+    "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
     "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
     "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
     "repair_running": "Une réparation est en cours : attends la fin avant de jouer.",

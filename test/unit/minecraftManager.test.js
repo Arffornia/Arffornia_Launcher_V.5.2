@@ -61,6 +61,10 @@ vi.mock('@arffornia/nexus_java', () => ({
   JavaType: { JRE: 'jre' },
   JavaVersionInfo: class {}
 }))
+vi.mock('../../src/main/diskSpace', async (importOriginal) => ({
+  ...(await importOriginal()),
+  missingDiskGb: () => m.missingDiskGb
+}))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
   PACK_CACHE_FILE: '.arffornia/verified-pack.json'
@@ -104,6 +108,7 @@ beforeEach(async () => {
   m.notifications.length = 0
   m.launchResult = null
   m.launchErrors = []
+  m.missingDiskGb = 0
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
   m.keepLauncherOpen = ''
@@ -233,6 +238,41 @@ describe('launchMC', () => {
       expect(m.notifications).toMatchObject([
         { message: 'notifications.network_unreachable', params: { host: 'piston-data.mojang.com' } }
       ])
+      expect(runningStates()).toEqual([true, false])
+    })
+  })
+
+  describe('when the disk is full', () => {
+    const noSpace = () =>
+      Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
+    beforeEach(() => m.launchMSAuth.mockResolvedValue(auth))
+
+    it('says so when Minecraft cannot be written', async () => {
+      m.launchErrors = [new Error('Could not download 1.21.1.jar', { cause: noSpace() })]
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([{ message: 'notifications.disk_full' }])
+    })
+
+    it('says so when a mod cannot be written', async () => {
+      const failures = [{ stage: 'download', name: 'mods/a.jar', error: noSpace().message }]
+      m.syncPack.mockResolvedValue({ source: 'online', failures, network: null })
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([{ message: 'notifications.disk_full' }])
+    })
+
+    it('says how much to free before downloading anything', async () => {
+      m.missingDiskGb = 2
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([
+        { message: 'notifications.disk_space_low', params: { size: 2 } }
+      ])
+      expect(m.downloadNeoforge).not.toHaveBeenCalled()
       expect(runningStates()).toEqual([true, false])
     })
   })
