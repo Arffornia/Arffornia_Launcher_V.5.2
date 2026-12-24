@@ -2,7 +2,14 @@ import './splash.css'
 import logoUrl from '../../../resources/img/Crafting_Table.png'
 import en from '../src/i18n/locales/en.json'
 import fr from '../src/i18n/locales/fr.json'
-import { THEMES, renderScene, smooth, fract } from './engine'
+import lineLoop from './media/line.webm'
+import lineStill from './media/line.webp'
+import smelterLoop from './media/smelter.webm'
+import smelterStill from './media/smelter.webp'
+import assemblerLoop from './media/assembler.webm'
+import assemblerStill from './media/assembler.webp'
+import cratesLoop from './media/crates.webm'
+import cratesStill from './media/crates.webp'
 
 const params = new URLSearchParams(location.search)
 const messages = params.get('lang') === 'fr' ? fr : en
@@ -23,64 +30,47 @@ const PIPS = [
   'gui.arffornia.loading.pip.resources',
   'gui.arffornia.loading.pip.ready'
 ]
-const MACHINES = ['miner', 'smelter', 'constructor', 'foundry', 'assembler', 'elevator']
 const DYK = [
   {
-    machine: 'miner',
-    at: [0.3, 2.5, 2],
-    z: 1.3,
-    name: 'gui.arffornia.machine.miner',
-    text: 'gui.arffornia.loading.dyk.miner'
-  },
-  {
-    machine: 'smelter',
-    at: [5.5, 2.5, 2],
-    z: 1.2,
+    loop: smelterLoop,
+    still: smelterStill,
     name: 'gui.arffornia.machine.smelter',
     text: 'gui.arffornia.loading.dyk.smelter'
   },
   {
-    machine: 'constructor',
-    at: [10.5, 2.5, 2],
-    z: 1.2,
-    name: 'gui.arffornia.machine.constructor',
-    text: 'gui.arffornia.loading.dyk.constructor'
+    loop: assemblerLoop,
+    still: assemblerStill,
+    name: 'gui.arffornia.machine.assembler',
+    text: 'gui.arffornia.loading.dyk.assembler'
   },
   {
-    machine: 'foundry',
-    at: [11.2, -2.9, 3],
-    z: 1.2,
-    name: 'gui.arffornia.machine.foundry',
-    text: 'gui.arffornia.loading.dyk.foundry'
-  },
-  {
-    machine: 'elevator',
-    at: [22.5, 2.0, 3],
-    z: 4.0,
-    name: 'gui.arffornia.machine.elevator',
+    loop: cratesLoop,
+    still: cratesStill,
+    name: 'gui.arffornia.machine.deliveries',
     text: 'gui.arffornia.loading.dyk.elevator'
   }
 ]
+const showsStills = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-// Spec 007 player experience: the factory stays at rest until the early window powers the Miner on,
-// so the handoff is where the scene comes alive.
-const REST = {
-  bt: 0,
-  mt: Object.fromEntries(MACHINES.map((m) => [m, 0])),
-  pw: Object.fromEntries(MACHINES.map((m) => [m, 0])),
-  flash: {},
-  launch: 0
+const fract = (x) => x - Math.floor(x)
+function smooth(from, to, x) {
+  const u = Math.min(1, Math.max(0, (x - from) / (to - from)))
+  return u * u * (3 - 2 * u)
 }
-const CAMERA = {
-  cx: 12.6,
-  cy: 2.2,
-  cz: 2.4,
-  scale: 1 / 22,
-  fx: 0.53,
-  fy: 0.405,
-  timeline: () => REST
+
+function createPicture(loop, still) {
+  if (showsStills) return Object.assign(new Image(), { src: still, alt: '' })
+  const video = document.createElement('video')
+  return Object.assign(video, { src: loop, poster: still, muted: true, loop: true })
 }
-const theme = THEMES.night
+function setPlaying(picture, playing) {
+  if (showsStills || picture.paused !== playing) return
+  if (playing) picture.play().catch(() => {})
+  else picture.pause()
+}
+
+const scene = createPicture(lineLoop, lineStill)
+document.getElementById('scene').appendChild(scene)
 
 const hud = document.getElementById('hud')
 hud.innerHTML = `
@@ -93,7 +83,7 @@ hud.innerHTML = `
       <div class="meta"><span class="versions"></span><span class="moj">Mojang Studios</span></div>
     </div>
   </div>
-  <div class="dyk"><canvas></canvas><span class="name"></span><div class="txt"><div class="lab"><span class="label"></span><span class="dots"></span></div><p></p></div></div>`
+  <div class="dyk"><div class="view"></div><span class="name"></span><div class="txt"><div class="lab"><span class="label"></span><span class="dots"></span></div><p></p></div></div>`
 
 const $ = (selector) => hud.querySelector(selector)
 $('.brand img').src = logoUrl
@@ -115,23 +105,14 @@ DYK.forEach(() => {
   $('.dyk .dots').appendChild(dot)
 })
 
-const canvas = document.getElementById('scene')
-const ctx = canvas.getContext('2d')
-const dykCanvas = $('.dyk canvas')
-const dykCtx = dykCanvas.getContext('2d')
+const cards = DYK.map((tip) => $('.dyk .view').appendChild(createPicture(tip.loop, tip.still)))
 const dots = [...hud.querySelectorAll('.dyk .dots i')]
 
 function fitToWindow() {
-  const dpr = window.devicePixelRatio || 1
-  canvas.width = Math.round(innerWidth * dpr)
-  canvas.height = Math.round(innerHeight * dpr)
   document.documentElement.style.setProperty('--ui', String(innerWidth / 1280))
-  return dpr
 }
-let dpr = fitToWindow()
-addEventListener('resize', () => {
-  dpr = fitToWindow()
-})
+fitToWindow()
+addEventListener('resize', fitToWindow)
 
 function drawHud(t) {
   const pct = STAGE_LIMIT * (1 - Math.exp(-t / STAGE_TIME_CONSTANT))
@@ -147,35 +128,11 @@ function drawDidYouKnow(t) {
   const k = fract(t / DYK_PERIOD)
   const tip = DYK[n]
   const alpha = smooth(0, 0.07, k) * (1 - smooth(0.94, 1, k))
-  const w = 320
-  const h = 136
-  if (dykCanvas.width !== w * dpr) {
-    dykCanvas.width = w * dpr
-    dykCanvas.height = h * dpr
-  }
-  const tall = tip.machine === 'elevator'
-  renderScene(dykCtx, w, h, dpr, theme, 20 + t, {
-    cx: tip.at[0] + tip.at[2] / 2,
-    cy: tip.at[1] + tip.at[2] / 2,
-    cz: tip.z,
-    scale: (tall ? 1 / 10.5 : 1 / 4.1) * (1 + 0.05 * k),
-    fx: 0.5,
-    fy: tall ? 0.52 : 0.7,
-    silhouettes: false,
-    drift: false,
-    only: tip.machine
+  cards.forEach((card, i) => {
+    card.style.opacity = i === n ? alpha.toFixed(3) : '0'
+    if (!showsStills) card.style.transform = `scale(${i === n ? 1 + 0.05 * k : 1})`
+    setPlaying(card, i === n)
   })
-  const cw = dykCanvas.width
-  const ch = dykCanvas.height
-  // a vignette so the machine reads as a close-up, not a crop of the big scene
-  const g = dykCtx.createRadialGradient(cw / 2, ch * 0.55, ch * 0.25, cw / 2, ch * 0.55, cw * 0.62)
-  g.addColorStop(0, 'rgba(10,16,20,0)')
-  g.addColorStop(1, 'rgba(10,16,20,0.85)')
-  dykCtx.setTransform(1, 0, 0, 1, 0, 0)
-  dykCtx.fillStyle = g
-  dykCtx.fillRect(0, 0, cw, ch)
-  dykCtx.fillStyle = `rgba(10,16,20,${(1 - alpha).toFixed(3)})`
-  dykCtx.fillRect(0, 0, cw, ch)
   $('.dyk .name').textContent = translate(tip.name)
   const text = $('.dyk p')
   text.textContent = translate(tip.text)
@@ -189,7 +146,6 @@ function drawDidYouKnow(t) {
 }
 
 function renderFrame(t) {
-  renderScene(ctx, innerWidth, innerHeight, dpr, theme, t, CAMERA)
   drawHud(t)
   drawDidYouKnow(t)
 }
@@ -203,6 +159,8 @@ function loop(now) {
 function setRunning(running) {
   cancelAnimationFrame(frameRequest)
   frameRequest = running ? requestAnimationFrame(loop) : 0
+  setPlaying(scene, running)
+  if (!running) cards.forEach((card) => setPlaying(card, false))
 }
 document.addEventListener('visibilitychange', () => setRunning(!document.hidden))
 document.fonts.ready.then(() => {

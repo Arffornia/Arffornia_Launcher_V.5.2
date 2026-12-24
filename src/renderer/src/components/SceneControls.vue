@@ -79,7 +79,7 @@ const shell = useShellStore()
 const shownIndex = ref(shell.sceneIndex)
 const swapping = ref(false)
 const names = computed(() => ({
-  kiln: t('scenes.kiln'),
+  line: t('scenes.line'),
   beehive: t('scenes.beehive'),
   mill: t('scenes.mill'),
   workshop: t('scenes.workshop')
