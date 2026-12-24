@@ -20,6 +20,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
 | `src/main/crashReport.js` | Crash detection on game exit (exit code, new `crash-reports/` file), redacted crash file + end of `latest.log`, sent to `POST /api/crash-reports` of the environment's website (docs#65); dialog `CrashReportModal.vue` |
 | `src/main/packSync.js`, `netRetry.js` | Pack fetch + sync with retries and the verified pack cache; retry/backoff and failure description |
+| `src/main/packChoice.js` | Which pack the environment installs, from Provisioning `config/packs.json` |
 | `src/main/progressManager.js` | Weighted global progress sent to the renderer (`globalProgress`) |
 | `src/main/launcherSettings.js` | Versions, endpoints, directories |
 | `src/preload/index.js` | `contextBridge` API exposed as `window.api` |
@@ -103,8 +104,10 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 - `src/renderer/src/vendor/progression-graph/` is a copy of the website's progression viewer (Paliers
   page). Never edit it here: change Arffornia_Website, then `tools/sync-progression-graph.sh`.
 - MCLC `debug` events contain the full launch command line.
-- The mod list (`config/launcher/modList.json`) and external files (`config/launcher/`) are both fetched from `Arffornia_Provisioning`'s
-  mutable `main` branches on raw.githubusercontent.
+- The pack comes from `Arffornia_Provisioning`'s mutable `main` on raw.githubusercontent. `config/packs.json` there says which
+  folder each environment installs (`launcher` = the full pack, `demo-launcher` = the small one); `src/main/packChoice.js` reads it
+  at every launch, so changing pack needs no launcher release. No file or no entry means `launcher`; an invalid file stops the launch.
+- After a clean sync, `packSync` deletes the files of the previous sync that the pack no longer has. Player files are never in that list.
 - The Nexus libraries come from the public npm registry, not from git.
 - Network calls of the launch go through `withNetRetry` (`src/main/netRetry.js`): 4 tries, ~10 s.
   Nexus_Mods' own retry skips `ENOTFOUND`, so `src/main/packSync.js` retries its failed files as

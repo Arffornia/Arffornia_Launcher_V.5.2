@@ -4,6 +4,7 @@ import path from 'path'
 import { NexusMods, ModFile, getHashTypeFromStr } from '@arffornia/nexus_mods'
 import { lockUrlFor, splitModList } from './modLock'
 import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
+import { choosePack, packUrls } from './packChoice'
 
 // Pack sync for a launch: fetch the mod list, its lock and the external files index (each with
 // bounded retries), then download and verify every file with Nexus_Mods.
@@ -14,7 +15,7 @@ import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 //   - it was written only after every file was downloaded and matched its hash, so it describes
 //     a state that was complete and launchable;
 //   - it is per game folder, which is per environment, and is ignored when it was saved for
-//     another mod list URL;
+//     another pack (or, when even the pack choice is unreachable, for another environment);
 //   - every mod (`mods/`) must still be present and match its hash. A missing or changed mod would
 //     need a download, which fails offline, so the launch stops with the network message instead;
 //   - other files (configs, servers.dat) only need to exist: the game and the launcher rewrite
@@ -23,7 +24,7 @@ import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 //   - nothing is deleted from the mods folder in this mode.
 // What it cannot know is whether the pack changed online since: the player is warned, and the
 // server refuses a client whose mods differ, so the worst case is a refused join, not a broken
-// install. It is used when any of the three documents (mod list, lock, external index) stays
+// install. It is used when any of the documents (pack choice, mod list, lock, index) stays
 // unreachable, since the pack cannot be synced without all of them. It is never used when they
 // were fetched but some files failed to download: then the files on disk are known to be stale.
 // Jars in mods/ that are not in the list are left in place (no deletion offline); the server
@@ -35,6 +36,8 @@ const JSON_TIMEOUT_MS = 10000
 // Error codes Nexus_Mods 1.1.0 does not retry itself (its RETRYABLE_CODES leave them out).
 const NOT_RETRIED_BY_NEXUS = /\b(ENOTFOUND|ENETDOWN|EHOSTDOWN)\b/
 const HASH_LENGTH = { SHA1: 40, MD5: 32, SHA256: 64 }
+
+const isMod = (filePath) => /^mods[\\/]/.test(filePath)
 
 async function fetchJsonText(url) {
   const response = await axios.get(url, {
@@ -66,11 +69,16 @@ function isCacheEntry(entry) {
   )
 }
 
-/** @returns {Array<{path: string, hash: string, hashType: string, url: string}> | null} */
-export function readPackCache(gameDir, modListUrl, fsImpl = fs) {
+/**
+ * @param {string} gameDir
+ * @param {(modListUrl: string) => boolean} isWantedPack
+ * @returns {Array<{path: string, hash: string, hashType: string, url: string}> | null}
+ */
+export function readPackCache(gameDir, isWantedPack, fsImpl = fs) {
   try {
     const cache = JSON.parse(fsImpl.readFileSync(path.join(gameDir, PACK_CACHE_FILE), 'utf8'))
-    if (cache?.schema !== PACK_CACHE_SCHEMA || cache.modListUrl !== modListUrl) return null
+    if (cache?.schema !== PACK_CACHE_SCHEMA || typeof cache.modListUrl !== 'string') return null
+    if (!isWantedPack(cache.modListUrl)) return null
     if (!Array.isArray(cache.files) || cache.files.length === 0) return null
     return cache.files.every(isCacheEntry) ? cache.files : null
   } catch {
@@ -159,6 +167,7 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
   // Nexus_Mods >= 1.1.0 returns { failures: [...] }; older versions return nothing.
   const failures = Array.isArray(result?.failures) ? result.failures : []
   if (failures.length === 0) {
+    removeStalePackFiles(gameDir, readPackCache(gameDir, () => true) ?? [], registered, logger)
     try {
       if (!writePackCache(gameDir, modListUrl, registered)) {
         logger.warn('Verified pack not saved: some files have no usable hash; no offline fallback.')
@@ -170,7 +179,21 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
   return failures
 }
 
-const isMod = (filePath) => /^mods[\\/]/.test(filePath)
+// Nexus_Mods only cleans mods/. Files of the previous sync that this pack does not have (another
+// pack, or an upgrade that dropped them) would stay: a KubeJS script about an absent mod is an
+// error screen at the next start.
+function removeStalePackFiles(gameDir, previousFiles, registered, logger) {
+  const kept = new Set(registered.map((f) => path.normalize(f.getFilePath())))
+  for (const file of previousFiles) {
+    if (isMod(file.path) || kept.has(path.normalize(file.path))) continue
+    try {
+      fs.rmSync(path.join(gameDir, file.path), { force: true })
+      logger.info(`Removed ${file.path}: it is not in the pack any more.`)
+    } catch (error) {
+      logger.warn(`Could not remove the old pack file ${file.path}: ${error.message}`)
+    }
+  }
+}
 
 async function syncFromCache({ gameDir, callback, files }) {
   const nexusMods = new NexusMods(gameDir, callback)
@@ -185,8 +208,8 @@ async function syncFromCache({ gameDir, callback, files }) {
 /**
  * @param {object} options
  * @param {string} options.gameDir
- * @param {string} options.modListUrl
- * @param {string} options.externalFilesUrl
+ * @param {string} options.configUrl the environment's `config/` folder (src/main/packChoice.js)
+ * @param {string} options.environmentId
  * @param {object} [options.callback] Nexus_Mods progress callback
  * @param {{ info: Function, warn: Function, error: Function }} options.logger
  * @param {Function} [options.onRetry] see withNetRetry
@@ -195,13 +218,13 @@ async function syncFromCache({ gameDir, callback, files }) {
  * @param {(ms: number) => Promise<void>} [options.sleep]
  * @returns {Promise<{ source: 'online' | 'cache', failures: Array<{stage: string, name: string, error: string}>, network: { kind: string, host: string | null } | null }>}
  *   `network` is set when every failure is a network one, and for the cache fallback
- * @throws the network error of the mod list fetch when it failed and no verified cache matches
+ * @throws the network error of the document fetch when it failed and no verified cache matches
  */
 export async function syncPack(options) {
   const {
     gameDir,
-    modListUrl,
-    externalFilesUrl,
+    configUrl,
+    environmentId,
     callback,
     logger,
     onRetry,
@@ -212,11 +235,16 @@ export async function syncPack(options) {
   const retry = (url) => ({ url, delaysMs, onRetry, logger, sleep })
 
   let docs
+  let urls = null
   try {
-    docs = await fetchPackDocuments({ modListUrl, externalFilesUrl, retry })
+    const pack = await choosePack({ configUrl, environmentId, fetchText: fetchJsonText, retry })
+    logger.info(`Pack of ${environmentId}: ${pack}.`)
+    urls = packUrls(configUrl, pack)
+    docs = await fetchPackDocuments({ ...urls, retry })
   } catch (error) {
-    const { kind, host } = describeNetworkError(error, error?.requestUrl ?? modListUrl)
-    const files = kind !== null ? readPackCache(gameDir, modListUrl) : null
+    const { kind, host } = describeNetworkError(error, error?.requestUrl ?? configUrl)
+    const isWantedPack = (url) => (urls ? url === urls.modListUrl : url.startsWith(configUrl))
+    const files = kind !== null ? readPackCache(gameDir, isWantedPack) : null
     if (!files) throw error
     logger.warn(
       `Pack list unreachable (${kind} on ${host}); checking the ${files.length} files of the ` +
@@ -242,8 +270,7 @@ export async function syncPack(options) {
   for (let attempt = 1; ; attempt++) {
     const failures = await syncOnline({
       gameDir,
-      modListUrl,
-      externalFilesUrl,
+      ...urls,
       callback,
       logger,
       docs

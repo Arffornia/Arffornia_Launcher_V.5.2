@@ -85,14 +85,14 @@ describe('beta build (ARFFORNIA_CHANNEL=beta)', () => {
   it('points Staging at the staging website, its pack and the test server', () => {
     const staging = environmentConfig('staging')
     expect(staging.api).toBe('https://staging.arffornia.com/api/')
-    expect(staging.modList).toBe('https://staging.arffornia.com/pack/config/launcher/modList.json')
+    expect(staging.packConfig).toBe('https://staging.arffornia.com/pack/config/')
     expect(staging.server).toBe('test.arffornia.com:25566')
   })
 
   it('points Test slot at the slot pack, which serves the mod build of the PR holding the slot', () => {
     const slot = environmentConfig('slot')
 
-    expect(slot.modList).toBe('https://test.arffornia.com/pack/config/launcher/modList.json')
+    expect(slot.packConfig).toBe('https://test.arffornia.com/pack/config/')
   })
 
   it('keeps production on the prod endpoints', () => {

@@ -23,6 +23,5 @@ export const launcherSettings = {
   GAME_VERSION_TYPE: 'release',
 
   MOD_LOADER_VERSION: '21.1.172',
-  JSON_MOD_LIST_URL: environment.modList,
-  JSON_EXTERNAL_FILES_URL: environment.externalFiles
+  PACK_CONFIG_URL: environment.packConfig
 }

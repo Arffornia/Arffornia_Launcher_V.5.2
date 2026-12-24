@@ -28,8 +28,7 @@ vi.mock('../../src/main/launcherSettings', () => ({
     },
     JAVA_VERSION: '21',
     MOD_LOADER_VERSION: '21.1.172',
-    JSON_MOD_LIST_URL: 'https://example.invalid/modList.json',
-    JSON_EXTERNAL_FILES_URL: 'https://example.invalid/',
+    PACK_CONFIG_URL: 'https://example.invalid/config/',
     ENVIRONMENT: { id: 'production' }
   }
 }))

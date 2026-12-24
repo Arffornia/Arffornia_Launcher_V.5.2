@@ -5,7 +5,5 @@
 // export const ARFFORNIA_API_ENDPOINT = "http://localhost:8000/api/";
 export const ARFFORNIA_API_ENDPOINT = 'https://arffornia.com/api/'
 
-export const JSON_MOD_LIST_URL =
-  'https://raw.githubusercontent.com/Arffornia/Arffornia_Provisioning/refs/heads/main/config/launcher/modList.json'
-export const JSON_EXTERNAL_FILES_URL =
-  'https://raw.githubusercontent.com/Arffornia/Arffornia_Provisioning/refs/heads/main/config/launcher/'
+export const PACK_CONFIG_URL =
+  'https://raw.githubusercontent.com/Arffornia/Arffornia_Provisioning/refs/heads/main/config/'

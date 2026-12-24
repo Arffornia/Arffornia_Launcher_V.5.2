@@ -7,6 +7,9 @@
 // the first 5 s, like the incident of 2026-11-29, to prove the launch recovers.
 // SMOKE_DNS_FAULT_HOSTS=test.arffornia.com limits the fault to those hosts (cached pack check).
 //
+// SMOKE_PACK_CONFIG_URL=http://127.0.0.1:8099/config/ takes the pack from another Provisioning
+// `config/` folder, for example a local checkout served by a static file server.
+//
 // SMOKE_FORCE_CRASH=1 then holds F3+C for 10 s (vanilla debug crash, needs xdotool) and checks the
 // launcher detects the crash. With SMOKE_CRASH_SITE_TOKEN (a Sanctum token of a website user of
 // the environment) the report is also sent: the offline profile has no Microsoft token, so only
@@ -77,8 +80,7 @@ vi.mock('../../src/main/launcherSettings', async (importOriginal) => {
       ...launcherSettings,
       ENVIRONMENT: env,
       ARFFORNIA_API_ENDPOINT: env.api,
-      JSON_MOD_LIST_URL: env.modList,
-      JSON_EXTERNAL_FILES_URL: env.externalFiles
+      PACK_CONFIG_URL: process.env.SMOKE_PACK_CONFIG_URL || env.packConfig
     }
   }
 })
@@ -198,7 +200,7 @@ describe(`launch smoke (${ENVIRONMENT})`, () => {
     if (DNS_FAULT_MS > 0) installDnsFault(DNS_FAULT_MS)
     record(
       'SMOKE',
-      `game dir ${launcherSettings.GAME_DIR}, mod list ${launcherSettings.JSON_MOD_LIST_URL}`
+      `game dir ${launcherSettings.GAME_DIR}, pack config ${launcherSettings.PACK_CONFIG_URL}`
     )
     expect(launcherSettings.GAME_DIR.startsWith(ROOT)).toBe(true)
 
