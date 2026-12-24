@@ -19,7 +19,12 @@ const MAIN_PROCESS_MOCKS = path.join(__dirname, 'mainProcessMocks.cjs')
  */
 async function launchApp(workDir, { mockMainProcess = false, networkDown = false } = {}) {
   const app = await electron.launch({
-    args: [...(mockMainProcess ? ['--require', MAIN_PROCESS_MOCKS] : []), '--no-sandbox', APP_DIR],
+    args: [
+      ...(mockMainProcess ? ['--require', MAIN_PROCESS_MOCKS] : []),
+      '--no-sandbox',
+      `--user-data-dir=${path.join(workDir, 'electron')}`,
+      APP_DIR
+    ],
     cwd: workDir,
     env: {
       ...process.env,

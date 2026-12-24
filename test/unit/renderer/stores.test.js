@@ -155,6 +155,17 @@ describe('notificationStore', () => {
     vi.useRealTimers()
   })
 
+  it('keeps a sticky message on screen until it is closed', () => {
+    vi.useFakeTimers()
+    const store = useNotificationStore()
+    store.addNotification('a', 'msg', {}, { sticky: true })
+
+    vi.advanceTimersByTime(TOAST_MS * 3)
+
+    expect(store.toasts).toHaveLength(1)
+    vi.useRealTimers()
+  })
+
   it('clears every notification', () => {
     const store = useNotificationStore()
     store.addNotification('a')

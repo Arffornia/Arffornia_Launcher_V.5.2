@@ -11,6 +11,19 @@
   gap: 14px;
   margin-top: 18px;
 }
+@media (max-width: 860px) {
+  .lp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lf .ui-sec-h {
+    align-items: flex-start;
+  }
+  /* The bar of the window takes the whole width there: the background plaque goes under it. */
+  .cap {
+    top: 52px;
+    padding-block: 6px;
+  }
+}
 .lp-card {
   padding: 20px 22px;
   scroll-margin-top: 64px;
@@ -668,13 +681,6 @@ label.lp-row__txt {
 }
 .lg.is-retry .lg-step {
   color: var(--ui-accent);
-}
-.lg .mod-status {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-dim);
 }
 .lg-cap b {
   margin-left: auto;

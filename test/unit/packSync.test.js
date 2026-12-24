@@ -55,8 +55,9 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
   }
   class NexusMods {
-    constructor(gameDir) {
+    constructor(gameDir, callback) {
       this.gameDir = gameDir
+      this.callback = callback
       this.files = []
       this.updateArgs = null
       m.instances.push(this)
@@ -83,6 +84,9 @@ vi.mock('@arffornia/nexus_mods', () => {
     }
     async updateMods(...args) {
       this.updateArgs = args
+      this.files.forEach((f, i) =>
+        this.callback.onProgress(i + 1, this.files.length, path.basename(f.filePath))
+      )
       if (m.syncsFiles) {
         const failures = []
         for (const f of this.files) {
@@ -96,7 +100,7 @@ vi.mock('@arffornia/nexus_mods', () => {
   return { NexusMods, ModFile, getHashTypeFromStr: (s) => s.toUpperCase() }
 })
 
-const { syncPack, readPackCache } = await import('../../src/main/packSync')
+const { peekPack, syncPack, readPackCache } = await import('../../src/main/packSync')
 
 const CONFIG = 'https://test.arffornia.com/pack/config/'
 const PACKS = `${CONFIG}packs.json`
@@ -190,6 +194,21 @@ describe('syncPack online', () => {
     ])
   })
 
+  it('counts the mods apart from the settings of the pack', async () => {
+    // Arrange
+    const onProgress = vi.fn()
+
+    // Act
+    await run({ callback: { onProgress } })
+
+    // Assert
+    expect(onProgress.mock.calls).toEqual([
+      [1, 3, 'ae2.jar', { kind: 'mods', index: 1, total: 2 }],
+      [2, 3, 'arffornia.jar', { kind: 'mods', index: 2, total: 2 }],
+      [3, 3, 'a.toml', { kind: 'files', index: 1, total: 1 }]
+    ])
+  })
+
   it('retries pack files that failed on the network, then succeeds', async () => {
     // Arrange
     m.updateResults.push({
@@ -208,6 +227,47 @@ describe('syncPack online', () => {
     // Assert
     expect(result.failures).toEqual([])
     expect(m.instances).toHaveLength(2)
+  })
+
+  describe('when mods/ holds files the pack does not have', () => {
+    const syncDeleting = async (...deleted) => {
+      m.updateResults.push({ failures: [], deleted })
+      const onPlayerModsRemoved = vi.fn()
+      await run({ onPlayerModsRemoved })
+      return onPlayerModsRemoved
+    }
+
+    it('names the mods the player had added', async () => {
+      const onPlayerModsRemoved = await syncDeleting('MyMinimap.jar', 'old.jar.disabled')
+
+      expect(onPlayerModsRemoved.mock.calls).toEqual([[['MyMinimap.jar', 'old.jar.disabled']]])
+    })
+
+    it('says nothing about a mod dropped by a pack update', async () => {
+      await run()
+
+      const onPlayerModsRemoved = await syncDeleting('ae2.jar')
+
+      expect(onPlayerModsRemoved).not.toHaveBeenCalled()
+    })
+
+    it('says nothing about files of the system or of a cut download', async () => {
+      const onPlayerModsRemoved = await syncDeleting('.DS_Store', 'ae2.jar.0a1b2c.part')
+
+      expect(onPlayerModsRemoved).not.toHaveBeenCalled()
+    })
+
+    it('names them even when a pack file fails, since they are already deleted', async () => {
+      m.updateResults.push({
+        failures: [{ stage: 'download', name: 'mods/ae2.jar', error: 'Hash mismatch for ae2' }],
+        deleted: ['MyMinimap.jar']
+      })
+      const onPlayerModsRemoved = vi.fn()
+
+      await run({ onPlayerModsRemoved })
+
+      expect(onPlayerModsRemoved).toHaveBeenCalledWith(['MyMinimap.jar'])
+    })
   })
 
   describe('when files fail one after the other', () => {
@@ -509,6 +569,16 @@ describe('syncPack with a pack choice', () => {
       'mods/arffornia.jar',
       'config/demo.toml'
     ])
+  })
+
+  it('tells which pack would be installed, or nothing when the choice cannot be read', async () => {
+    const peek = () => peekPack({ configUrl: CONFIG, environmentId: 'slot' })
+    choose({ slot: 'demo-launcher' })
+    const readable = await peek()
+    failTimes(PACKS, 1)
+    const unreachable = await peek()
+
+    expect([readable, unreachable]).toEqual(['demo-launcher', null])
   })
 
   it('installs the default pack when the choice does not name its environment', async () => {

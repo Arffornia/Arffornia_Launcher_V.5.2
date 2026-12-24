@@ -132,7 +132,10 @@
     "network_timeout": "{host} met trop de temps à répondre. Vérifie ta connexion, puis réessaie.",
     "network_server_error": "{host} rencontre un problème pour le moment. Réessaie dans quelques minutes.",
     "network_failed_unknown_host": "La connexion a été coupée pendant le téléchargement des fichiers du jeu. Vérifie ta connexion, puis réessaie.",
+    "player_mods_removed": "Retiré du dossier des mods, car absent du pack d'Arffornia : {files}. Le serveur demande les mêmes mods à tout le monde.",
     "mod_list_cached": "{host} est injoignable : lancement avec le dernier pack de mods vérifié. Si le serveur te refuse, réessaie une fois la connexion revenue.",
+    "game_stopped_for_memory": "Le système a arrêté le jeu, sans doute parce que ton PC n'avait plus assez de mémoire. Ferme tes autres programmes, puis relance. Si cela recommence, baisse la mémoire du jeu dans les Réglages ({amount} Go en ce moment).",
+    "game_stopped_for_memory_low": "Le système a arrêté le jeu, sans doute parce que ton PC n'avait plus assez de mémoire. Ferme tes autres programmes, surtout le navigateur, puis relance.",
     "crash_report_sent": "Rapport de plantage envoyé. Merci, l’équipe va regarder !",
     "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
     "disk_space_low": "Il manque de la place sur le disque pour installer le jeu. Libère environ {size} Go, puis réessaie.",
@@ -145,7 +148,10 @@
   },
   "progress": {
     "status": "{label} - {percent} %",
-    "mod": "{name} ({index}/{total})",
+    "count": {
+      "mods": "Mods, {index} sur {total}",
+      "files": "Réglages du pack, {index} sur {total}"
+    },
     "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
     "retrying_unknown_host": "Souci réseau, nouvel essai ({attempt}/{max})...",
     "steps": {

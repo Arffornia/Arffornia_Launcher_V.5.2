@@ -110,3 +110,26 @@ describe('progress bar while retrying', () => {
     expect(wrapper.text()).toContain('The Arffornia website: network hiccup, retrying (2/4)...')
   })
 })
+
+describe('install progress', () => {
+  it.each([
+    ['fr', 'mods', 'Mods, 12 sur 38'],
+    ['en', 'mods', 'Mods, 12 of 38'],
+    ['fr', 'files', 'Réglages du pack, 12 sur 38'],
+    ['en', 'files', 'Pack settings, 12 of 38']
+  ])('shows a plain count in %s for %s', async (locale, kind, text) => {
+    // Arrange
+    const wrapper = mount(GlobalProgressBar, { global: { plugins: [i18n(locale)] } })
+
+    // Act
+    progressHandler({
+      value: 0.41,
+      stepName: 'UPDATING_MODS',
+      count: { kind, index: 12, total: 38 }
+    })
+    await wrapper.vm.$nextTick()
+
+    // Assert
+    expect(wrapper.find('.lg-step').text()).toBe(text)
+  })
+})

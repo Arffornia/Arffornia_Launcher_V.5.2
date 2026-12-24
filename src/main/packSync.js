@@ -38,6 +38,9 @@ const JSON_TIMEOUT_MS = 10000
 const NOT_RETRIED_BY_NEXUS = /\b(ENOTFOUND|ENETDOWN|EHOSTDOWN)\b/
 const HASH_LENGTH = { SHA1: 40, MD5: 32, SHA256: 64 }
 
+// Leaves out what the system or an interrupted download puts there (.DS_Store, *.part).
+const MOD_FILE_NAME = /\.jar(\.disabled)?$/i
+
 const isMod = (filePath) => /^mods[\\/]/.test(filePath)
 
 async function fetchJsonText(url) {
@@ -144,10 +147,27 @@ function stopWhenHopeless() {
   }
 }
 
+// Nexus_Mods counts mods and pack settings together ("12 of 697"). A player knows about mods, so
+// each file also gets its place among those of its kind.
+function countingByKind(callback, registered) {
+  return {
+    onStep: (step) => callback?.onStep?.(step),
+    onProgress: (done, total, name) => {
+      const mod = isMod(registered[done - 1].getFilePath())
+      const sameKind = (files) => files.filter((f) => isMod(f.getFilePath()) === mod).length
+      callback?.onProgress?.(done, total, name, {
+        kind: mod ? 'mods' : 'files',
+        index: sameKind(registered.slice(0, done)),
+        total: sameKind(registered)
+      })
+    }
+  }
+}
+
 // Nexus_Mods keeps its registered files private; this records them through the public method.
 function recordingNexusMods(gameDir, callback) {
-  const nexusMods = new NexusMods(gameDir, callback)
   const registered = []
+  const nexusMods = new NexusMods(gameDir, countingByKind(callback, registered))
   const guard = stopWhenHopeless()
   const add = nexusMods.addModFile.bind(nexusMods)
   nexusMods.addModFile = (modFile) => {
@@ -156,6 +176,16 @@ function recordingNexusMods(gameDir, callback) {
     add(modFile)
   }
   return { nexusMods, registered }
+}
+
+/**
+ * The pack this environment would install, asked once.
+ * @param {{ configUrl: string, environmentId: string }} options
+ * @returns {Promise<string | null>} null when it cannot be read: syncPack then reports the problem
+ */
+export async function peekPack({ configUrl, environmentId }) {
+  const retry = (url) => ({ url, delaysMs: [] })
+  return choosePack({ configUrl, environmentId, fetchText: fetchJsonText, retry }).catch(() => null)
 }
 
 async function fetchPackDocuments({ modListUrl, externalFilesUrl, retry }) {
@@ -179,7 +209,15 @@ async function fetchPackDocuments({ modListUrl, externalFilesUrl, retry }) {
   return { modList, lock, externalIndex }
 }
 
-async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, logger, docs }) {
+async function syncOnline({
+  gameDir,
+  modListUrl,
+  externalFilesUrl,
+  callback,
+  logger,
+  docs,
+  onPlayerModsRemoved
+}) {
   const { nexusMods, registered } = recordingNexusMods(gameDir, callback)
   const { locked, remaining } = splitModList(docs.modList, docs.lock)
   for (const entry of locked) {
@@ -202,8 +240,15 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
   const result = await nexusMods.updateMods(true, true)
   // Nexus_Mods >= 1.1.0 returns { failures: [...] }; older versions return nothing.
   const failures = Array.isArray(result?.failures) ? result.failures : []
+  const previousFiles = readPackCache(gameDir, () => true) ?? []
+  // Nexus_Mods deletes them even when other files failed, so this cannot wait for a full sync.
+  const playerMods = playerModsAmong(result?.deleted ?? [], previousFiles)
+  if (playerMods.length > 0) {
+    logger.info(`Removed mods that are not in the pack: ${playerMods.join(', ')}`)
+    onPlayerModsRemoved?.(playerMods)
+  }
   if (failures.length === 0) {
-    removeStalePackFiles(gameDir, readPackCache(gameDir, () => true) ?? [], registered, logger)
+    removeStalePackFiles(gameDir, previousFiles, registered, logger)
     try {
       if (!writePackCache(gameDir, modListUrl, registered)) {
         logger.warn('Verified pack not saved: some files have no usable hash; no offline fallback.')
@@ -213,6 +258,12 @@ async function syncOnline({ gameDir, modListUrl, externalFilesUrl, callback, log
     }
   }
   return failures
+}
+
+// A mod of the last verified pack was dropped by a pack update: that is not the player's doing.
+function playerModsAmong(deletedNames, previousFiles) {
+  const fromPack = new Set(previousFiles.filter((f) => isMod(f.path)).map((f) => f.path.slice(5)))
+  return deletedNames.filter((name) => MOD_FILE_NAME.test(name) && !fromPack.has(name))
 }
 
 // Nexus_Mods only cleans mods/. Files of the previous sync that this pack does not have (another
@@ -232,11 +283,11 @@ function removeStalePackFiles(gameDir, previousFiles, registered, logger) {
 }
 
 async function syncFromCache({ gameDir, callback, files }) {
-  const nexusMods = new NexusMods(gameDir, callback)
-  for (const f of files) {
-    if (!isMod(f.path) && fs.existsSync(path.join(gameDir, f.path))) continue
-    nexusMods.addModFile(new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
-  }
+  const checked = files
+    .filter((f) => isMod(f.path) || !fs.existsSync(path.join(gameDir, f.path)))
+    .map((f) => new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
+  const nexusMods = new NexusMods(gameDir, countingByKind(callback, checked))
+  for (const f of checked) nexusMods.addModFile(f)
   const result = await nexusMods.updateMods(true, false)
   return Array.isArray(result?.failures) ? result.failures : []
 }
@@ -250,6 +301,8 @@ async function syncFromCache({ gameDir, callback, files }) {
  * @param {{ info: Function, warn: Function, error: Function }} options.logger
  * @param {Function} [options.onRetry] see withNetRetry
  * @param {() => void} [options.onFetched] called once the documents are fetched (or the cache is used)
+ * @param {(fileNames: string[]) => void} [options.onPlayerModsRemoved] called with the mods the
+ *   player had added by hand, once they are deleted
  * @param {readonly number[]} [options.delaysMs]
  * @param {(ms: number) => Promise<void>} [options.sleep]
  * @returns {Promise<{ source: 'online' | 'cache', failures: Array<{stage: string, name: string, error: string}>, network: { kind: string, host: string | null } | null }>}
@@ -265,6 +318,7 @@ export async function syncPack(options) {
     logger,
     onRetry,
     onFetched,
+    onPlayerModsRemoved,
     delaysMs = RETRY_DELAYS_MS,
     sleep
   } = options
@@ -309,7 +363,8 @@ export async function syncPack(options) {
       ...urls,
       callback,
       logger,
-      docs
+      docs,
+      onPlayerModsRemoved
     })
     if (failures.length === 0) return { source: 'online', failures, network: null }
     const network = failures.map((f) => describeNetworkError(f.error))

@@ -1,3 +1,4 @@
+import { isFirstInstance, showWindowOnSecondStart } from './singleInstance'
 import { dataDirMigrations } from './migrateDataDirs'
 import { app, BrowserWindow } from 'electron'
 import path, { join } from 'path'
@@ -17,7 +18,10 @@ import { NexusLogger } from '@arffornia/nexus_logger'
 import { launcherSettings } from './launcherSettings'
 import { registerLoggerHandlers } from './ipcHandlers/logHandler'
 import { isAllowedNavigation } from './ipc'
+import { retryLockedRenames } from './fileLocks'
 import { appUserModelId, isBeta, updaterOptions } from '../shared/channel'
+
+retryLockedRenames()
 
 const icon = isBeta() ? betaIcon : prodIcon
 
@@ -96,6 +100,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  if (!isFirstInstance) return
   electronApp.setAppUserModelId(appUserModelId())
 
   app.on('browser-window-created', (_, window) => {
@@ -112,6 +117,7 @@ app.whenReady().then(() => {
   registerShaderManagerHandlers()
 
   createWindow()
+  showWindowOnSecondStart(getMainWindow)
 
   app.on('activate', function () {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
@@ -145,7 +151,8 @@ autoUpdater.on('update-downloaded', (info) => {
  * @param {string} messageKey e.g. 'notifications.login_failed'
  * @param {'msg' | 'update' | 'error'} type
  * @param {Record<string, string | number>} [params] named interpolation values
- * @param {{ action?: 'retry_launch' }} [options] a button the notification offers
+ * @param {{ action?: 'retry_launch', sticky?: boolean }} [options] a button the notification
+ *   offers; `sticky` keeps it on screen until the player closes it
  */
 export function addNotification(messageKey, type, params = {}, options = {}) {
   if (mainWindow && mainWindow.webContents) {

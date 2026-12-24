@@ -30,7 +30,8 @@ describe('isProgramRunning', () => {
     await once(child, 'exit')
 
     expect(whileRunning).toBe(true)
-    expect(isProgramRunning(program)).toBe(false)
+    // The system frees the file a few milliseconds after it reports the exit.
+    await expect.poll(() => isProgramRunning(program)).toBe(false)
   })
 
   it('is false when the program is not installed', () => {
