@@ -420,14 +420,14 @@
     "next": {
       "button": "À faire · {n}",
       "title": "Ce que tu peux faire",
-      "text": "Les jalons disponibles. Choisis-en un pour y aller.",
+      "text": "Les objectifs disponibles. Choisis-en un pour y aller.",
       "close": "Fermer",
       "empty": "Rien à débloquer pour l'instant : livre le module pour ouvrir le palier suivant.",
       "stage": "Palier {n}"
     },
     "summary": {
       "stage": "Palier {n}",
-      "milestones": "{done} / {total} jalons",
+      "milestones": "{done} / {total} objectifs",
       "left": "Encore {left} pour {pct} %, puis livre le module pour ouvrir le palier {next}.",
       "met": "{pct} % atteints : livre le module pour ouvrir le palier {next}.",
       "module": "Module du palier {n}",
@@ -463,7 +463,7 @@
       "team": "Équipe",
       "no_team": "Joue en solo",
       "working_on": "Travaille sur",
-      "nothing_targeted": "Aucun jalon choisi",
+      "nothing_targeted": "Aucun objectif choisi",
       "joined": "Arrivé le",
       "last_seen": "Vu en jeu",
       "never_connected": "Pas encore vu en jeu",
@@ -505,14 +505,14 @@
       "day": "{date} : {minutes} min"
     },
     "next": {
-      "title": "Prochains jalons",
+      "title": "Prochains objectifs",
       "open_tree": "Ouvrir l’arbre",
       "targeted": "Ciblé",
       "stage": "Palier {number}",
       "module": "Ascenseur spatial, palier {number}",
       "module_hint": "À livrer pour ouvrir le palier suivant",
       "delivered": "{done} / {total} livrés",
-      "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les jalons sont faits.",
+      "none": "Rien à afficher pour l’instant : la progression n’est pas publiée ou tous les objectifs sont faits.",
       "hidden": "Cette progression est privée."
     },
     "privacy": {
@@ -527,7 +527,7 @@
       "completed": "A terminé {what}",
       "stage_opened": "A ouvert le {what}",
       "stage": "palier {number}",
-      "none": "Rien pour l’instant. Les livraisons et les jalons apparaîtront ici."
+      "none": "Rien pour l’instant. Les livraisons et les objectifs apparaîtront ici."
     },
     "badges": {
       "summary_title": "Badges",
