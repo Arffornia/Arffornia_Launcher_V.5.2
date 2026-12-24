@@ -1,5 +1,5 @@
 diff --git a/node_modules/minecraft-launcher-core/components/handler.js b/node_modules/minecraft-launcher-core/components/handler.js
-index 111a797..0fbc43b 100644
+index 111a797..552b760 100644
 --- a/node_modules/minecraft-launcher-core/components/handler.js
 +++ b/node_modules/minecraft-launcher-core/components/handler.js
 @@ -1,3 +1,4 @@
@@ -7,10 +7,160 @@ index 111a797..0fbc43b 100644
  const fs = require('fs')
  const path = require('path')
  const request = require('request')
-@@ -172,13 +173,31 @@ class Handler {
+@@ -5,6 +6,7 @@ const checksum = require('checksum')
+ const Zip = require('adm-zip')
+ const child = require('child_process')
+ let counter = 0
++const MAX_FAILED_ASSETS = 10
+ 
+ class Handler {
+   constructor (client) {
+@@ -53,6 +55,7 @@ class Handler {
+       })
+ 
+       _request.on('error', async (error) => {
++        this.lastDownloadError = Object.assign(error, { requestUrl: url })
+         this.client.emit('debug', `[MCLC]: Failed to download asset to ${path.join(directory, name)} due to\n${error}.` +
+                     ` Retrying... ${retry}`)
+         if (retry) await this.downloadAsync(url, directory, name, false, type)
+@@ -81,6 +84,7 @@ class Handler {
+       })
+ 
+       file.on('error', async (e) => {
++        this.lastDownloadError = e
+         this.client.emit('debug', `[MCLC]: Failed to download asset to ${path.join(directory, name)} due to\n${e}.` +
+                     ` Retrying... ${retry}`)
+         if (fs.existsSync(path.join(directory, name))) fs.unlinkSync(path.join(directory, name))
+@@ -102,57 +106,64 @@ class Handler {
+     })
+   }
+ 
+-  getVersion () {
+-    return new Promise(resolve => {
+-      const versionJsonPath = this.options.overrides.versionJson || path.join(this.options.directory, `${this.options.version.number}.json`)
+-      if (fs.existsSync(versionJsonPath)) {
+-        this.version = JSON.parse(fs.readFileSync(versionJsonPath))
+-        return resolve(this.version)
+-      }
++  // A file that is still missing or damaged after its download stops the launch: starting the game
++  // without it ends in a crash that says nothing about the real cause.
++  downloadFailure (what) {
++    const cause = this.lastDownloadError
++    return Object.assign(new Error(`Could not download ${what}`, { cause }), { requestUrl: cause && cause.requestUrl })
++  }
+ 
+-      const manifest = `${this.options.overrides.url.meta}/mc/game/version_manifest.json`
+-      const cache = this.options.cache ? `${this.options.cache}/json` : `${this.options.root}/cache/json`
+-      request.get(manifest, (error, response, body) => {
+-        if (error && error.code !== 'ENOTFOUND') return resolve(error)
+-        if (!error) {
+-          if (!fs.existsSync(cache)) {
+-            fs.mkdirSync(cache, { recursive: true })
+-            this.client.emit('debug', '[MCLC]: Cache directory created.')
+-          }
+-          fs.writeFile(path.join(`${cache}/version_manifest.json`), body, (err) => {
+-            if (err) return resolve(err)
+-            this.client.emit('debug', '[MCLC]: Cached version_manifest.json')
+-          })
+-        }
+-        const parsed = (error && error.code === 'ENOTFOUND')
+-          ? JSON.parse(fs.readFileSync(`${cache}/version_manifest.json`))
+-          : JSON.parse(body)
+-        const desiredVersion = Object.values(parsed.versions).find(version => version.id === this.options.version.number)
+-        if (desiredVersion) {
+-          request.get(desiredVersion.url, (error, response, body) => {
+-            if (error && error.code !== 'ENOTFOUND') throw Error(error)
+-            if (!error) {
+-              fs.writeFile(path.join(`${cache}/${this.options.version.number}.json`), body, (err) => {
+-                if (err) throw Error(err)
+-                this.client.emit('debug', `[MCLC]: Cached ${this.options.version.number}.json`)
+-              })
+-            }
++  async hasValidJar (jarPath) {
++    if (!fs.existsSync(jarPath)) return false
++    const client = this.version.downloads && this.version.downloads.client
++    return !client || !client.sha1 || this.checkSum(client.sha1, jarPath)
++  }
+ 
+-            this.client.emit('debug', '[MCLC]: Parsed version from version manifest')
+-            this.version = error && error.code === 'ENOTFOUND'
+-              ? JSON.parse(fs.readFileSync(`${cache}/${this.options.version.number}.json`))
+-              : JSON.parse(body)
+-            return resolve(this.version)
+-          })
+-        } else {
+-          throw Error(`Failed to find version ${this.options.version.number} in version_manifest.json`)
++  fetchJson (url, cachePath) {
++    return new Promise((resolve, reject) => {
++      this.baseRequest.get(url, (error, response, body) => {
++        try {
++          if (error) throw error
++          if (response.statusCode >= 400) throw Object.assign(new Error(`Request failed with status code ${response.statusCode}`), { status: response.statusCode })
++          const json = JSON.parse(body)
++          fs.mkdirSync(path.dirname(cachePath), { recursive: true })
++          fs.writeFileSync(cachePath, body)
++          return resolve(json)
++        } catch (e) {
++          try {
++            return resolve(JSON.parse(fs.readFileSync(cachePath)))
++          } catch (_) {
++            return reject(Object.assign(e, { requestUrl: url }))
++          }
+         }
+       })
+     })
+   }
+ 
++  async getVersion () {
++    const versionJsonPath = this.options.overrides.versionJson || path.join(this.options.directory, `${this.options.version.number}.json`)
++    if (fs.existsSync(versionJsonPath)) {
++      this.version = JSON.parse(fs.readFileSync(versionJsonPath))
++      return this.version
++    }
++
++    const cache = this.options.cache ? `${this.options.cache}/json` : `${this.options.root}/cache/json`
++    const manifest = await this.fetchJson(`${this.options.overrides.url.meta}/mc/game/version_manifest.json`, `${cache}/version_manifest.json`)
++    const desiredVersion = Object.values(manifest.versions).find(version => version.id === this.options.version.number)
++    if (!desiredVersion) throw Error(`Failed to find version ${this.options.version.number} in version_manifest.json`)
++    this.version = await this.fetchJson(desiredVersion.url, `${cache}/${this.options.version.number}.json`)
++    this.client.emit('debug', '[MCLC]: Parsed version from version manifest')
++    return this.version
++  }
++
+   async getJar () {
+-    await this.downloadAsync(this.version.downloads.client.url, this.options.directory, `${this.options.version.custom ? this.options.version.custom : this.options.version.number}.jar`, true, 'version-jar')
++    const jarName = `${this.options.version.custom ? this.options.version.custom : this.options.version.number}.jar`
++    const jarPath = path.join(this.options.directory, jarName)
++    await this.downloadAsync(this.version.downloads.client.url, this.options.directory, jarName, true, 'version-jar')
++    if (!await this.hasValidJar(jarPath)) {
++      fs.rmSync(jarPath, { force: true })
++      throw this.downloadFailure(jarName)
++    }
+     fs.writeFileSync(path.join(this.options.directory, `${this.options.version.number}.json`), JSON.stringify(this.version, null, 4))
+     return this.client.emit('debug', '[MCLC]: Downloaded version jar and wrote version json')
+   }
+@@ -160,8 +171,15 @@ class Handler {
+   async getAssets () {
+     const assetDirectory = path.resolve(this.options.overrides.assetRoot || path.join(this.options.root, 'assets'))
+     const assetId = this.options.version.custom || this.options.version.number
+-    if (!fs.existsSync(path.join(assetDirectory, 'indexes', `${assetId}.json`))) {
++    const indexPath = path.join(assetDirectory, 'indexes', `${assetId}.json`)
++    const indexSha1 = this.version.assetIndex && this.version.assetIndex.sha1
++    const hasIndex = async () => fs.existsSync(indexPath) && (!indexSha1 || await this.checkSum(indexSha1, indexPath))
++    if (!await hasIndex()) {
+       await this.downloadAsync(this.version.assetIndex.url, path.join(assetDirectory, 'indexes'), `${assetId}.json`, true, 'asset-json')
++      if (!await hasIndex()) {
++        fs.rmSync(indexPath, { force: true })
++        throw this.downloadFailure('the asset index')
++      }
+     }
+ 
+     const index = JSON.parse(fs.readFileSync(path.join(assetDirectory, 'indexes', `${assetId}.json`), { encoding: 'utf8' }))
+@@ -172,22 +190,57 @@ class Handler {
        total: Object.keys(index.objects).length
      })
  
+-    await Promise.all(Object.keys(index.objects).map(async asset => {
 +    // Hashing every asset on every launch is slow. A stamp (index hash + count + total size) written
 +    // after a fully verified pass lets later launches only check that each object file exists.
 +    // overrides.verifyAssets forces the full pass.
@@ -26,39 +176,96 @@ index 111a797..0fbc43b 100644
 +      alreadyVerified = JSON.stringify(JSON.parse(fs.readFileSync(stampPath, 'utf8'))) === JSON.stringify(stamp)
 +    } catch (e) {}
 +    const skipHash = alreadyVerified && !this.options.overrides.verifyAssets
-+    let allVerified = true
++    // A few files at a time, so that a dead connection stops the download after a few failures
++    // instead of timing out on each of the thousands of assets.
++    const assets = Object.keys(index.objects)
++    const sockets = this.options.overrides.maxSockets || 2
++    let nextAsset = 0
++    let failedAssets = 0
 +
-     await Promise.all(Object.keys(index.objects).map(async asset => {
++    const syncAsset = async asset => {
        const hash = index.objects[asset].hash
        const subhash = hash.substring(0, 2)
        const subAsset = path.join(assetDirectory, 'objects', subhash)
  
 -      if (!fs.existsSync(path.join(subAsset, hash)) || !await this.checkSum(hash, path.join(subAsset, hash))) {
--        await this.downloadAsync(`${this.options.overrides.url.resource}/${subhash}/${hash}`, subAsset, hash, true, 'assets')
 +      if (!fs.existsSync(path.join(subAsset, hash)) || (!skipHash && !await this.checkSum(hash, path.join(subAsset, hash)))) {
-+        const result = await this.downloadAsync(`${this.options.overrides.url.resource}/${subhash}/${hash}`, subAsset, hash, true, 'assets')
-+        if (!result || result.failed || !await this.checkSum(hash, path.join(subAsset, hash))) allVerified = false
+         await this.downloadAsync(`${this.options.overrides.url.resource}/${subhash}/${hash}`, subAsset, hash, true, 'assets')
++        if (!await this.checkSum(hash, path.join(subAsset, hash))) {
++          failedAssets++
++          return
++        }
        }
        counter++
        this.client.emit('progress', {
-@@ -187,6 +206,11 @@ class Handler {
-         total: Object.keys(index.objects).length
+         type: 'assets',
+         task: counter,
+-        total: Object.keys(index.objects).length
++        total: assets.length
        })
-     }))
-+    if (allVerified) {
-+      fs.writeFileSync(stampPath, JSON.stringify(stamp))
-+    } else {
-+      fs.rmSync(stampPath, { force: true })
+-    }))
 +    }
++    const worker = async () => {
++      while (nextAsset < assets.length && failedAssets < MAX_FAILED_ASSETS) await syncAsset(assets[nextAsset++])
++    }
++    await Promise.all(Array.from({ length: sockets * 2 }, worker))
      counter = 0
++    if (failedAssets > 0) {
++      fs.rmSync(stampPath, { force: true })
++      throw this.downloadFailure(`${failedAssets} asset(s)`)
++    }
++    fs.writeFileSync(stampPath, JSON.stringify(stamp))
  
      // Copy assets to legacy if it's an older Minecraft version.
-@@ -501,7 +525,7 @@ class Handler {
+     if (this.isLegacy()) {
+@@ -473,6 +526,7 @@ class Handler {
+ 
+   async downloadToDirectory (directory, libraries, eventName) {
+     const libs = []
++    const failed = []
+ 
+     await Promise.all(libraries.map(async library => {
+       if (!library) return
+@@ -501,7 +555,12 @@ class Handler {
  
        if (!fs.existsSync(path.join(jarPath, name))) await downloadLibrary(library)
        if (library.downloads && library.downloads.artifact) {
 -        if (!this.checkSum(library.downloads.artifact.sha1, path.join(jarPath, name))) await downloadLibrary(library)
-+        if (!await this.checkSum(library.downloads.artifact.sha1, path.join(jarPath, name))) await downloadLibrary(library)
++        const { sha1, url } = library.downloads.artifact
++        if (!await this.checkSum(sha1, path.join(jarPath, name))) {
++          await downloadLibrary(library)
++          // No URL: NeoForge generates this file on its first start.
++          if (sha1 && url && !await this.checkSum(sha1, path.join(jarPath, name))) failed.push(name)
++        }
        }
  
        counter++
+@@ -513,6 +572,7 @@ class Handler {
+       libs.push(`${jarPath}${path.sep}${name}`)
+     }))
+     counter = 0
++    if (failed.length > 0) throw this.downloadFailure(failed.join(', '))
+ 
+     return libs
+   }
+diff --git a/node_modules/minecraft-launcher-core/components/launcher.js b/node_modules/minecraft-launcher-core/components/launcher.js
+index c7063a7..bae6646 100644
+--- a/node_modules/minecraft-launcher-core/components/launcher.js
++++ b/node_modules/minecraft-launcher-core/components/launcher.js
+@@ -59,7 +59,7 @@ class MCLCore extends EventEmitter {
+       this.options.mcPath = mcPath
+       const nativePath = await this.handler.getNatives()
+ 
+-      if (!fs.existsSync(mcPath)) {
++      if (!await this.handler.hasValidJar(mcPath)) {
+         this.emit('debug', '[MCLC]: Attempting to download Minecraft version jar')
+         await this.handler.getJar()
+       }
+@@ -130,6 +130,7 @@ class MCLCore extends EventEmitter {
+       return this.startMinecraft(launchArguments)
+     } catch (e) {
+       this.emit('debug', `[MCLC]: Failed to start due to ${e}, closing...`)
++      this.emit('launch-error', e)
+       return null
+     }
+   }

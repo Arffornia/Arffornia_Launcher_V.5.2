@@ -102,12 +102,40 @@ export function writePackCache(gameDir, modListUrl, modFiles, fsImpl = fs) {
   return true
 }
 
+// Nexus_Mods goes through every file one by one and retries each: with the connection gone, the 700
+// files of the pack would take half an hour to fail. After this many files in a row, the others fail
+// at once with the same error.
+const MAX_NETWORK_FAILURES_IN_A_ROW = 2
+
+function stopWhenNetworkIsDown() {
+  let failuresInARow = 0
+  let downError = null
+  return (modFile) => {
+    const sync = modFile.sync.bind(modFile)
+    modFile.sync = async (...args) => {
+      if (downError) throw downError
+      try {
+        const status = await sync(...args)
+        if (status === 'downloaded') failuresInARow = 0
+        return status
+      } catch (error) {
+        const isNetworkFailure = describeNetworkError(error).kind !== null
+        failuresInARow = isNetworkFailure ? failuresInARow + 1 : 0
+        if (failuresInARow >= MAX_NETWORK_FAILURES_IN_A_ROW) downError = error
+        throw error
+      }
+    }
+  }
+}
+
 // Nexus_Mods keeps its registered files private; this records them through the public method.
 function recordingNexusMods(gameDir, callback) {
   const nexusMods = new NexusMods(gameDir, callback)
   const registered = []
+  const guard = stopWhenNetworkIsDown()
   const add = nexusMods.addModFile.bind(nexusMods)
   nexusMods.addModFile = (modFile) => {
+    guard(modFile)
     registered.push(modFile)
     add(modFile)
   }

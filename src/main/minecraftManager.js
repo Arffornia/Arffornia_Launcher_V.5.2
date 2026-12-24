@@ -334,6 +334,8 @@ export async function launchMC() {
     const redact = createRedactor(authorizationSecrets(authToken))
     launcher.on('debug', (e) => logger.debug(redact(e)))
     launcher.on('data', (e) => logger.info(redact(e)))
+    let launchError = null
+    launcher.on('launch-error', (e) => (launchError = e))
 
     const mclcStartedAt = Date.now()
     let mclcPhase = null
@@ -386,7 +388,15 @@ export async function launchMC() {
     })
 
     // MCLC resolves null (often without a 'close' event) when it cannot start the game.
-    const gameProcess = await launcher.launch(opts)
+    const gameProcess = await withNetRetry(
+      async () => {
+        launchError = null
+        const started = await launcher.launch(opts)
+        if (!started && launchError) throw launchError
+        return started
+      },
+      { logger, onRetry }
+    )
     if (!gameProcess) {
       splash?.hide('launch error')
       logger.error('LaunchMC error: Minecraft could not be started (see the [MCLC] lines above).')

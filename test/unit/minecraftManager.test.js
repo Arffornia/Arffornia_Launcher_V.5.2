@@ -75,6 +75,11 @@ vi.mock('minecraft-launcher-core', async () => {
       }
       async launch(opts) {
         this.opts = opts
+        const launchError = m.launchErrors.shift()
+        if (launchError) {
+          this.emit('launch-error', launchError)
+          return null
+        }
         if (!m.launchResult) return null
         m.splashOpenedBeforeSpawn = m.openLaunchSplash.mock.calls.length > 0
         this.emit('arguments', ['-Xmx4G'])
@@ -98,6 +103,7 @@ beforeEach(async () => {
   m.sent.length = 0
   m.notifications.length = 0
   m.launchResult = null
+  m.launchErrors = []
   m.splashOpenedBeforeSpawn = null
   m.allocatedRam = ''
   m.keepLauncherOpen = ''
@@ -190,6 +196,45 @@ describe('launchMC', () => {
     await launchMC()
     expect(runningStates()).toEqual([true, false])
     expect(m.notifications.some((n) => n.type === 'error')).toBe(true)
+  })
+
+  describe('when Minecraft files cannot be downloaded', () => {
+    const cut = () =>
+      Object.assign(
+        new Error('Could not download 1.21.1.jar', {
+          cause: Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' })
+        }),
+        { requestUrl: 'https://piston-data.mojang.com/client.jar' }
+      )
+    beforeEach(() => {
+      vi.useFakeTimers()
+      m.launchMSAuth.mockResolvedValue(auth)
+      m.launchResult = { pid: 42 }
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('starts the game once a retry succeeds', async () => {
+      m.launchErrors = [cut(), cut()]
+
+      const launch = launchMC()
+      await vi.runAllTimersAsync()
+      await launch
+
+      expect(runningStates()).toEqual([true])
+    })
+
+    it('names the unreachable service when every try fails', async () => {
+      m.launchErrors = [cut(), cut(), cut(), cut()]
+
+      const launch = launchMC()
+      await vi.runAllTimersAsync()
+      await launch
+
+      expect(m.notifications).toMatchObject([
+        { message: 'notifications.network_unreachable', params: { host: 'piston-data.mojang.com' } }
+      ])
+      expect(runningStates()).toEqual([true, false])
+    })
   })
 
   it('opens the splash in the launcher language when MCLC spawns Java', async () => {
