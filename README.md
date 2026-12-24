@@ -8,7 +8,7 @@ consumes the website API (`Arffornia_Website`), the modpack manifest and files
 (`Arffornia_Provisioning`) and the owner's libraries `@arffornia/nexus_java`, `nexus_logger`,
 `nexus_saver` and `nexus_mods`.
 
-[Architecture docs (coming soon)](https://arffornia.github.io/docs/)
+[Architecture docs](https://arffornia.github.io/docs/components/launcher/)
 
 ## Requirements
 
@@ -74,7 +74,7 @@ It is not for players:
 - it updates only from the `beta` pre-release (`beta.yml`, `beta-linux.yml`). The normal launcher
   updates from `releases/latest`, which never returns a pre-release; a guard job checks it after
   every publish;
-- Settings → Environment picks the game environment (Production only until the staging server exists).
+- Settings → Environment picks the game environment (Production, Staging or Test slot).
 
 Downloads: `Arffornia-Launcher-Beta-Setup-<version>.exe` on Windows (unsigned: SmartScreen →
 *More info* → *Run anyway*), `Arffornia-Launcher-Beta-<version>.AppImage` on Linux.
