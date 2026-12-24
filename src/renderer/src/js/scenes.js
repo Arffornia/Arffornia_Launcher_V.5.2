@@ -1,7 +1,7 @@
-import kilnWebp from '../assets/hero/kiln.webp'
-import kilnMp4 from '../assets/hero/kiln.mp4'
-import kilnDayWebp from '../assets/hero/kiln-day.webp'
-import kilnDayMp4 from '../assets/hero/kiln-day.mp4'
+import lineWebp from '../assets/hero/line.webp'
+import lineMp4 from '../assets/hero/line.mp4'
+import lineDayWebp from '../assets/hero/line-day.webp'
+import lineDayMp4 from '../assets/hero/line-day.mp4'
 import beehiveWebp from '../assets/hero/beehive.webp'
 import beehiveMp4 from '../assets/hero/beehive.mp4'
 import beehiveDayWebp from '../assets/hero/beehive-day.webp'
@@ -19,15 +19,15 @@ const ARFFORNIA_RENDER = {
 // is; leave it out when unknown, credit then names the author instead. No caption, no plaque.
 export const SCENES = [
   {
-    id: 'kiln',
+    id: 'line',
     pos: '76% 50%',
-    dark: { image: kilnWebp, video: kilnMp4 },
-    light: { image: kilnDayWebp, video: kilnDayMp4 },
+    dark: { image: lineWebp, video: lineMp4 },
+    light: { image: lineDayWebp, video: lineDayMp4 },
     caption: {
       credit: ARFFORNIA_RENDER,
       text: {
-        en: 'A rotary kiln and its robot arms: ore comes in on the belts, ingots leave for the chests.',
-        fr: 'Un four rotatif et ses bras robotisés : le minerai arrive par les tapis, les lingots repartent vers les coffres.'
+        en: 'The Smelter turns iron into steel, the Assembler presses it into gears, and the arms pack the crates.',
+        fr: 'La Fonderie change le fer en acier, l’Assembleuse en fait des engrenages, et les bras remplissent les caisses.'
       }
     }
   },

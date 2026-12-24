@@ -319,19 +319,15 @@
         },
         "dyk": {
           "label": "Did you know?",
-          "miner": "A miner on an ore node never runs dry. Build the line around it, not the other way round.",
-          "smelter": "Smelters stop when their output is full. A belt out is worth more than a faster smelter.",
-          "constructor": "Constructors press ingots into plates and rods, the parts every tier asks for.",
-          "foundry": "The Foundry is your first multiblock: steel, invar and bronze, from tier 3.",
+          "smelter": "The Smelter stops when its output is full. Plan the way out before you build a second one.",
+          "assembler": "The Assembler makes gears, sheets and frames, the parts your next machines ask for.",
           "elevator": "Each Space Elevator delivery unlocks the next tier. Press G to see what it needs."
         }
       },
       "machine": {
-        "miner": "Miner",
         "smelter": "Smelter",
-        "constructor": "Constructor",
-        "foundry": "Foundry",
-        "elevator": "Space Elevator"
+        "assembler": "Assembler",
+        "deliveries": "Deliveries"
       }
     }
   },
@@ -384,7 +380,7 @@
     }
   },
   "scenes": {
-    "kiln": "Smelter line",
+    "line": "Gear line",
     "beehive": "Beehive kiln",
     "mill": "The windmill",
     "workshop": "Underground workshop"

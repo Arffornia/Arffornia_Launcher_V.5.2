@@ -46,24 +46,21 @@ async function openSplash(lang) {
   return { splash, errors }
 }
 
-const sceneIsPainted = (page) =>
-  page.waitForFunction(() => {
-    const canvas = document.getElementById('scene')
-    if (!canvas.width) return false
-    const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
-    const lit = new Set()
-    for (let i = 0; i < data.length; i += 4 * 97) lit.add(data[i] + data[i + 1] + data[i + 2])
-    return lit.size > 20
-  })
+const loopIsPlaying = (page, selector) =>
+  page.waitForFunction((css) => {
+    const video = document.querySelector(css)
+    return video?.videoWidth > 0 && video.currentTime > 0.2 && !video.paused
+  }, selector)
 
 for (const [lang, stage, card] of [
   ['en', 'Starting Java & NeoForge', 'Did you know?'],
-  ['fr', 'Démarrage de Java et NeoForge', 'Le saviez-vous ?']
+  ['fr', 'Démarrage de Java et NeoForge', 'Le savais-tu ?']
 ]) {
-  test(`splash paints the factory and shows the ${lang} boot stage`, async () => {
+  test(`splash plays the assembly line and shows the ${lang} boot stage`, async () => {
     const { splash, errors } = await openSplash(lang)
 
-    await sceneIsPainted(splash)
+    await loopIsPlaying(splash, '#scene video')
+    await loopIsPlaying(splash, '.dyk .view video')
     await expect(splash.locator('.stage')).toHaveText(stage)
     await expect(splash.locator('.dyk .label')).toHaveText(card)
 
