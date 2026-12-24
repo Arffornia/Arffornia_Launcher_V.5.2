@@ -604,6 +604,59 @@ describe('crash reports', () => {
     expect(crashEvents()).toEqual([])
   })
 
+  describe('when the PC runs out of memory', () => {
+    const memoryMessages = () => m.notifications.filter((n) => n.message.includes('for_memory'))
+
+    it('says what happened and what to try when the system killed the game', async () => {
+      const game = await launchedGame()
+      m.launchResult.signalCode = 'SIGKILL'
+
+      game.emit('close', null)
+
+      expect(memoryMessages()).toEqual([
+        {
+          message: 'notifications.game_stopped_for_memory',
+          type: 'error',
+          params: { amount: 6 },
+          options: {}
+        }
+      ])
+    })
+
+    it('does not suggest less memory than the game needs', async () => {
+      m.allocatedRam = '4'
+      const game = await launchedGame()
+      m.launchResult.signalCode = 'SIGKILL'
+
+      game.emit('close', null)
+
+      expect(memoryMessages()).toMatchObject([
+        { message: 'notifications.game_stopped_for_memory_low' }
+      ])
+    })
+
+    it('says so on Windows, where Java stops by itself with a message', async () => {
+      const game = await launchedGame()
+      game.emit(
+        'data',
+        '# There is insufficient memory for the Java Runtime Environment to continue.'
+      )
+
+      game.emit('close', 1)
+
+      expect(memoryMessages()).toHaveLength(1)
+    })
+
+    it('stays silent when the session ends the game with SIGTERM', async () => {
+      const game = await launchedGame()
+      m.launchResult.signalCode = 'SIGTERM'
+
+      game.emit('close', null)
+
+      expect(m.notifications).toEqual([])
+    })
+  })
+
   it('offers nothing when Java could not start (close before the game spawned)', async () => {
     // Arrange
     m.launchMSAuth.mockResolvedValue(auth)

@@ -12,8 +12,10 @@ import {
   fetchWebsiteToken,
   listCrashReports,
   redactHomePath,
+  saysJavaRefusedMemory,
   sendCrashReport,
-  tailLines
+  tailLines,
+  wasStoppedForMemory
 } from '../../src/main/crashReport'
 import { REDACTED, createRedactor } from '../../src/main/redact'
 
@@ -97,6 +99,45 @@ describe('detectCrash', () => {
 
   it('lists no crash report when the game folder has none yet', () => {
     expect(listCrashReports(path.join(gameDir, 'missing'))).toEqual([])
+  })
+})
+
+describe('wasStoppedForMemory', () => {
+  const end = (over) => ({
+    exitCode: 1,
+    signal: null,
+    javaRefusedMemory: false,
+    hasCrashReport: false,
+    ...over
+  })
+
+  it.each([0xc0000017, 0xc000012d, 0xc000012d | 0])(
+    'recognises the Windows out of memory code %i',
+    (exitCode) => {
+      expect(wasStoppedForMemory(end({ exitCode }))).toBe(true)
+    }
+  )
+
+  it('leaves other Windows crashes to the crash report', () => {
+    expect(wasStoppedForMemory(end({ exitCode: 0xc0000005 }))).toBe(false)
+  })
+
+  it('leaves a game that wrote a crash report, then was killed, to the crash report', () => {
+    expect(
+      wasStoppedForMemory(end({ exitCode: null, signal: 'SIGKILL', hasCrashReport: true }))
+    ).toBe(false)
+  })
+})
+
+describe('saysJavaRefusedMemory', () => {
+  it('ignores a full game heap, which needs more memory and not less', () => {
+    expect(saysJavaRefusedMemory('java.lang.OutOfMemoryError: Java heap space')).toBe(false)
+  })
+
+  it('recognises a heap that does not fit at start', () => {
+    expect(saysJavaRefusedMemory('Could not reserve enough space for 6291456KB object heap')).toBe(
+      true
+    )
   })
 })
 
