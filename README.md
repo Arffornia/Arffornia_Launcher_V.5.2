@@ -4,8 +4,8 @@ The official desktop launcher for the [Arffornia](https://arffornia.com) Minecra
 Electron + Vue 3 app that signs the player in with Microsoft, installs a Java 21 runtime, NeoForge and
 the Arffornia modpack, then starts Minecraft 1.21.1. It also shows shop, podium and highlight data from
 the website API, the server status, and a Modrinth shader browser. Within the Arffornia ecosystem it
-consumes the website API (`Arffornia_Website`), the modpack manifests (`Arffornia_Network`,
-`Arffornia_Provisioning`) and the owner's libraries `@arffornia/nexus_java`, `nexus_logger`,
+consumes the website API (`Arffornia_Website`), the modpack manifest and files
+(`Arffornia_Provisioning`) and the owner's libraries `@arffornia/nexus_java`, `nexus_logger`,
 `nexus_saver` and `nexus_mods`.
 
 [Architecture docs (coming soon)](https://arffornia.github.io/docs/)
@@ -29,7 +29,7 @@ npm run dev
 
 | Command | What it does |
 |---|---|
-| `make check` | Lint, unit tests and build. Run it before every PR (CI runs the same steps). |
+| `make check` | Lint, format check, architecture guards, unit tests and build. Run it before every PR (CI skips the architecture guards, and checks the format only on macOS). |
 | `make lint` / `npm run lint` | ESLint, read-only. `npm run lint:fix` applies fixes. |
 | `make test` | Unit tests. |
 | `make build` / `npm run build` | Bundle main, preload and renderer into `out/` with electron-vite. |
@@ -102,7 +102,7 @@ unchanged.
 - The launcher downloads an Azul Zulu JRE for the CPU it runs on (`aarch64` on Apple Silicon, also when
   an Intel build runs under Rosetta) through Nexus_Java.
 - Develop on a Mac with the same commands as on Linux (`npm ci`, `make check`, `npm run dev`).
-  `npm run build:mac` packages both architectures locally (ad-hoc signed). CI runs `make check` and
+  `npm run build:mac` packages both architectures locally (ad-hoc signed). CI runs lint, the format check, tests, build and
   an ad-hoc signed package + launch smoke test on `macos-latest` (job `check-macos`).
 
 ## Contributing
