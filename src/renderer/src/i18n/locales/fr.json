@@ -35,6 +35,7 @@
       "title": "Arffornia",
       "play": "Jouer",
       "closed": "Serveur fermé",
+      "starting": "Lancement",
       "running": "En jeu"
     },
     "news": {
@@ -108,8 +109,8 @@
   },
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
-    "launch_failed": "Impossible de lancer le jeu. Consultez les journaux pour plus de détails.",
-    "mod_sync_failed": "Impossible de télécharger {count} fichier(s) de mod. Vérifiez votre connexion et réessayez.",
+    "launch_failed": "Le jeu n'a pas pu démarrer. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "mod_sync_failed": "Impossible de télécharger {count} fichier(s) du jeu. Vérifie ta connexion, puis réessaie.",
     "login_failed": "La connexion à ton compte n'a pas abouti. Réessaie dans un instant.",
     "login_cancelled": "Connexion annulée. Clique sur Jouer pour te connecter.",
     "login_expired": "Ta session a expiré. Clique sur Jouer pour te reconnecter.",

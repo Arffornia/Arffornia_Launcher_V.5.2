@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { SCENES } from '../js/scenes'
+import { useNotificationStore } from './notificationStore'
 import { fromFlag, toFlag } from '../../../shared/defaults'
 
 export const SLIDE_INTERVAL_MS = 8000
@@ -15,6 +16,8 @@ export const useShellStore = defineStore('shell', () => {
   )
 
   const gameRunning = ref(false)
+  /** The launch is on its way (install, sync), the game window is not there yet. */
+  const gameStarting = ref(false)
   const animations = ref(true)
   const sceneIndex = ref(0)
   const slideshow = ref(true)
@@ -93,15 +96,19 @@ export const useShellStore = defineStore('shell', () => {
     restartSlideshow()
   }
 
-  function setGameRunning(running) {
+  function setGameRunning(running, starting = false) {
+    if (running && !gameRunning.value) useNotificationStore().hideLaunchErrors()
     gameRunning.value = !!running
+    gameStarting.value = !!running && !!starting
     restartSlideshow()
   }
 
   let unsubscribe = null
   async function watchGameState() {
     unsubscribe?.()
-    unsubscribe = window.api.onGameRunningState((data) => setGameRunning(data?.isRunning))
+    unsubscribe = window.api.onGameRunningState((data) =>
+      setGameRunning(data?.isRunning, data?.isStarting)
+    )
     try {
       setGameRunning(await window.api.getIsGameRunning())
     } catch (error) {
@@ -120,6 +127,7 @@ export const useShellStore = defineStore('shell', () => {
     systemLight,
     theme,
     gameRunning,
+    gameStarting,
     animations,
     motionPaused,
     sceneIndex,
