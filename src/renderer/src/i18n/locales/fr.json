@@ -245,8 +245,7 @@
     },
     "about": {
       "title": "À propos",
-      "version": "Launcher Alpha {version}",
-      "version_beta": "Launcher Bêta {version}",
+      "version": "Launcher Bêta {version}",
       "tagline": "Le launcher officiel du serveur Arffornia.",
       "website": "Site web",
       "discord": "Discord",
