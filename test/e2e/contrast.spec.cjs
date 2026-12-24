@@ -39,6 +39,11 @@ for (const theme of ['light', 'dark']) {
     test.setTimeout(150_000)
     const { app, window } = await launchApp(workDir, { mockMainProcess: true })
     try {
+      // The window takes the size of the screen, and a bare xvfb-run gives 640x480.
+      await app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1157, height: 759 })
+      )
+      await expect.poll(() => window.evaluate(() => outerWidth)).toBeGreaterThan(1000)
       await window.emulateMedia({ reducedMotion: 'reduce' })
       await window.evaluate(() => (location.hash = '#/settings'))
       await window.locator(`[data-theme-choice="${theme}"]`).click()
