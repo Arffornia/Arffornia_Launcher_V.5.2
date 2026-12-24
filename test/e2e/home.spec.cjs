@@ -95,10 +95,18 @@ test('shows the server MOTD line as a splash next to the title', async () => {
 test('hangs a long splash under the last letter of the title without touching it', async () => {
   const { app, window } = await launchApp(workDir)
   try {
-    const line = 'Pas de chrono, que des tapis roulants et des machines.'
+    const line = 'Un bonbon ou un sort ? Le Wither a choisi pour vous.'
     await stubServerSplash(app, window, { en: line, fr: line })
     await expect(window.locator('.lh-splash')).toBeVisible()
 
+    await window.evaluate(() =>
+      Promise.all(
+        document
+          .querySelector('.lh-splash')
+          .getAnimations()
+          .map((animation) => animation.finished)
+      )
+    )
     const gap = await window.evaluate(() => {
       const letters = document.querySelector('.lh-title').firstChild
       const range = document.createRange()
@@ -118,8 +126,25 @@ test('hangs a long splash under the last letter of the title without touching it
       }
     })
     await shot(window, 'home-splash-long')
+    expect(await window.locator('.lh-splash').textContent()).toContain('sort\u00a0?')
     expect(gap.aside).toBeLessThan(6)
     expect(gap.below).toBeGreaterThan(-6)
+  } finally {
+    await app.close()
+  }
+})
+
+test('hides the splash when the server is closed, where the wider button takes its place', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await stubServerSplash(app, window, { en: 'Your factory.', fr: 'Ton usine.' })
+    await expect(window.locator('.lh-splash')).toBeVisible()
+
+    await window.route(/api\.mcstatus\.io\//, (route) => route.fulfill({ json: { online: false } }))
+    await window.reload()
+
+    await expect(window.locator('[data-server="closed"]')).toBeVisible()
+    await expect(window.locator('.lh-splash')).toHaveCount(0)
   } finally {
     await app.close()
   }
