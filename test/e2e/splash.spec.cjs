@@ -68,3 +68,18 @@ for (const [lang, stage, card] of [
     expect(errors).toEqual([])
   })
 }
+
+test('splash holds still pictures when the player asks for less motion', async () => {
+  const { splash, errors } = await openSplash('en')
+
+  await splash.emulateMedia({ reducedMotion: 'reduce' })
+  await splash.reload()
+
+  await splash.waitForFunction(() => document.querySelector('#scene img')?.naturalWidth > 0)
+  await expect(splash.locator('video')).toHaveCount(0)
+  await expect(splash.locator('.dyk .view img')).toHaveCount(3)
+  expect(await splash.locator('.dyk .view img').first().getAttribute('style')).not.toContain(
+    'scale'
+  )
+  expect(errors).toEqual([])
+})

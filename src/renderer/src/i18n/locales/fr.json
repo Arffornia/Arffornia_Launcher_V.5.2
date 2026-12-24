@@ -320,8 +320,8 @@
         "dyk": {
           "label": "Le savais-tu ?",
           "smelter": "La Fonderie s’arrête quand sa sortie est pleine. Prévois l’évacuation avant d’en construire une deuxième.",
-          "assembler": "L’Assembleuse fabrique engrenages, tôles et cadres, les pièces que tes prochaines machines demandent.",
-          "elevator": "Chaque livraison à l’ascenseur spatial débloque le palier suivant. Appuie sur G pour voir ce qu’il faut."
+          "assembler": "L’Assembleuse fabrique engrenages, tôles et châssis, les pièces que tes prochaines machines demandent.",
+          "elevator": "Les objectifs livrés à l’ascenseur spatial remplissent la barre d’étape. Appuie sur G pour voir ce qu’il faut."
         }
       },
       "machine": {

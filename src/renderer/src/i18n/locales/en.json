@@ -321,7 +321,7 @@
           "label": "Did you know?",
           "smelter": "The Smelter stops when its output is full. Plan the way out before you build a second one.",
           "assembler": "The Assembler makes gears, sheets and frames, the parts your next machines ask for.",
-          "elevator": "Each Space Elevator delivery unlocks the next tier. Press G to see what it needs."
+          "elevator": "Goals delivered to the Space Elevator fill the stage band. Press G to see what they need."
         }
       },
       "machine": {

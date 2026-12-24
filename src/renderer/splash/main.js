@@ -130,7 +130,7 @@ function drawDidYouKnow(t) {
   const alpha = smooth(0, 0.07, k) * (1 - smooth(0.94, 1, k))
   cards.forEach((card, i) => {
     card.style.opacity = i === n ? alpha.toFixed(3) : '0'
-    card.style.transform = `scale(${i === n ? 1 + 0.05 * k : 1})`
+    if (!showsStills) card.style.transform = `scale(${i === n ? 1 + 0.05 * k : 1})`
     setPlaying(card, i === n)
   })
   $('.dyk .name').textContent = translate(tip.name)
