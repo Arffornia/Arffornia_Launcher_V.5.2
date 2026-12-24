@@ -7,7 +7,7 @@ const HIDE_TEXT = `*, *::before, *::after { color: transparent !important; -webk
   text, tspan { fill: transparent !important; }
   [data-contrast-clip] { background-image: none !important; }`
 
-function collectTexts() {
+function collectTexts(within) {
   const channels = (color) => {
     const parts = (color.match(/[\d.]+/g) ?? []).map(Number)
     const scale = color.startsWith('color(srgb') ? 255 : 1
@@ -39,6 +39,7 @@ function collectTexts() {
     const text = (node.textContent ?? '').trim().replace(/\s+/g, ' ')
     if (!text || !element || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test(element.tagName))
       continue
+    if (!element.closest(within)) continue
     if (element.closest('[disabled], [aria-disabled="true"], [inert]')) continue
     if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
 
@@ -77,7 +78,7 @@ function collectTexts() {
       target ? [target.tagName.toLowerCase(), ...target.classList].join('.') : ''
     found.push({
       text: text.slice(0, 40),
-      element: `${name(element.parentElement)} > ${name(element)}`,
+      element: `${name(element.parentElement)} > ${name(element)}${element.closest('.arf-pg__node.is-locked') ? ' (locked)' : ''}`,
       colors,
       opacity,
       need: isLarge ? 3 : 4.5,
@@ -85,23 +86,29 @@ function collectTexts() {
     })
   }
 
-  // What is typed in a field, or its placeholder, is no text node of the page.
-  for (const field of document.querySelectorAll('input, textarea')) {
+  // What a field shows is no text node of the page.
+  for (const field of document.querySelectorAll('input, textarea, select')) {
+    if (!field.closest(within)) continue
     if (/^(checkbox|radio|file|hidden|range|color|image)$/.test(field.type) || field.disabled)
       continue
-    const text = field.value || field.placeholder
+    const isSelect = field instanceof HTMLSelectElement
+    const placeholder = field.value || isSelect ? '' : field.placeholder
+    const text = placeholder || (isSelect ? field.selectedOptions[0]?.text : field.value)
     const box = field.getBoundingClientRect()
     if (!text || !field.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
       continue
     if (box.width < 8 || box.height < 8 || field.closest('[inert]')) continue
     if (isCutOff(field, [box.x, box.y, box.width, box.height]) || isUnderTopBar(field, box.y))
       continue
-    const style = getComputedStyle(field, field.value ? null : '::placeholder')
+    const style = getComputedStyle(field, placeholder ? '::placeholder' : null)
+    let opacity = placeholder ? Number(style.opacity) : 1
+    for (let parent = field; parent; parent = parent.parentElement)
+      opacity *= Number(getComputedStyle(parent).opacity)
     found.push({
       text: text.slice(0, 40),
       element: `field ${field.name || field.className || field.tagName.toLowerCase()}`,
       colors: [channels(style.color)],
-      opacity: Number(style.opacity),
+      opacity,
       need: 4.5,
       rects: [[box.x + 3, box.y + 3, box.width - 6, box.height - 6]]
     })
@@ -141,8 +148,8 @@ function worstSample(photo, [x, y, width, height], color, opacity) {
   return samples[Math.floor(samples.length * 0.1)]
 }
 
-async function measureContrast(app, window) {
-  const found = await window.evaluate(collectTexts)
+async function measureContrast(app, window, within = 'body') {
+  const found = await window.evaluate(collectTexts, within)
   const pageWidth = await window.evaluate(() => innerWidth)
   const style = await window.addStyleTag({ content: HIDE_TEXT })
   const png = await window.screenshot({ animations: 'disabled' })
