@@ -18,7 +18,10 @@ import { NexusLogger } from '@arffornia/nexus_logger'
 import { launcherSettings } from './launcherSettings'
 import { registerLoggerHandlers } from './ipcHandlers/logHandler'
 import { isAllowedNavigation } from './ipc'
+import { retryLockedRenames } from './fileLocks'
 import { appUserModelId, isBeta, updaterOptions } from '../shared/channel'
+
+retryLockedRenames()
 
 const icon = isBeta() ? betaIcon : prodIcon
 
