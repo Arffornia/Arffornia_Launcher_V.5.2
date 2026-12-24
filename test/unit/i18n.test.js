@@ -55,7 +55,7 @@ const DYNAMIC_FAMILIES = {
   ],
   'profile.badges.sort_': ['catalogue', 'date', 'rarity'],
   'settings.display.themes.': ['dark', 'light', 'system'],
-  'scenes.': ['line', 'beehive', 'mill', 'workshop']
+  'scenes.': ['line', 'beehive', 'kiln', 'mill', 'workshop']
 }
 
 /** Collects quoted strings that look like translation keys ("<namespace>.<a>[.<b>...]"). */

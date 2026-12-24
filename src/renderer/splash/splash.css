@@ -53,7 +53,9 @@ body::after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 20% 110%, rgba(6, 10, 13, 0.88), rgba(6, 10, 13, 0) 55%);
+  background:
+    linear-gradient(rgba(6, 10, 13, 0.9), rgba(6, 10, 13, 0.8) 13%, rgba(6, 10, 13, 0) 28%),
+    radial-gradient(120% 90% at 20% 110%, rgba(6, 10, 13, 0.88), rgba(6, 10, 13, 0) 55%);
 }
 #scene {
   position: fixed;
@@ -127,8 +129,8 @@ body::after {
   font-size: 10.5px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.75;
+  color: var(--ink);
+  opacity: 0.8;
 }
 .pip.active .dia {
   border-color: var(--orange);

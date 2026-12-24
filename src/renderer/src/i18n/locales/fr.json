@@ -386,6 +386,7 @@
   "scenes": {
     "line": "Ligne d’engrenages",
     "beehive": "Four en ruche",
+    "kiln": "Ligne du Smelter",
     "mill": "Le moulin",
     "workshop": "Atelier souterrain"
   },
