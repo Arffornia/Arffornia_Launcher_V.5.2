@@ -13,7 +13,7 @@ export function environmentFile(root) {
     : resolveDataDir(path.join('beta', 'environment.json'))
 }
 
-/** The saved environment, or production when missing, unreadable, unknown or not a beta. */
+/** The saved environment, or the build's default when missing, unreadable or unknown. */
 export function readEnvironment({
   file = environmentFile(),
   channel = buildChannel(),
