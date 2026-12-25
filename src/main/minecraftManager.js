@@ -302,6 +302,10 @@ export async function repairInstallation() {
 }
 
 export async function launchMC() {
+  if (isGameStarting) {
+    logger.info('Launch request ignored: the game is already starting.')
+    return
+  }
   if (isGameRunning) {
     addNotification('notifications.game_already_running', 'error')
     return
