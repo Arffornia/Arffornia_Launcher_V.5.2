@@ -60,6 +60,19 @@ describe('Profile page', () => {
     expect(page.findAll('[data-badge-list] .badge-card')).toHaveLength(5)
   })
 
+  it('leaves out the balance and the waiting keys when the website keeps them private', async () => {
+    api.overview.mockResolvedValue({
+      ...profileOverview,
+      money: undefined,
+      keys_waiting: undefined
+    })
+
+    const page = await render()
+
+    expect(page.findAll('.profile-tiles .ui-tile')).toHaveLength(3)
+    expect(page.find('.profile-facts').text()).not.toContain('Money')
+  })
+
   it('shows the private messages of the website when progress and badges are hidden', async () => {
     api.overview.mockResolvedValue({
       ...profileOverview,
