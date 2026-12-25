@@ -11,7 +11,7 @@ import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions, isLowMemoryPc } from './memory'
 import { PACK_CACHE_FILE, peekPack, syncPack } from './packSync'
 import { isProgramRunning } from './runningProgram'
-import { fullInstallGb, isDiskFull, missingDiskGb } from './diskSpace'
+import { fullInstallGb, missingDiskGb, writeFailureMessageKey } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
 import { saver } from './ipcHandlers/nexusSaverHandler'
@@ -290,10 +290,7 @@ export async function repairInstallation() {
     return { ok: true }
   } catch (err) {
     logger.error(`Repair failed: ${err}`)
-    addNotification(
-      isDiskFull(err) ? 'notifications.disk_full' : 'notifications.repair_failed',
-      'error'
-    )
+    addNotification(writeFailureMessageKey(err) ?? 'notifications.repair_failed', 'error')
     return { ok: false }
   } finally {
     isRepairing = false
@@ -380,8 +377,11 @@ export async function launchMC() {
       for (const f of pack.failures.slice(0, 5)) {
         logger.error(`  [${f.stage}] ${f.name}: ${f.error}`)
       }
-      if (pack.failures.some((f) => isDiskFull(f.error))) {
-        addNotification('notifications.disk_full', 'error', {}, RETRY_ACTION)
+      const writeFailureKey = pack.failures
+        .map((f) => writeFailureMessageKey(f.error))
+        .find((key) => key !== null)
+      if (writeFailureKey) {
+        addNotification(writeFailureKey, 'error', {}, RETRY_ACTION)
       } else if (pack.network) {
         notifyNetworkFailure(pack.network)
       } else {
@@ -504,8 +504,9 @@ export async function launchMC() {
   } catch (err) {
     splash?.hide('launch error')
     logger.error('LaunchMC error: ' + err)
-    if (isDiskFull(err)) {
-      addNotification('notifications.disk_full', 'error', {}, RETRY_ACTION)
+    const writeFailureKey = writeFailureMessageKey(err)
+    if (writeFailureKey) {
+      addNotification(writeFailureKey, 'error', {}, RETRY_ACTION)
     } else if (!notifyNetworkFailure(err)) {
       addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
     }
