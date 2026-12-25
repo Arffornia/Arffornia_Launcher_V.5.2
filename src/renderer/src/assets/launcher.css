@@ -565,7 +565,15 @@ body {
 .lh-hero {
   --hz: 1;
   position: relative;
-  height: max(468px, calc(100vh - 360px), calc(50vh + 85px * var(--hz) + 24px));
+  height: max(
+    468px,
+    calc(100vh - 360px),
+    calc(50vh + (85px + var(--note, 0px)) * var(--hz) + 24px)
+  );
+}
+/* Room for the note under the button, which must not push the title up. */
+.lh-hero:has(.lh-note) {
+  --note: 74px;
 }
 .lh-copy {
   position: absolute;
@@ -733,7 +741,10 @@ body {
 
 /* Written over the scene: on the same plate as its caption, to stay readable by day and by night. */
 .lh-note {
-  width: fit-content;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: max-content;
   max-width: 380px;
   margin: 14px 0 0;
   padding: 9px 13px;
