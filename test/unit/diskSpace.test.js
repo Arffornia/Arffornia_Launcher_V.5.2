@@ -2,7 +2,12 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { fullInstallGb, isDiskFull, missingDiskGb } from '../../src/main/diskSpace'
+import {
+  fullInstallGb,
+  isDiskFull,
+  missingDiskGb,
+  writeFailureMessageKey
+} from '../../src/main/diskSpace'
 
 const GB = 1024 ** 3
 let dir
@@ -58,5 +63,29 @@ describe('isDiskFull', () => {
   it('ignores other errors', () => {
     expect(isDiskFull(new Error('read ECONNRESET'))).toBe(false)
     expect(isDiskFull(null)).toBe(false)
+  })
+})
+
+describe('writeFailureMessageKey', () => {
+  it.each([
+    ['a full disk', { code: 'ENOSPC', message: 'write' }, 'notifications.disk_full'],
+    [
+      'a refused folder',
+      "Error: EACCES: permission denied, open '/game/mods/a.jar'",
+      'notifications.folder_not_writable'
+    ],
+    [
+      'a file held by another program',
+      new Error('Could not download x', { cause: { code: 'EBUSY', message: 'rename' } }),
+      'notifications.folder_not_writable'
+    ],
+    [
+      'a connection stopped by a firewall',
+      { code: 'EACCES', message: 'connect EACCES 1.2.3.4:443' },
+      null
+    ],
+    ['a damaged download', new Error('Hash mismatch'), null]
+  ])('explains %s', (_what, error, expected) => {
+    expect(writeFailureMessageKey(error)).toBe(expected)
   })
 })
