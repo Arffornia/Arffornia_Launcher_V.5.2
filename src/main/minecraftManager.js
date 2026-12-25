@@ -11,6 +11,8 @@ import { createRedactor, authorizationSecrets } from './redact'
 import { computeMemoryOptions, isLowMemoryPc } from './memory'
 import { PACK_CACHE_FILE, peekPack, syncPack } from './packSync'
 import { isProgramRunning } from './runningProgram'
+import { isServerClosed } from './serverClosed'
+import { readInstallState } from './installState'
 import { fullInstallGb, missingDiskGb, writeFailureMessageKey } from './diskSpace'
 import { FAILURE_MESSAGE_KEYS, describeNetworkError, withNetRetry } from './netRetry'
 import { applyEnvironmentServerList } from './serverList'
@@ -54,9 +56,14 @@ let pendingCrash = null
 
 const JAVA_API_URL = 'https://api.azul.com/metadata/v1/zulu/packages/'
 const RETRY_ACTION = { action: 'retry_launch' }
+const RETRY_INSTALL_ACTION = { action: 'retry_install' }
 
-/** @param {boolean} isRunning @param {boolean} [isStarting] true until the game itself starts */
-function updateGameState(isRunning, isStarting = false) {
+/**
+ * @param {boolean} isRunning
+ * @param {boolean} [isStarting] true until the game itself starts
+ * @param {boolean} [isInstalling] true when the game will not start at the end
+ */
+function updateGameState(isRunning, isStarting = false, isInstalling = false) {
   if (isGameRunning === isRunning && isGameStarting === isStarting) return
 
   isGameRunning = isRunning
@@ -66,7 +73,8 @@ function updateGameState(isRunning, isStarting = false) {
   if (mainWindow && mainWindow.webContents) {
     mainWindow.webContents.send('gameRunningState', {
       isRunning,
-      isStarting
+      isStarting,
+      isInstalling
     })
   }
 }
@@ -79,6 +87,13 @@ export function registerGameStateHandlers() {
   handle('is-game-running', () => {
     return isGameRunning
   })
+  handle('get-install-state', () =>
+    readInstallState({
+      settings: launcherSettings,
+      isJavaInstalled: () => createNexusJava().isJavaInstalled(),
+      logger
+    })
+  )
   handle('send-crash-report', (_event, comment) => submitPendingCrash(comment))
   handle('dismiss-crash-report', () => {
     pendingCrash = null
@@ -298,7 +313,16 @@ export async function repairInstallation() {
   }
 }
 
-export async function launchMC() {
+/**
+ * Installs or updates everything the game needs, then starts it. The game stays off when the server
+ * has closed in the meantime.
+ * @param {{ installOnly?: boolean }} [options] `installOnly` never starts the game
+ */
+export async function launchMC({ installOnly = false } = {}) {
+  const launchFailedKey = installOnly
+    ? 'notifications.install_failed'
+    : 'notifications.launch_failed'
+  const retryAction = installOnly ? RETRY_INSTALL_ACTION : RETRY_ACTION
   if (isGameStarting) {
     logger.info('Launch request ignored: the game is already starting.')
     return
@@ -313,7 +337,7 @@ export async function launchMC() {
   }
 
   progressManager.reset()
-  updateGameState(true, true)
+  updateGameState(true, true, installOnly)
 
   const onRetry = (info) => progressManager.setRetry(info)
   let splash = null
@@ -329,7 +353,7 @@ export async function launchMC() {
     const missingGb = await missingInstallGb()
     if (missingGb > 0) {
       logger.error(`Launch aborted: ${missingGb} GB missing on the disk of the install.`)
-      addNotification('notifications.disk_space_low', 'error', { size: missingGb }, RETRY_ACTION)
+      addNotification('notifications.disk_space_low', 'error', { size: missingGb }, retryAction)
       resetLaunchState()
       return
     }
@@ -353,7 +377,7 @@ export async function launchMC() {
     )
 
     const totalRamGb = os.totalmem() / 1024 / 1024 / 1024
-    if (isLowMemoryPc(totalRamGb)) {
+    if (isLowMemoryPc(totalRamGb) && !installOnly) {
       addNotification('notifications.low_memory', 'msg', { total: Math.round(totalRamGb) })
     }
 
@@ -385,21 +409,21 @@ export async function launchMC() {
         .map((f) => writeFailureMessageKey(f.error))
         .find((key) => key !== null)
       if (writeFailureKey) {
-        addNotification(writeFailureKey, 'error', {}, RETRY_ACTION)
+        addNotification(writeFailureKey, 'error', {}, retryAction)
       } else if (pack.network) {
-        notifyNetworkFailure(pack.network)
+        notifyNetworkFailure(pack.network, retryAction)
       } else {
         addNotification(
           'notifications.mod_sync_failed',
           'error',
           { count: pack.failures.length },
-          RETRY_ACTION
+          retryAction
         )
       }
       resetLaunchState()
       return
     }
-    if (pack.source === 'cache') {
+    if (pack.source === 'cache' && !installOnly) {
       addNotification('notifications.mod_list_cached', 'msg', { host: pack.network.host ?? '' })
     }
 
@@ -473,9 +497,15 @@ export async function launchMC() {
       }
     })
 
-    // MCLC emits 'arguments' right before it spawns Java, after its own asset check, which can take
+    // MCLC calls startMinecraft right before it spawns Java, after its own asset check, which can take
     // minutes on a first install and would otherwise eat the splash timeout.
-    launcher.once('arguments', () => {
+    const spawnGame = launcher.startMinecraft.bind(launcher)
+    let isGameHeldBack = false
+    launcher.startMinecraft = async (launchArguments) => {
+      if (installOnly || (await isServerClosed(launcherSettings.ENVIRONMENT.server, { logger }))) {
+        isGameHeldBack = true
+        return null
+      }
       gameSpawned = true
       updateGameState(true)
       endMclcPhase()
@@ -487,7 +517,8 @@ export async function launchMC() {
       })
       splash.watch(launcher)
       if (!keepOpen) minimizedForGame = minimizeForGame(getMainWindow())
-    })
+      return spawnGame(launchArguments)
+    }
 
     // MCLC resolves null (often without a 'close' event) when it cannot start the game.
     gameProcess = await withNetRetry(
@@ -499,10 +530,16 @@ export async function launchMC() {
       },
       { logger, onRetry }
     )
+    if (isGameHeldBack) {
+      logger.info('Everything is installed; the game was not started.')
+      if (!installOnly) addNotification('notifications.server_closed_before_start', 'msg')
+      resetLaunchState()
+      return
+    }
     if (!gameProcess) {
       splash?.hide('launch error')
       logger.error('LaunchMC error: Minecraft could not be started (see the [MCLC] lines above).')
-      addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
+      addNotification(launchFailedKey, 'error', {}, retryAction)
       resetLaunchState()
     }
   } catch (err) {
@@ -510,9 +547,9 @@ export async function launchMC() {
     logger.error('LaunchMC error: ' + err)
     const writeFailureKey = writeFailureMessageKey(err)
     if (writeFailureKey) {
-      addNotification(writeFailureKey, 'error', {}, RETRY_ACTION)
-    } else if (!notifyNetworkFailure(err)) {
-      addNotification('notifications.launch_failed', 'error', {}, RETRY_ACTION)
+      addNotification(writeFailureKey, 'error', {}, retryAction)
+    } else if (!notifyNetworkFailure(err, retryAction)) {
+      addNotification(launchFailedKey, 'error', {}, retryAction)
     }
     resetLaunchState()
   }
@@ -522,18 +559,19 @@ export async function launchMC() {
  * Tells the player which host could not be reached and offers a retry. Never shows the errno.
  * @param {unknown | { kind: string, host: string | null }} failure an error, or an already
  *   described network failure
+ * @param {{ action: string }} [retryAction]
  * @returns {boolean} false when `failure` is not a network failure
  */
-export function notifyNetworkFailure(failure) {
+export function notifyNetworkFailure(failure, retryAction = RETRY_ACTION) {
   const { kind, host } =
     failure && Object.hasOwn(FAILURE_MESSAGE_KEYS, failure.kind) && 'host' in failure
       ? failure
       : describeNetworkError(failure, failure?.requestUrl)
   if (!kind) return false
   if (host) {
-    addNotification(FAILURE_MESSAGE_KEYS[kind], 'error', { host }, RETRY_ACTION)
+    addNotification(FAILURE_MESSAGE_KEYS[kind], 'error', { host }, retryAction)
   } else {
-    addNotification('notifications.network_failed_unknown_host', 'error', {}, RETRY_ACTION)
+    addNotification('notifications.network_failed_unknown_host', 'error', {}, retryAction)
   }
   return true
 }

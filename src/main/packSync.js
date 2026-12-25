@@ -209,6 +209,40 @@ async function fetchPackDocuments({ modListUrl, externalFilesUrl, retry }) {
   return { modList, lock, externalIndex }
 }
 
+function isSamePack(files, { modList, lock, externalIndex }) {
+  const { locked, remaining } = splitModList(modList, lock)
+  const known = [...locked, ...(JSON.parse(externalIndex).files ?? [])]
+  // Mods outside the lock are only resolved by the sync itself: they can be counted, not compared.
+  const unresolved = ['curseforge', 'modrinth', 'github-releases'].reduce(
+    (sum, source) => sum + (remaining.mods[source]?.length ?? 0),
+    0
+  )
+  if (files.length !== known.length + unresolved) return false
+  const hashes = new Map(files.map((f) => [f.path, f.hash.toLowerCase()]))
+  return known.every((f) => hashes.get(f.path) === String(f.hash).toLowerCase())
+}
+
+/**
+ * Whether the pack on the disk is the published one, without downloading or hashing any file.
+ * @param {{ gameDir: string, configUrl: string, environmentId: string, logger: { warn: Function } }} options
+ * @returns {Promise<'ready' | 'update' | 'missing'>} `ready` too when the published pack cannot be
+ *   read: a launch then starts from the last verified pack
+ */
+export async function readPackState({ gameDir, configUrl, environmentId, logger }) {
+  const files = readPackCache(gameDir, (url) => url.startsWith(configUrl))
+  if (!files?.every((f) => fs.existsSync(path.join(gameDir, f.path)))) return 'missing'
+  const retry = (url) => ({ url, delaysMs: [], logger })
+  try {
+    const pack = await choosePack({ configUrl, environmentId, fetchText: fetchJsonText, retry })
+    const urls = packUrls(configUrl, pack)
+    if (!readPackCache(gameDir, (url) => url === urls.modListUrl)) return 'update'
+    return isSamePack(files, await fetchPackDocuments({ ...urls, retry })) ? 'ready' : 'update'
+  } catch (error) {
+    logger.warn(`Could not look for a pack update: ${error.message}`)
+    return 'ready'
+  }
+}
+
 async function syncOnline({
   gameDir,
   modListUrl,

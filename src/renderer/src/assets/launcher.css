@@ -731,6 +731,18 @@ body {
   display: none;
 }
 
+/* Written over the scene: on the same plate as its caption, to stay readable by day and by night. */
+.lh-note {
+  width: fit-content;
+  max-width: 380px;
+  margin: 14px 0 0;
+  padding: 9px 13px;
+  font: 500 14px/1.45 var(--ui-body);
+  color: var(--lf-cap-text);
+  background: var(--lf-cap);
+  text-wrap: pretty;
+}
+
 /* ---------- home body ---------- */
 .lh-body {
   position: relative;

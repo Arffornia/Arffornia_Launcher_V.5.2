@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 
 let nextId = 0
-const KNOWN_ACTIONS = new Set(['retry_launch'])
+const KNOWN_ACTIONS = new Set(['retry_launch', 'retry_install'])
 const SIGN_IN_FAILURE = /^notifications\.(login|network)_/
 /** Errors and sticky ones stay on screen until closed; the rest slide away after this and wait on the Notifications page. */
 export const TOAST_MS = 7000
@@ -19,7 +19,7 @@ export const useNotificationStore = defineStore('notification', {
      * @param {string} messageKey translation key, e.g. 'notifications.shader_installed'
      * @param {'msg' | 'update' | 'error'} type
      * @param {Record<string, unknown>} [params] named interpolation values
-     * @param {{ action?: string, sticky?: boolean }} [options] `action: 'retry_launch'` adds a
+     * @param {{ action?: string, sticky?: boolean }} [options] `action` (KNOWN_ACTIONS) adds a
      *   Retry button; `sticky` keeps the message on screen until the player closes it
      */
     addNotification(messageKey, type = 'msg', params = {}, options = {}) {
@@ -45,7 +45,7 @@ export const useNotificationStore = defineStore('notification', {
     /** A new launch makes the failures of the previous one obsolete; they stay on the Notifications page. */
     hideLaunchErrors() {
       for (const n of this.notifications) {
-        if (n.action === 'retry_launch' || SIGN_IN_FAILURE.test(n.messageKey)) n.toast = false
+        if (n.action || SIGN_IN_FAILURE.test(n.messageKey)) n.toast = false
       }
     },
     removeNotification(id) {
