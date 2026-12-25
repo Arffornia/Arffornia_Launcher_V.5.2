@@ -50,6 +50,16 @@ describe('secretStore', () => {
     expect(warn).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the session until the launcher closes when the settings file cannot be written', async () => {
+    saver.save.mockRejectedValue(new Error('ENOSPC: no space left on device, write'))
+    const store = createSecretStore({ saver, safeStorage: fakeSafeStorage(), logger })
+
+    await store.set('refresh-token', TOKEN)
+
+    expect(await store.get('refresh-token')).toBe(TOKEN)
+    expect(saver.data).toEqual({})
+  })
+
   it('stores the value encrypted and reads it back', async () => {
     const store = createSecretStore({ saver, safeStorage: fakeSafeStorage(), logger })
     await store.set('refresh-token', TOKEN)
