@@ -42,6 +42,17 @@ describe('crash report modal', () => {
     expect(dialog()).toBeNull()
   })
 
+  it.each([
+    ['fr', "Relance le jeu. Si cela recommence, répare l'installation dans les Réglages."],
+    ['en', 'Start the game again. If it happens again, repair the installation in Settings.']
+  ])('says in %s what to do next', async (locale, advice) => {
+    mountModal(locale)
+
+    await crashed()
+
+    expect(dialog().querySelector('.crash-advice').textContent).toBe(advice)
+  })
+
   it('asks in French, with tutoiement, whether to send the report', async () => {
     // Arrange
     mountModal('fr')

@@ -35,8 +35,17 @@
       "title": "Arffornia",
       "play": "Play",
       "closed": "Server closed",
+      "install": "Install",
+      "installing": "Installing",
+      "signing_in": "Signing in",
       "starting": "Starting",
       "running": "In game"
+    },
+    "closed_note": {
+      "unknown": "The server is closed for now. The Play button will turn on by itself when it opens.",
+      "ready": "Ready. The server is closed for now. The Play button will turn on by itself when it opens.",
+      "missing": "The server is closed for now. Install the game now to be ready when it opens.",
+      "update": "The server is closed for now. Install the game update now to be ready when it opens."
     },
     "news": {
       "eyebrow": "News",
@@ -110,11 +119,13 @@
   "notifications": {
     "game_already_running": "The game is already running!",
     "launch_failed": "The game could not start. Try again. If it happens again, repair the installation in Settings.",
+    "install_failed": "The installation did not finish. Try again. If it happens again, repair the installation in Settings.",
+    "server_closed_before_start": "The server closed during the download. The game is installed: you can play when it opens.",
     "mod_sync_failed": "Could not download {count} game file(s). Check your connection, then try again.",
     "login_failed": "We could not sign you in. Try again in a moment.",
-    "login_cancelled": "Sign-in cancelled. Click Play to sign in.",
+    "login_cancelled": "Sign-in cancelled. Try again whenever you like.",
     "login_expired": "Your session has expired. Click Play to sign in again.",
-    "login_no_minecraft": "This Microsoft account does not own Minecraft: Java Edition. Click Play to pick another account.",
+    "login_no_minecraft": "This Microsoft account does not own Minecraft: Java Edition. Try again with another account.",
     "login_no_xbox": "This Microsoft account has no Xbox profile yet. Create it on xbox.com, then try again.",
     "login_child": "This is a child account: an adult must add it to their Microsoft family group before it can play.",
     "update_downloaded": "Update {version} downloaded!\nIt will be installed at the next start-up.",
@@ -140,6 +151,7 @@
     "crash_report_failed": "The crash report could not be sent. Try again after your next crash, or tell us on Discord.",
     "disk_space_low": "There is not enough disk space to install the game. Free about {size} GB, then try again.",
     "disk_full": "Your disk is full. Free a few GB, then try again: what is already downloaded is kept.",
+    "folder_not_writable": "The launcher could not write in its folder. Close the game if it is still open, restart your PC, then try again. If it happens again, check that your antivirus is not blocking Arffornia.",
     "repair_done": "Installation repaired. The next launch reinstalls Minecraft and NeoForge.",
     "repair_failed": "The repair did not finish. Check your connection, then try again.",
     "low_memory": "Your PC has {total} GB of memory: the game may be slow. Close your other programs.",
@@ -349,6 +361,7 @@
   "crash_report": {
     "title": "Crash report",
     "question": "The game crashed. Send the report to the team?",
+    "advice": "Start the game again. If it happens again, repair the installation in Settings.",
     "details": "The report holds the crash file and the end of the game log. Your tokens and the path of your user folder are removed.",
     "details_no_file": "The report holds the end of the game log. Your tokens and the path of your user folder are removed.",
     "exit_code": "Exit code: {code}",

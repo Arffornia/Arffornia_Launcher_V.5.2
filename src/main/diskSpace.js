@@ -19,19 +19,42 @@ export function fullInstallGb(pack = null) {
 }
 
 const DISK_FULL = /\b(ENOSPC|EDQUOT)\b/
+const WRITE_REFUSED = /\b(EACCES|EPERM|EROFS|EBUSY)\b/
+// A Windows firewall refuses a connection with the same codes.
+const CONNECTION_REFUSED = /\bconnect (EACCES|EPERM)\b/
+
+function anyCauseMatches(error, codes) {
+  for (let current = error, depth = 0; current && depth < 5; current = current.cause, depth++) {
+    if (codes.test(typeof current === 'string' ? current : `${current.code} ${current.message}`))
+      return true
+  }
+  return false
+}
 
 /**
  * True when `error` (an Error, its causes, or the message Nexus_Mods keeps) says the disk is full.
  * @param {unknown} error
  */
 export function isDiskFull(error) {
-  for (let current = error, depth = 0; current && depth < 5; current = current.cause, depth++) {
-    if (
-      DISK_FULL.test(typeof current === 'string' ? current : `${current.code} ${current.message}`)
-    )
-      return true
-  }
-  return false
+  return anyCauseMatches(error, DISK_FULL)
+}
+
+/**
+ * True when the system refused to write a file: rights, antivirus, or another program holding it.
+ * @param {unknown} error see isDiskFull
+ */
+export function isWriteRefused(error) {
+  return anyCauseMatches(error, WRITE_REFUSED) && !anyCauseMatches(error, CONNECTION_REFUSED)
+}
+
+/**
+ * The notification that explains a failed write to the player.
+ * @param {unknown} error see isDiskFull
+ * @returns {string | null} null when `error` is about something else
+ */
+export function writeFailureMessageKey(error) {
+  if (isDiskFull(error)) return 'notifications.disk_full'
+  return isWriteRefused(error) ? 'notifications.folder_not_writable' : null
 }
 
 function folderBytes(dir) {

@@ -11,10 +11,11 @@
         </div>
         <button class="lb-play lb-D" :disabled="playDisabled" @click="playBtnEvent">
           <span class="lb-D__face">
-            <svg viewBox="0 0 16 16"><path d="M5 3v10l8-5z" class="fill" /></svg>
+            <svg viewBox="0 0 16 16"><path :d="playIcon" class="fill" /></svg>
             <span>{{ playLabel }}</span>
           </span>
         </button>
+        <p v-if="closedNote" class="lh-note" role="status">{{ closedNote }}</p>
       </div>
     </section>
 
@@ -39,6 +40,7 @@ import HomeHalls from '../components/home/HomeHalls.vue'
 import { useUserStore } from '../stores/userStore'
 import { useShellStore } from '../stores/shellStore'
 import { useServerStore } from '../stores/serverStore'
+import { useInstallState } from '../js/useInstallState'
 import { buildVersion } from '../../../shared/channel'
 
 const { t, locale } = useI18n()
@@ -66,29 +68,55 @@ onMounted(async () => {
 })
 
 const serverClosed = computed(() => server.state === 'closed')
-const playDisabled = computed(() => shell.gameRunning || serverClosed.value)
+const isWaitingForServer = computed(() => serverClosed.value && !shell.gameRunning)
+const installState = useInstallState(isWaitingForServer)
+const canInstall = computed(
+  () =>
+    isWaitingForServer.value &&
+    (installState.value === 'missing' || installState.value === 'update')
+)
+const closedNote = computed(() => {
+  if (!isWaitingForServer.value) return ''
+  if (installState.value === 'missing') return t('home.closed_note.missing')
+  if (installState.value === 'update') return t('home.closed_note.update')
+  if (installState.value === 'ready') return t('home.closed_note.ready')
+  return t('home.closed_note.unknown')
+})
+const PLAY_ICON = 'M5 3v10l8-5z'
+const DOWNLOAD_ICON = 'M6.5 2h3v5H13l-5 5-5-5h3.5zM3 13h10v1.6H3z'
+const playIcon = computed(() => (canInstall.value ? DOWNLOAD_ICON : PLAY_ICON))
+const playDisabled = computed(() => shell.gameRunning || (serverClosed.value && !canInstall.value))
 const playLabel = computed(() => {
+  if (shell.gameInstalling) return t('home.hero.installing')
   if (shell.gameStarting) return t('home.hero.starting')
   if (shell.gameRunning) return t('home.hero.running')
-  if (serverClosed.value) return t('home.hero.closed')
+  if (serverClosed.value && !canInstall.value) return t('home.hero.closed')
+  if (userStore.isSigningIn) return t('home.hero.signing_in')
+  if (canInstall.value) return t('home.hero.install')
   return t('home.hero.play')
 })
 
+let isWaitingForSignIn = false
+
 async function playBtnEvent() {
+  const installOnly = canInstall.value
   if (!userStore.isAuth) {
+    const isFirstClick = !isWaitingForSignIn
+    isWaitingForSignIn = true
+    // While Microsoft's window is open, another click only brings it to the front.
     await userStore.login()
+    if (!isFirstClick) return
+    isWaitingForSignIn = false
     if (!userStore.isAuth) {
       return
     }
   }
 
-  window.api
-    .launchMC()
-    .then(() => {
-      window.api.logger('info', `Minecraft launch command sent.`)
-    })
-    .catch((err) => {
-      window.api.logger('error', `Failed to launch Minecraft: ${err}`)
-    })
+  try {
+    if (installOnly) await window.api.installGame()
+    else await window.api.launchMC()
+  } catch (err) {
+    window.api.logger('error', `Failed to ${installOnly ? 'install' : 'launch'} the game: ${err}`)
+  }
 }
 </script>

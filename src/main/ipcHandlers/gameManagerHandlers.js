@@ -11,6 +11,8 @@ export function registerGameManagerHandlers() {
     await launchMC()
   })
 
+  handle('install-game', () => launchMC({ installOnly: true }))
+
   handle('repair-installation', () => repairInstallation())
 
   handle('login-ms', async () => {

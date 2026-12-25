@@ -86,6 +86,19 @@ describe('network failure notification', () => {
     expect(wrapper.emitted('close')).toEqual([[1]])
   })
 
+  it('installs again, without starting the game, when the Retry of an install is clicked', async () => {
+    window.api.installGame = vi.fn()
+    const wrapper = mountNotification({
+      messageKey: 'notifications.install_failed',
+      action: 'retry_install'
+    })
+
+    await wrapper.find('.action-btn').trigger('click')
+
+    expect(window.api.installGame).toHaveBeenCalledTimes(1)
+    expect(window.api.launchMC).not.toHaveBeenCalled()
+  })
+
   it('has no Retry button without the retry action', () => {
     const wrapper = mountNotification({ messageKey: 'notifications.shader_installed' })
 

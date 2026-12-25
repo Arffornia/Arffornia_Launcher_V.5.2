@@ -18,6 +18,8 @@ export const useShellStore = defineStore('shell', () => {
   const gameRunning = ref(false)
   /** The launch is on its way (install, sync), the game window is not there yet. */
   const gameStarting = ref(false)
+  /** Same, but the game will not start at the end. */
+  const gameInstalling = ref(false)
   const animations = ref(true)
   const sceneIndex = ref(0)
   const slideshow = ref(true)
@@ -96,10 +98,11 @@ export const useShellStore = defineStore('shell', () => {
     restartSlideshow()
   }
 
-  function setGameRunning(running, starting = false) {
+  function setGameRunning(running, starting = false, installing = false) {
     if (running && !gameRunning.value) useNotificationStore().hideLaunchErrors()
     gameRunning.value = !!running
     gameStarting.value = !!running && !!starting
+    gameInstalling.value = gameStarting.value && !!installing
     restartSlideshow()
   }
 
@@ -107,7 +110,7 @@ export const useShellStore = defineStore('shell', () => {
   async function watchGameState() {
     unsubscribe?.()
     unsubscribe = window.api.onGameRunningState((data) =>
-      setGameRunning(data?.isRunning, data?.isStarting)
+      setGameRunning(data?.isRunning, data?.isStarting, data?.isInstalling)
     )
     try {
       setGameRunning(await window.api.getIsGameRunning())
@@ -128,6 +131,7 @@ export const useShellStore = defineStore('shell', () => {
     theme,
     gameRunning,
     gameStarting,
+    gameInstalling,
     animations,
     motionPaused,
     sceneIndex,
