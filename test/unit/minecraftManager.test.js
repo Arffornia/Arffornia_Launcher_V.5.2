@@ -206,6 +206,16 @@ describe('launchMC', () => {
     expect(m.clients[0].opts.overrides.maxSockets).toBeGreaterThan(2)
   })
 
+  it('ignores a second click on Play while the game is starting', async () => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+
+    await Promise.all([launchMC(), launchMC()])
+
+    expect(m.clients).toHaveLength(1)
+    expect(m.notifications).toEqual([])
+  })
+
   it('does not start a second game when a reopened launcher finds one running', async () => {
     m.launchMSAuth.mockResolvedValue(auth)
     m.launchResult = { pid: 1 }
