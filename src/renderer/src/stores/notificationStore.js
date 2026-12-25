@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 
 let nextId = 0
 const KNOWN_ACTIONS = new Set(['retry_launch'])
+const SIGN_IN_FAILURE = /^notifications\.(login|network)_/
 /** Errors and sticky ones stay on screen until closed; the rest slide away after this and wait on the Notifications page. */
 export const TOAST_MS = 7000
 
@@ -41,9 +42,11 @@ export const useNotificationStore = defineStore('notification', {
       const notif = this.notifications.find((n) => n.id === id)
       if (notif) notif.toast = false
     },
-    /** A new launch makes the Retry of the previous one obsolete; it stays on the Notifications page. */
+    /** A new launch makes the failures of the previous one obsolete; they stay on the Notifications page. */
     hideLaunchErrors() {
-      for (const n of this.notifications) if (n.action === 'retry_launch') n.toast = false
+      for (const n of this.notifications) {
+        if (n.action === 'retry_launch' || SIGN_IN_FAILURE.test(n.messageKey)) n.toast = false
+      }
     },
     removeNotification(id) {
       const index = this.notifications.findIndex((notif) => notif.id === id)

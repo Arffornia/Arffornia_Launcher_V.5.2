@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES, resolveLocale } from '../i18n/translator'
 export const useUserStore = defineStore('user', {
   state: () => ({
     isAuth: false,
+    isSigningIn: false,
     username: null,
     profileImg: new URL('../../../../resources/img/steve_head.png', import.meta.url).href,
     selectedLang: 'en',
@@ -13,6 +14,7 @@ export const useUserStore = defineStore('user', {
   actions: {
     async login() {
       if (!this.isAuth) {
+        this.isSigningIn = true
         try {
           const authSuccess = await window.api.loginMS()
 
@@ -25,6 +27,8 @@ export const useUserStore = defineStore('user', {
           }
         } catch (error) {
           window.api.logger('error', `Error during MS auth: ${error}`)
+        } finally {
+          this.isSigningIn = false
         }
       }
     },
