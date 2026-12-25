@@ -28,6 +28,7 @@ vi.mock('../../src/main/launcherSettings', () => ({
       return path.join(m.root, 'java')
     },
     JAVA_VERSION: '21',
+    GAME_VERSION: '1.21.1',
     MOD_LOADER_VERSION: '21.1.172',
     PACK_CONFIG_URL: 'https://example.invalid/config/',
     ENVIRONMENT: { id: 'production' }
@@ -110,6 +111,16 @@ describe('repairInstallation', () => {
     expect(
       ['game/saves/World/level.dat', 'game/options.txt', 'game/screenshots/a.png'].every(exists)
     ).toBe(true)
+  })
+
+  it('has the next launch check every sound and texture again, without dropping them', async () => {
+    write('game/assets/indexes/1.21.1.verified.json')
+    write('game/assets/objects/ab/abcd')
+
+    await manager.repairInstallation()
+
+    expect(exists('game/assets/indexes/1.21.1.verified.json')).toBe(false)
+    expect(exists('game/assets/objects/ab/abcd')).toBe(true)
   })
 
   it('downloads Java and the NeoForge installer again, then syncs the pack', async () => {
