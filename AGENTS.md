@@ -14,7 +14,8 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 |---|---|
 | `src/main/index.js` | App entry: window creation, auto-updater, handler registration, exports `logger`, `addNotification`, `getMainWindow` |
 | `src/main/ipcHandlers/*.js` | `ipcMain.handle` registrations, one file per area |
-| `src/main/minecraftManager.js` | Launch flow: auth, Java, NeoForge, mods, MCLC |
+| `src/main/minecraftManager.js` | Launch flow: auth, Java, NeoForge, mods, MCLC. `installOnly` runs it without starting the game |
+| `src/main/installState.js`, `serverClosed.js` | What is left to install (Home button while the server is closed); last server check before the game starts |
 | `src/main/msAuthManager.js`, `user.js` | Microsoft auth and in-memory user state |
 | `src/main/shaderManager.js` | Shaderpacks dir, `iris.properties`, shader metadata cache |
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
