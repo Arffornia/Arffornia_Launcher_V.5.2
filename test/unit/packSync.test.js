@@ -100,7 +100,7 @@ vi.mock('@arffornia/nexus_mods', () => {
   return { NexusMods, ModFile, getHashTypeFromStr: (s) => s.toUpperCase() }
 })
 
-const { peekPack, syncPack, readPackCache } = await import('../../src/main/packSync')
+const { peekPack, readPackState, syncPack, readPackCache } = await import('../../src/main/packSync')
 
 const CONFIG = 'https://test.arffornia.com/pack/config/'
 const PACKS = `${CONFIG}packs.json`
@@ -642,5 +642,64 @@ describe('syncPack with a pack choice', () => {
 
     // Assert
     expect(fs.existsSync(path.join(gameDir, 'config/a.toml'))).toBe(true)
+  })
+})
+
+describe('readPackState', () => {
+  const state = () => readPackState({ gameDir, configUrl: CONFIG, environmentId: 'slot', logger })
+  const writePackFiles = () => {
+    for (const file of ['mods/ae2.jar', 'mods/arffornia.jar', 'config/a.toml']) {
+      fs.mkdirSync(path.dirname(path.join(gameDir, file)), { recursive: true })
+      fs.writeFileSync(path.join(gameDir, file), 'x')
+    }
+  }
+  const install = async () => {
+    await run()
+    writePackFiles()
+  }
+
+  it('is missing before the first install', async () => {
+    expect(await state()).toBe('missing')
+  })
+
+  it('is ready once the published pack is installed', async () => {
+    await install()
+
+    expect(await state()).toBe('ready')
+  })
+
+  it('is missing when a file of the pack is gone', async () => {
+    await install()
+    fs.rmSync(path.join(gameDir, 'mods/ae2.jar'))
+
+    expect(await state()).toBe('missing')
+  })
+
+  it('is an update when a mod changed online', async () => {
+    await install()
+    m.responses.set(LOCK, m.responses.get(LOCK).replace(SHA1, 'd'.repeat(40)))
+
+    expect(await state()).toBe('update')
+  })
+
+  it('is an update when the pack dropped a file', async () => {
+    await install()
+    m.responses.set(INDEX, JSON.stringify({ files: [] }))
+
+    expect(await state()).toBe('update')
+  })
+
+  it('is an update when the environment moved to another pack', async () => {
+    await install()
+    m.responses.set(PACKS, JSON.stringify({ schema: 1, packs: { slot: 'other' } }))
+
+    expect(await state()).toBe('update')
+  })
+
+  it('trusts the installed pack when the published one cannot be read', async () => {
+    await install()
+    failTimes(LIST, 1)
+
+    expect(await state()).toBe('ready')
   })
 })

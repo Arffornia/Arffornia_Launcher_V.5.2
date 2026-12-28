@@ -632,6 +632,9 @@ label.lp-row__txt {
   line-height: 1.5;
   color: var(--ui-muted);
 }
+.crash-advice {
+  color: var(--ui-text);
+}
 .lc-foot {
   display: flex;
   justify-content: flex-end;

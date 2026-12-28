@@ -150,6 +150,38 @@ test('hides the splash when the server is closed, where the wider button takes i
   }
 })
 
+test('offers the install under a closed server, with its note clear of the title and the news', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await window.route(/api\.mcstatus\.io\//, (route) => route.fulfill({ json: { online: false } }))
+    await window.reload()
+    await expect(window.locator('.lb-play')).toHaveText(/^(Install|Installer)$/)
+    await expect(window.locator('.lb-play')).toBeEnabled()
+
+    for (const [width, height] of [
+      [640, 480],
+      [1280, 800],
+      [1920, 1080]
+    ]) {
+      await window.setViewportSize({ width, height })
+      const gap = await window.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect()
+        return {
+          above: box('.lh-note').top - box('.lb-play').bottom,
+          below: box('.lh-body .ui-eyebrow').top - box('.lh-note').bottom,
+          right: innerWidth - box('.lh-note').right
+        }
+      })
+      expect(gap.above).toBeGreaterThan(6)
+      expect(gap.below).toBeGreaterThan(12)
+      expect(gap.right).toBeGreaterThan(0)
+    }
+    await shot(window, 'home-closed')
+  } finally {
+    await app.close()
+  }
+})
+
 test('hides the splash when the server cannot be pinged', async () => {
   const { app, window } = await launchApp(workDir)
   try {

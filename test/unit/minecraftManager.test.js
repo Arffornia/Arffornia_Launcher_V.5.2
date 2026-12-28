@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const m = vi.hoisted(() => ({
   isJavaRunning: false,
+  gamesStarted: 0,
+  isServerClosed: vi.fn(),
   launchMSAuth: vi.fn(),
   launchResult: null,
   clients: [],
@@ -69,6 +71,7 @@ vi.mock('../../src/main/diskSpace', async (importOriginal) => ({
   ...(await importOriginal()),
   missingDiskGb: (_dirs, { neededGb = 3 } = {}) => Math.max(0, Math.ceil(neededGb - m.freeGb))
 }))
+vi.mock('../../src/main/serverClosed', () => ({ isServerClosed: m.isServerClosed }))
 vi.mock('../../src/main/runningProgram', () => ({ isProgramRunning: () => m.isJavaRunning }))
 vi.mock('../../src/main/packSync', () => ({
   syncPack: m.syncPack,
@@ -93,6 +96,10 @@ vi.mock('minecraft-launcher-core', async () => {
         if (!m.launchResult) return null
         m.splashOpenedBeforeSpawn = m.openLaunchSplash.mock.calls.length > 0
         this.emit('arguments', ['-Xmx4G'])
+        return this.startMinecraft(['-Xmx4G'])
+      }
+      startMinecraft() {
+        m.gamesStarted++
         return m.launchResult
       }
     }
@@ -115,6 +122,8 @@ beforeEach(async () => {
   m.launchResult = null
   m.launchErrors = []
   m.isJavaRunning = false
+  m.gamesStarted = 0
+  m.isServerClosed.mockReset().mockResolvedValue(false)
   m.freeGb = 100
   m.peekPack.mockReset().mockResolvedValue('launcher')
   m.splashOpenedBeforeSpawn = null
@@ -376,8 +385,8 @@ describe('launchMC', () => {
     await launchMC()
 
     expect(gameStates()).toEqual([
-      { isRunning: true, isStarting: true },
-      { isRunning: true, isStarting: false }
+      { isRunning: true, isStarting: true, isInstalling: false },
+      { isRunning: true, isStarting: false, isInstalling: false }
     ])
   })
 
@@ -883,5 +892,90 @@ describe('crash report freshness', () => {
 
     // Assert
     expect(sentReport(fetchMock).launcher_version).toBe('5.2.3')
+  })
+})
+
+describe('launchMC while the server is closed', () => {
+  beforeEach(() => {
+    m.launchMSAuth.mockResolvedValue(auth)
+    m.launchResult = { pid: 1 }
+  })
+
+  it('installs everything without starting the game when only asked to install', async () => {
+    await launchMC({ installOnly: true })
+
+    expect(m.syncPack).toHaveBeenCalledTimes(1)
+    expect(m.clients).toHaveLength(1)
+    expect(m.gamesStarted).toBe(0)
+    expect(m.openLaunchSplash).not.toHaveBeenCalled()
+    expect(m.notifications).toEqual([])
+  })
+
+  it('does not start the game when the server opened during an install', async () => {
+    m.isServerClosed.mockResolvedValue(false)
+
+    await launchMC({ installOnly: true })
+
+    expect(m.gamesStarted).toBe(0)
+  })
+
+  it('tells the launcher that it is installing, then that it is over', async () => {
+    await launchMC({ installOnly: true })
+
+    expect(gameStates()).toEqual([
+      { isRunning: true, isStarting: true, isInstalling: true },
+      { isRunning: false, isStarting: false, isInstalling: false }
+    ])
+  })
+
+  it('does not start the game, and says why, when the server closed during the download', async () => {
+    m.isServerClosed.mockResolvedValue(true)
+
+    await launchMC()
+
+    expect(m.gamesStarted).toBe(0)
+    expect(m.openLaunchSplash).not.toHaveBeenCalled()
+    expect(m.notifications.map((n) => n.message)).toEqual([
+      'notifications.server_closed_before_start'
+    ])
+    expect(runningStates()).toEqual([true, false])
+  })
+
+  it('asks for the server state once everything is downloaded, not before', async () => {
+    m.syncPack.mockImplementation(async () => {
+      expect(m.isServerClosed).not.toHaveBeenCalled()
+      return { source: 'online', failures: [], network: null }
+    })
+
+    await launchMC()
+
+    expect(m.isServerClosed).toHaveBeenCalledTimes(1)
+    expect(m.gamesStarted).toBe(1)
+  })
+
+  it('offers to try the install again, not to start the game, when a download fails', async () => {
+    m.syncPack.mockResolvedValue({
+      source: 'online',
+      failures: [{ stage: 'download', name: 'a.jar', error: 'hash mismatch' }],
+      network: null
+    })
+
+    await launchMC({ installOnly: true })
+
+    expect(m.notifications[0].options).toEqual({ action: 'retry_install' })
+  })
+
+  it('offers to try the install again when the network is lost', async () => {
+    m.downloadNeoforge.mockRejectedValueOnce(
+      Object.assign(new Error('getaddrinfo ENOTFOUND maven.neoforged.net'), {
+        code: 'ENOTFOUND',
+        hostname: 'maven.neoforged.net'
+      })
+    )
+
+    await launchMC({ installOnly: true })
+
+    expect(m.notifications[0].message).toBe('notifications.network_unreachable')
+    expect(m.notifications[0].options).toEqual({ action: 'retry_install' })
   })
 })

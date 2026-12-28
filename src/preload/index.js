@@ -23,6 +23,8 @@ const api = {
 
   // Game Manager handlers:
   launchMC: () => ipcRenderer.invoke('launch-mc'),
+  installGame: () => ipcRenderer.invoke('install-game'),
+  getInstallState: () => ipcRenderer.invoke('get-install-state'),
   getIsGameRunning: () => ipcRenderer.invoke('is-game-running'),
   onGameRunningState: (callback) => subscribe('gameRunningState', callback),
   onGlobalProgress: (callback) => subscribe('globalProgress', callback),

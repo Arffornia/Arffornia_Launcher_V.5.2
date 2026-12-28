@@ -35,9 +35,17 @@
       "title": "Arffornia",
       "play": "Jouer",
       "closed": "Serveur fermé",
+      "install": "Installer",
+      "installing": "Installation",
       "signing_in": "Connexion",
       "starting": "Lancement",
       "running": "En jeu"
+    },
+    "closed_note": {
+      "unknown": "Le serveur est fermé pour l'instant. Le bouton Jouer s'activera tout seul à l'ouverture.",
+      "ready": "Prêt. Le serveur est fermé pour l'instant. Le bouton Jouer s'activera tout seul à l'ouverture.",
+      "missing": "Le serveur est fermé pour l'instant. Installe déjà le jeu pour être prêt à l'ouverture.",
+      "update": "Le serveur est fermé pour l'instant. Installe déjà la mise à jour du jeu pour être prêt à l'ouverture."
     },
     "news": {
       "eyebrow": "Actualités",
@@ -111,11 +119,13 @@
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
     "launch_failed": "Le jeu n'a pas pu démarrer. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "install_failed": "L'installation n'a pas abouti. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "server_closed_before_start": "Le serveur a fermé pendant le téléchargement. Le jeu est installé : tu pourras jouer à l'ouverture.",
     "mod_sync_failed": "Impossible de télécharger {count} fichier(s) du jeu. Vérifie ta connexion, puis réessaie.",
     "login_failed": "La connexion à ton compte n'a pas abouti. Réessaie dans un instant.",
-    "login_cancelled": "Connexion annulée. Clique sur Jouer pour te connecter.",
+    "login_cancelled": "Connexion annulée. Réessaie quand tu veux.",
     "login_expired": "Ta session a expiré. Clique sur Jouer pour te reconnecter.",
-    "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Clique sur Jouer pour choisir un autre compte.",
+    "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Réessaie avec un autre compte.",
     "login_no_xbox": "Ce compte Microsoft n'a pas encore de profil Xbox. Crée-le sur xbox.com, puis réessaie.",
     "login_child": "Ce compte est un compte enfant : un adulte doit l'ajouter à son groupe familial Microsoft avant de jouer.",
     "update_downloaded": "Mise à jour {version} téléchargée !\nElle sera installée au prochain démarrage.",
@@ -351,6 +361,7 @@
   "crash_report": {
     "title": "Rapport de plantage",
     "question": "Le jeu a planté. Envoyer le rapport à l’équipe ?",
+    "advice": "Relance le jeu. Si cela recommence, répare l'installation dans les Réglages.",
     "details": "Le rapport contient le fichier de plantage et la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
     "details_no_file": "Le rapport contient la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
     "exit_code": "Code de sortie : {code}",

@@ -23,6 +23,7 @@
           </div>
 
           <p id="crash-report-question" class="crash-question">{{ t('crash_report.question') }}</p>
+          <p class="crash-details crash-advice">{{ t('crash_report.advice') }}</p>
           <p class="crash-details">
             {{
               crash.hasCrashReport ? t('crash_report.details') : t('crash_report.details_no_file')

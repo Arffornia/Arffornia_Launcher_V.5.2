@@ -137,6 +137,12 @@ const notificationStore = useNotificationStore()
 const shell = useShellStore()
 const server = useServerStore()
 
+// The game or an install is over: the server may have opened or closed since the last poll.
+watch(
+  () => shell.gameRunning,
+  (isRunning) => isRunning || server.refresh()
+)
+
 const navItems = computed(() => [
   { to: '/', icon: homeIcon, label: t('nav.home') },
   { to: '/stages', icon: stagesIcon, label: t('nav.stages') },
