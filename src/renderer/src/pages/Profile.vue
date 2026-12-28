@@ -99,7 +99,7 @@
                   }}
                 </dd>
               </div>
-              <div>
+              <div v-if="player.money !== undefined">
                 <dt>{{ t('profile.facts.money') }}</dt>
                 <dd>{{ formatNumber(player.money, locale) }}</dd>
               </div>
@@ -190,7 +190,11 @@
           >
         </nav>
 
-        <div class="profile-tiles" data-open>
+        <div
+          class="profile-tiles"
+          :class="{ 'profile-tiles--public': player.keys_waiting === undefined }"
+          data-open
+        >
           <div class="ui-panel ui-tile">
             <div class="ui-tile__label">
               <PxIcon name="flame" /><span>{{ t('profile.tiles.streak') }}</span>
@@ -222,7 +226,7 @@
                   })
             }}</span>
           </div>
-          <div class="ui-panel ui-tile">
+          <div v-if="player.keys_waiting !== undefined" class="ui-panel ui-tile">
             <div class="ui-tile__label">
               <PxIcon name="key" /><span>{{ t('profile.tiles.keys') }}</span>
             </div>

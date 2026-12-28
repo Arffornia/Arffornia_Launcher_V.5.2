@@ -45,8 +45,14 @@ export function createSecretStore({ saver, safeStorage, logger }) {
       return
     }
     const encrypted = safeStorage.encryptString(value).toString('base64')
-    memory.delete(key)
-    await saver.save(key, ENCRYPTED_PREFIX + encrypted)
+    try {
+      await saver.save(key, ENCRYPTED_PREFIX + encrypted)
+      memory.delete(key)
+    } catch (err) {
+      // A full disk must not refuse a sign-in that worked: the install that follows says it is full.
+      logger.warn(`Could not save the session, it lasts until the launcher closes: ${err.message}`)
+      memory.set(key, value)
+    }
   }
 
   async function get(key) {
