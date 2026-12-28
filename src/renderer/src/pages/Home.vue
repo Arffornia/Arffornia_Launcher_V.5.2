@@ -71,12 +71,20 @@ const playLabel = computed(() => {
   if (shell.gameStarting) return t('home.hero.starting')
   if (shell.gameRunning) return t('home.hero.running')
   if (serverClosed.value) return t('home.hero.closed')
+  if (userStore.isSigningIn) return t('home.hero.signing_in')
   return t('home.hero.play')
 })
 
+let isWaitingForSignIn = false
+
 async function playBtnEvent() {
   if (!userStore.isAuth) {
+    const isFirstClick = !isWaitingForSignIn
+    isWaitingForSignIn = true
+    // While Microsoft's window is open, another click only brings it to the front.
     await userStore.login()
+    if (!isFirstClick) return
+    isWaitingForSignIn = false
     if (!userStore.isAuth) {
       return
     }
