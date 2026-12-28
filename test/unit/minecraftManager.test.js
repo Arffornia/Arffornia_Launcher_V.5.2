@@ -266,7 +266,7 @@ describe('launchMC', () => {
     })
   })
 
-  describe('when the disk is full', () => {
+  describe('when the install cannot be written', () => {
     const noSpace = () =>
       Object.assign(new Error('ENOSPC: no space left on device, write'), { code: 'ENOSPC' })
     beforeEach(() => m.launchMSAuth.mockResolvedValue(auth))
@@ -286,6 +286,18 @@ describe('launchMC', () => {
       await launchMC()
 
       expect(m.notifications).toMatchObject([{ message: 'notifications.disk_full' }])
+    })
+
+    it('does not blame the connection when the mods folder is refused', async () => {
+      const error = "EACCES: permission denied, open '/game/mods/a.jar.part'"
+      const failures = [{ stage: 'download', name: 'mods/a.jar', error }]
+      m.syncPack.mockResolvedValue({ source: 'online', failures, network: null })
+
+      await launchMC()
+
+      expect(m.notifications).toMatchObject([
+        { message: 'notifications.folder_not_writable', options: { action: 'retry_launch' } }
+      ])
     })
 
     it('says how much to free before downloading anything', async () => {

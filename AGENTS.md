@@ -19,6 +19,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `src/main/shaderManager.js` | Shaderpacks dir, `iris.properties`, shader metadata cache |
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
 | `src/main/crashReport.js` | Crash detection on game exit (exit code, new `crash-reports/` file), redacted crash file + end of `latest.log`, sent to `POST /api/crash-reports` of the environment's website (docs#65); dialog `CrashReportModal.vue` |
+| `src/main/dataDirCheck.js` | First thing after the folder migration: says in a dialog that the data folder is refused or the disk full, then quits (texts in `src/shared/startupProblem.json`: no renderer yet) |
 | `src/main/packSync.js`, `netRetry.js` | Pack fetch + sync with retries and the verified pack cache; retry/backoff and failure description |
 | `src/main/packChoice.js` | Which pack the environment installs, from Provisioning `config/packs.json` |
 | `src/main/progressManager.js` | Weighted global progress sent to the renderer (`globalProgress`) |
@@ -95,7 +96,7 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
 
 - Game and Java directories are absolute, under a per-user data root (`src/main/dataDir.js`):
   `%LOCALAPPDATA%\Arffornia`, `~/Library/Application Support/Arffornia`, `~/.local/share/arffornia`.
-  `src/main/singleInstance.js` then `src/main/migrateDataDirs.js` must stay the first imports of
+  `src/main/singleInstance.js` then `src/main/migrateDataDirs.js` and `src/main/dataDirCheck.js` must stay the first imports of
   `src/main/index.js`: a second launcher stops there, then an older working-directory install is moved
   before the logger and Nexus_Saver open files.
 - Main modules that run at import must not read `logger` eagerly: `src/main/index.js` defines it

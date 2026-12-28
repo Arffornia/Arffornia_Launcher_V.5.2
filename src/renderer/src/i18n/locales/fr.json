@@ -140,6 +140,7 @@
     "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
     "disk_space_low": "Il manque de la place sur le disque pour installer le jeu. Libère environ {size} Go, puis réessaie.",
     "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
+    "folder_not_writable": "Le launcher n'a pas pu écrire dans son dossier. Ferme le jeu s'il est encore ouvert, redémarre ton PC, puis réessaie. Si cela recommence, vérifie que ton antivirus ne bloque pas Arffornia.",
     "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
     "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
     "low_memory": "Ton PC a {total} Go de mémoire : le jeu risque d'être lent. Ferme tes autres programmes.",

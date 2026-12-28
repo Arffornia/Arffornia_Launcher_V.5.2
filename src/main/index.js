@@ -1,5 +1,6 @@
 import { isFirstInstance, showWindowOnSecondStart } from './singleInstance'
 import { dataDirMigrations } from './migrateDataDirs'
+import './dataDirCheck'
 import { app, BrowserWindow } from 'electron'
 import path, { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
