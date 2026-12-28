@@ -245,8 +245,9 @@ function syncGamePack(onRetry) {
   })
 }
 
-// MCLC only checks that these exist before reusing them; the libraries and assets it hash-checks
-// at every launch, and the player's files (worlds, options, screenshots) are never in them.
+// MCLC only checks that these exist before reusing them; the player's files (worlds, options,
+// screenshots) are never in them. It hash-checks the libraries at every launch, and the assets only
+// when INSTALLED_STAMP is absent.
 export const REINSTALLED_GAME_DIRS = Object.freeze(['versions', 'natives', 'forge'])
 
 /**
@@ -269,6 +270,7 @@ export async function repairInstallation() {
       fs.rmSync(path.join(launcherSettings.GAME_DIR, dir), { recursive: true, force: true })
     }
     fs.rmSync(path.join(launcherSettings.GAME_DIR, PACK_CACHE_FILE), { force: true })
+    fs.rmSync(path.join(launcherSettings.GAME_DIR, INSTALLED_STAMP), { force: true })
     fs.rmSync(launcherSettings.JAVA_DIR, { recursive: true, force: true })
 
     await installJava(onRetry)
