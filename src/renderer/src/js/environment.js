@@ -1,13 +1,13 @@
-import { DEFAULT_ENVIRONMENT, environmentConfig } from '../../../shared/channel'
+import { defaultEnvironment, environmentConfig } from '../../../shared/channel'
 
-let current = environmentConfig(DEFAULT_ENVIRONMENT)
+let current = environmentConfig(defaultEnvironment())
 
-/** Called once before the app mounts; production if main can't answer. */
+/** Called once before the app mounts; the build's default if main can't answer. */
 export async function loadEnvironment() {
   try {
     current = (await window.api.getEnvironment()) || current
   } catch {
-    // keep production
+    // keep the default
   }
   return current
 }

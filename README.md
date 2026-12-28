@@ -74,7 +74,7 @@ It is not for players:
 - it updates only from the `beta` pre-release (`beta.yml`, `beta-linux.yml`). The normal launcher
   updates from `releases/latest`, which never returns a pre-release; a guard job checks it after
   every publish;
-- Settings → Environment picks the game environment (Production, Staging or Test slot).
+- Settings → Environment picks the game environment (Production, Staging or Test slot). Staging is the default: the private beta is played there.
 
 Downloads: `Arffornia-Launcher-Beta-Setup-<version>.exe` on Windows (unsigned: SmartScreen →
 *More info* → *Run anyway*), `Arffornia-Launcher-Beta-<version>.AppImage` on Linux.

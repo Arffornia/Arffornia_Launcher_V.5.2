@@ -70,13 +70,19 @@ export const ENVIRONMENTS = [
     server: 'test.arffornia.com:25566'
   }
 ]
-export const DEFAULT_ENVIRONMENT = 'production'
+export const PROD_ENVIRONMENT = 'production'
+/** The private beta is played on staging: a guest who never opens the settings must land there. */
+export const BETA_DEFAULT_ENVIRONMENT = 'staging'
+
+export function defaultEnvironment(channel = buildChannel()) {
+  return isBeta(channel) ? BETA_DEFAULT_ENVIRONMENT : PROD_ENVIRONMENT
+}
 
 /** The prod launcher always plays on production; the beta on any enabled environment. */
 export function resolveEnvironment(id, channel = buildChannel()) {
-  if (!isBeta(channel)) return DEFAULT_ENVIRONMENT
+  if (!isBeta(channel)) return PROD_ENVIRONMENT
   const env = ENVIRONMENTS.find((e) => e.id === id && e.enabled)
-  return env ? env.id : DEFAULT_ENVIRONMENT
+  return env ? env.id : defaultEnvironment(channel)
 }
 
 export function environmentConfig(id) {
@@ -88,7 +94,7 @@ export function environmentConfig(id) {
  * The beta keeps everything under beta/, one game folder per environment, so it never touches
  * the prod launcher's game and java folders.
  */
-export function dataDirs(channel = buildChannel(), environment = DEFAULT_ENVIRONMENT) {
+export function dataDirs(channel = buildChannel(), environment = defaultEnvironment(channel)) {
   if (!isBeta(channel)) {
     return { gameDir: 'game', javaDir: 'java' }
   }
@@ -100,7 +106,10 @@ export function dataDirs(channel = buildChannel(), environment = DEFAULT_ENVIRON
  * The prod Java folder was a bare `java` (on Linux often ~/java): too generic to move safely, so
  * it is null and Java is downloaded again.
  */
-export function legacyDataDirs(channel = buildChannel(), environment = DEFAULT_ENVIRONMENT) {
+export function legacyDataDirs(
+  channel = buildChannel(),
+  environment = defaultEnvironment(channel)
+) {
   if (!isBeta(channel)) {
     return { gameDir: '.Arffornia_V.5.2', javaDir: null }
   }
