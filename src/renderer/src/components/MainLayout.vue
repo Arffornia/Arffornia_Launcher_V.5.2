@@ -196,8 +196,9 @@ const syncColorScheme = () => (shell.systemLight = colorScheme.matches)
 
 function handleKeydown(event) {
   if (event.defaultPrevented) return
-  // The Paliers tree has its own keys (Escape closes its panel, arrows walk the graph).
-  if (event.target.closest?.('input, textarea, select, [contenteditable="true"], .arf-pg')) return
+  if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+  // The Paliers tree has its own keys: arrows walk the graph. An Escape it did not use goes back.
+  if (event.key !== 'Escape' && event.target.closest?.('.arf-pg')) return
   if (event.key === 'Escape') {
     if (shell.fullscreen) shell.fullscreen = false
     else router.back()

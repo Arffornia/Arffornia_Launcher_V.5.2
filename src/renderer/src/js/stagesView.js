@@ -2,9 +2,10 @@
 // zoom that scales with the window. The viewer's own opening view uses one fixed zoom, made for the
 // website's full-width page.
 
+import { nameColumn } from '../vendor/progression-graph/names.ts'
+
 // Must match the viewer's pinned stage band (STAGE_BAND + 6 in view.ts).
 const BAND = 36
-const LABEL_ROOM = 240
 // Below 0.8 the milestone captions (11 px in the world) are no longer readable.
 const MIN_ZOOM = 0.8
 const MAX_ZOOM = 1
@@ -33,13 +34,16 @@ export function frameView(handle, host, snapshot, state) {
   if (!stage) return () => {}
 
   const apply = () => {
-    const w = stage.clientWidth
-    if (!w) return
+    // The mod names keep the left of the view to themselves.
+    const left = nameColumn(stage.clientWidth)
+    const w = stage.clientWidth - left
+    if (w <= 0) return
     const k = openingZoom(w)
     const x =
-      worldWidth * k <= w
+      left +
+      (worldWidth * k <= w
         ? (w - worldWidth * k) / 2
-        : Math.max(w - worldWidth * k - 16, 16 - Math.max(0, start.x - LABEL_ROOM) * k)
+        : Math.max(w - worldWidth * k - 16, 16 - start.x * k))
     handle.setView({ x, y: BAND - top * k, k })
   }
   apply()
@@ -53,73 +57,5 @@ export function frameView(handle, host, snapshot, state) {
   return () => {
     resize.disconnect()
     for (const e of events) host.removeEventListener(e, stop, { capture: true })
-  }
-}
-
-const PIN_LEFT = 10
-const PIN_TOP = 40
-
-/**
- * Keeps each row's graph name readable: the viewer writes it left of the row's first milestone, often
- * stages away from the open one. When that name is out of view, a copy is pinned to the left edge of
- * the row. Returns a function that removes the pins.
- */
-export function pinRowLabels(host) {
-  const stage = host.querySelector('.arf-pg__stage')
-  const world = host.querySelector('.arf-pg__world')
-  if (!stage || !world) return () => {}
-  const layer = document.createElement('div')
-  layer.className = 'lst-pins'
-  layer.setAttribute('aria-hidden', 'true')
-  stage.insertBefore(layer, stage.querySelector('.arf-pg__legend'))
-  const pins = []
-
-  const pin = (i) => {
-    if (!pins[i]) {
-      const el = document.createElement('span')
-      el.className = 'lst-pin'
-      el.append(document.createElement('img'), document.createElement('b'))
-      layer.append(el)
-      pins[i] = el
-    }
-    return pins[i]
-  }
-
-  let frame = 0
-  const update = () => {
-    frame = 0
-    const box = stage.getBoundingClientRect()
-    const rows = world.querySelector('.arf-pg__rows')
-    const heads = rows ? [...rows.querySelectorAll('.arf-pg__row-head')] : []
-    const rules = rows ? [...rows.querySelectorAll('.arf-pg__row-rule')] : []
-    let used = 0
-    heads.forEach((head, i) => {
-      const top = rules[i]?.getBoundingClientRect().top - box.top
-      const bottom = (rules[i + 1]?.getBoundingClientRect().top ?? box.bottom) - box.top
-      const label = head.getBoundingClientRect()
-      const offscreen = label.right - box.left < PIN_LEFT + 4 || label.left - box.left > box.width
-      if (!offscreen || bottom < PIN_TOP + 24 || top > box.height - 24) return
-      const el = pin(used++)
-      const img = el.firstChild
-      const href = head.querySelector('image')?.getAttribute('href')
-      if (href) img.src = href
-      img.hidden = !href
-      el.lastChild.textContent = head.querySelector('text')?.textContent ?? ''
-      el.style.transform = `translate(${PIN_LEFT}px, ${Math.min(Math.max(top + 6, PIN_TOP), bottom - 28)}px)`
-      el.hidden = false
-    })
-    for (let i = used; i < pins.length; i++) pins[i].hidden = true
-  }
-  const schedule = () => (frame ||= requestAnimationFrame(update))
-  const watch = new MutationObserver(schedule)
-  watch.observe(world, { attributes: true, attributeFilter: ['transform'], childList: true })
-  const resize = new ResizeObserver(schedule)
-  resize.observe(stage)
-  schedule()
-  return () => {
-    cancelAnimationFrame(frame)
-    watch.disconnect()
-    resize.disconnect()
-    layer.remove()
   }
 }
