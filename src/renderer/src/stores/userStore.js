@@ -8,7 +8,8 @@ export const useUserStore = defineStore('user', {
     username: null,
     profileImg: new URL('../../../../resources/img/steve_head.png', import.meta.url).href,
     selectedLang: 'en',
-    availableLangs: [...SUPPORTED_LOCALES]
+    availableLangs: [...SUPPORTED_LOCALES],
+    lastProfiles: new Map()
   }),
 
   actions: {
@@ -36,6 +37,7 @@ export const useUserStore = defineStore('user', {
     logout() {
       this.isAuth = false
       this.username = null
+      this.lastProfiles.clear()
       this.profileImg = new URL('../../../../resources/img/steve_head.png', import.meta.url).href
     },
 

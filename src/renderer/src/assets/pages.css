@@ -501,27 +501,25 @@ label.lp-row__txt {
 .lpf-privacy > * + * {
   border-top: 0;
 }
-.lpf-skel,
-.lpf-skel-lines i {
-  background:
-    linear-gradient(
-        100deg,
-        transparent 30%,
-        color-mix(in srgb, var(--ui-text) 6%, transparent) 50%,
-        transparent 70%
-      )
-      0 0 / 300% 100%,
-    var(--ui-s1);
-  animation: lpf-shimmer 1.4s linear infinite;
+/* The panels are on the page from the start, in their final look, and only what they hold fades in.
+   Fading a parent instead switches the blur of the glass off until the fade ends: the panels then
+   showed up in steps, clear first and blurred last. */
+.lpf-in.ui-panel > *,
+.lpf-in > .ui-panel > *,
+.profile-tabs.lpf-in > *,
+.profile-banner .lpf-in {
+  animation: lpf-in 0.2s ease-out backwards;
+}
+@keyframes lpf-in {
+  from {
+    opacity: 0;
+  }
 }
 .lpf-skel {
   height: 128px;
 }
 .lpf-skel--tall {
   height: 360px;
-}
-.lpf-skel-row {
-  margin-top: 24px;
 }
 .lpf-skel-lines {
   display: grid;
@@ -538,16 +536,6 @@ label.lp-row__txt {
 @keyframes lpf-shimmer {
   to {
     background-position: -300% 0;
-  }
-}
-.lf.is-still .lpf-skel,
-.lf.is-still .lpf-skel-lines i {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lpf-skel,
-  .lpf-skel-lines i {
-    animation: none;
   }
 }
 
@@ -572,6 +560,30 @@ label.lp-row__txt {
   height: 18px;
   stroke: var(--ink);
   stroke-width: 2.4;
+}
+.lpf-skel::after,
+.lpf-skel-lines i {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--ui-text) 7%, transparent) 50%,
+      transparent 70%
+    )
+    0 0 / 300% 100%;
+  animation: lpf-shimmer 1.4s linear infinite;
+}
+.lpf-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.lpf-skel-lines i {
+  background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
+}
+.lpf-skel--tabs {
+  width: min(480px, 100%);
+  height: 48px;
+  margin: 24px 0 20px;
 }
 .arf-toast__close svg {
   stroke: none;
