@@ -335,30 +335,16 @@
   "gui": {
     "arffornia": {
       "brand": {
-        "tagline": "Modded Minecraft · NeoForge 1.21.1"
+        "eyebrow": "Modded Minecraft · Season 5"
       },
       "loading": {
         "stage": {
           "boot": "Starting Java & NeoForge"
-        },
-        "pip": {
-          "java": "Java",
-          "mods": "Mods",
-          "content": "Content",
-          "resources": "Resources",
-          "ready": "Ready"
-        },
-        "dyk": {
-          "label": "Did you know?",
-          "smelter": "The Smelter stops when its output is full. Plan the way out before you build a second one.",
-          "assembler": "The Assembler makes gears, sheets and frames, the parts your next machines ask for.",
-          "elevator": "Goals delivered to the Space Elevator fill the stage band. Press G to see what they need."
         }
       },
-      "machine": {
-        "smelter": "Smelter",
-        "assembler": "Assembler",
-        "deliveries": "Deliveries"
+      "title": {
+        "tagline": "Progression that keeps every mod worth playing.",
+        "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
       }
     }
   },

@@ -343,7 +343,7 @@ describe('launchMC', () => {
     })
   })
 
-  it('opens the splash in the launcher language when MCLC spawns Java', async () => {
+  it('opens the splash for the game folder when MCLC spawns Java', async () => {
     // Arrange
     m.launchMSAuth.mockResolvedValue(auth)
     m.launchResult = { pid: 42 }
@@ -352,7 +352,8 @@ describe('launchMC', () => {
     await launchMC()
 
     // Assert
-    expect(m.openLaunchSplash).toHaveBeenCalledWith(expect.objectContaining({ locale: 'fr' }))
+    const { launcherSettings } = await import('../../src/main/launcherSettings')
+    expect(m.openLaunchSplash).toHaveBeenCalledWith({ gameDir: launcherSettings.GAME_DIR })
     expect(m.splash.watch).toHaveBeenCalledWith(m.clients[0])
     expect(m.splash.hide).not.toHaveBeenCalled()
   })

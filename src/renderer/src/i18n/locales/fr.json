@@ -335,30 +335,16 @@
   "gui": {
     "arffornia": {
       "brand": {
-        "tagline": "Minecraft moddé · NeoForge 1.21.1"
+        "eyebrow": "Minecraft moddé · Saison 5"
       },
       "loading": {
         "stage": {
           "boot": "Démarrage de Java et NeoForge"
-        },
-        "pip": {
-          "java": "Java",
-          "mods": "Mods",
-          "content": "Contenu",
-          "resources": "Ressources",
-          "ready": "Prêt"
-        },
-        "dyk": {
-          "label": "Le savais-tu ?",
-          "smelter": "La Fonderie s’arrête quand sa sortie est pleine. Prévois l’évacuation avant d’en construire une deuxième.",
-          "assembler": "L’Assembleuse fabrique engrenages, plaques et châssis, les pièces que tes prochaines machines demandent.",
-          "elevator": "Les objectifs livrés à l’ascenseur spatial remplissent la barre d’étape. Appuie sur G pour voir ce qu’il faut."
         }
       },
-      "machine": {
-        "smelter": "Fonderie",
-        "assembler": "Assembleuse",
-        "deliveries": "Livraisons"
+      "title": {
+        "tagline": "Une progression qui donne un rôle à chaque mod.",
+        "disclaimer": "Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft, ni associé à eux."
       }
     }
   },

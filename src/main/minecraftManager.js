@@ -512,11 +512,7 @@ export async function launchMC({ installOnly = false } = {}) {
       updateGameState(true)
       endMclcPhase()
       logger.info(`MCLC preparation before Java start: ${Date.now() - mclcStartedAt} ms`)
-      splash = openLaunchSplash({
-        locale: currentUser.getLang(),
-        gameVersion: launcherSettings.GAME_VERSION,
-        loaderVersion: launcherSettings.MOD_LOADER_VERSION
-      })
+      splash = openLaunchSplash({ gameDir: launcherSettings.GAME_DIR })
       splash.watch(launcher)
       if (!keepOpen) minimizedForGame = minimizeForGame(getMainWindow())
       return spawnGame(launchArguments)
