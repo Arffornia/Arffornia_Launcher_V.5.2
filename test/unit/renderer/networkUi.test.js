@@ -126,8 +126,8 @@ describe('progress bar while retrying', () => {
 
 describe('install progress', () => {
   it.each([
-    ['fr', 'mods', 'Mods, 12 sur 38'],
-    ['en', 'mods', 'Mods, 12 of 38'],
+    ['fr', 'mods', 'Mod 12 sur 38'],
+    ['en', 'mods', 'Mod 12 of 38'],
     ['fr', 'files', 'Réglages du pack, 12 sur 38'],
     ['en', 'files', 'Pack settings, 12 of 38']
   ])('shows a plain count in %s for %s', async (locale, kind, text) => {
@@ -144,5 +144,18 @@ describe('install progress', () => {
 
     // Assert
     expect(wrapper.find('.lg-step').text()).toBe(text)
+  })
+
+  it('names the mod when its name is known', async () => {
+    const wrapper = mount(GlobalProgressBar, { global: { plugins: [i18n('fr')] } })
+
+    progressHandler({
+      value: 0.41,
+      stepName: 'UPDATING_MODS',
+      count: { kind: 'mods', index: 12, total: 38, name: 'Applied Energistics 2' }
+    })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('.lg-step').text()).toBe('Mod 12 sur 38 : Applied Energistics 2')
   })
 })

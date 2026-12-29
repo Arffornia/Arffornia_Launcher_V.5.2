@@ -161,7 +161,8 @@
   "progress": {
     "status": "{label} - {percent}%",
     "count": {
-      "mods": "Mods, {index} of {total}",
+      "mods": "Mod {index} of {total}",
+      "mod_named": "Mod {index} of {total}: {name}",
       "files": "Pack settings, {index} of {total}"
     },
     "retrying": "{host}: network hiccup, retrying ({attempt}/{max})...",

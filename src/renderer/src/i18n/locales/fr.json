@@ -161,7 +161,8 @@
   "progress": {
     "status": "{label} - {percent} %",
     "count": {
-      "mods": "Mods, {index} sur {total}",
+      "mods": "Mod {index} sur {total}",
+      "mod_named": "Mod {index} sur {total} : {name}",
       "files": "Réglages du pack, {index} sur {total}"
     },
     "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
