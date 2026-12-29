@@ -77,4 +77,31 @@ describe('pack progress', () => {
     expect(await synced).toBe('downloaded')
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('waits for the next look when the part cannot be read', async () => {
+    vi.useFakeTimers()
+    const onProgress = vi.fn()
+    let finish
+    const big = file('mods/big.jar', () => new Promise((resolve) => (finish = resolve)))
+    const { nexusCallback, watch } = createPackProgress({
+      gameDir,
+      callback: { onProgress },
+      files: [big],
+      details: new Map([['mods/big.jar', { size: 4 * MB }]])
+    })
+    watch(big)
+    nexusCallback.onProgress(1, 1, 'big.jar')
+    const synced = big.sync()
+    fs.writeFileSync(path.join(gameDir, 'mods/big.jar.0a1b2c.part'), Buffer.alloc(MB))
+    const stat = vi.spyOn(fs, 'statSync').mockImplementation(() => {
+      throw Object.assign(new Error('held'), { code: 'EPERM' })
+    })
+
+    expect(() => vi.advanceTimersByTime(300)).not.toThrow()
+
+    stat.mockRestore()
+    finish('downloaded')
+    await synced
+    expect(onProgress).toHaveBeenCalledTimes(1)
+  })
 })

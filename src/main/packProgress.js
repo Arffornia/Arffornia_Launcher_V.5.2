@@ -30,12 +30,16 @@ function partsOf(file) {
 
 /** Bytes of the newest part that is not in `leftovers`, the parts of downloads that were cut short. */
 function downloadedBytes(file, leftovers) {
-  const parts = partsOf(file)
-    .filter((part) => !leftovers.includes(part))
-    .map((part) => fs.statSync(part, { throwIfNoEntry: false }))
-    .filter(Boolean)
-    .sort((a, b) => b.mtimeMs - a.mtimeMs)
-  return parts[0]?.size ?? 0
+  try {
+    const parts = partsOf(file)
+      .filter((part) => !leftovers.includes(part))
+      .map((part) => fs.statSync(part))
+      .sort((a, b) => b.mtimeMs - a.mtimeMs)
+    return parts[0]?.size ?? 0
+  } catch {
+    // Renamed since the listing, or held by an antivirus: the next look will tell.
+    return 0
+  }
 }
 
 /**

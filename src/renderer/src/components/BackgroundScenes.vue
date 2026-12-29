@@ -100,15 +100,20 @@ async function untilMoving(layer) {
 
 /** The picture of the new theme takes over at once: a night scene must not stay behind a light page. */
 async function cutTo(index) {
-  turn++
+  const mine = ++turn
   const layer = layerOf(index)
   layer.z = ++topZ
   layer.on = true
-  layers.value = [layer]
   current = layer
   await nextTick()
   if (!shell.motionPaused) play(layer)
-  const mine = turn
+  // The old picture stays under the new one until it can be drawn. A broken picture must not keep it there.
+  await layer.box
+    ?.querySelector('img')
+    .decode()
+    .catch(() => {})
+  if (mine !== turn) return
+  layers.value = [layer]
   later(() => mine === turn && prepareNext(), FADE_MS)
 }
 

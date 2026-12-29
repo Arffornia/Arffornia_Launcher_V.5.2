@@ -72,8 +72,8 @@ test('a new theme changes the scene at once', async () => {
 
   await expect(window.locator('html')).toHaveAttribute('data-theme', 'light')
 
-  expect(await window.locator('.lf-scene-layer').count()).toBe(1)
-  await expect(window.locator('.lf-scene-layer img')).toHaveAttribute('src', /day/)
+  await expect(window.locator('.lf-scene-layer.is-on')).toHaveCount(1, { timeout: 1000 })
+  await expect(window.locator('.lf-scene-layer.is-on img')).toHaveAttribute('src', /day/)
 })
 
 test('a photo stays still and leaves one layer behind it', async () => {
