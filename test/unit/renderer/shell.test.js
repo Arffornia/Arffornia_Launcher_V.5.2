@@ -55,11 +55,12 @@ describe('shell game state', () => {
     expect(shell.gameRunning).toBe(true)
   })
 
-  it('hides the error of the previous launch when a new one begins', async () => {
+  it('hides the errors of the previous launch and sign-in when a new one begins', async () => {
     const shell = useShellStore()
     const store = useNotificationStore()
     await shell.watchGameState()
     store.addNotification('notifications.launch_failed', 'error', {}, { action: 'retry_launch' })
+    store.addNotification('notifications.network_unreachable', 'error', { host: 'login.live.com' })
     store.addNotification('notifications.shader_failed', 'error')
 
     gameListener({ isRunning: true, isStarting: true })

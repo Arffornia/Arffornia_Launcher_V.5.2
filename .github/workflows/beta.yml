@@ -95,7 +95,7 @@ jobs:
         run: npx electron-builder --config electron-builder.beta.cjs ${{ matrix.target }} --x64 --publish never
 
       # Started from an empty folder like a desktop launch: the beta must start, create its own
-      # <data root>/beta/production folder, never touch the prod launcher's <data root>/game and
+      # <data root>/beta/staging folder, never touch the prod launcher's <data root>/game and
       # write nothing in the working directory.
       - name: Launch smoke test (Linux AppImage)
         if: matrix.name == 'linux'
@@ -110,7 +110,7 @@ jobs:
           # (a blank window) fails here too.
           ELECTRON_ENABLE_LOGGING=1 APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a "$app" --no-sandbox > "$RUNNER_TEMP/launcher.log" 2>&1 &
           for _ in $(seq 1 30); do
-            if [ -d "$XDG_DATA_HOME/arffornia/beta/production/shaderpacks" ]; then break; fi
+            if [ -d "$XDG_DATA_HOME/arffornia/beta/staging/shaderpacks" ]; then break; fi
             sleep 2
           done
           sleep 5
@@ -120,7 +120,7 @@ jobs:
             echo "::error::the beta launcher exited during startup"
             exit 1
           fi
-          test -d "$XDG_DATA_HOME/arffornia/beta/production/shaderpacks"
+          test -d "$XDG_DATA_HOME/arffornia/beta/staging/shaderpacks"
           test ! -e "$XDG_DATA_HOME/arffornia/game"
           test -z "$(ls -A "$home" | grep -v '^share$')"
           if grep -E 'Uncaught (ReferenceError|TypeError|SyntaxError)' "$RUNNER_TEMP/launcher.log"; then
@@ -143,7 +143,7 @@ jobs:
           $home_ = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'beta-home')
           $env:LOCALAPPDATA = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'beta-localappdata')).FullName
           $p = Start-Process -FilePath $exe.FullName -WorkingDirectory $home_.FullName -PassThru
-          $data = Join-Path $env:LOCALAPPDATA 'Arffornia\beta\production\shaderpacks'
+          $data = Join-Path $env:LOCALAPPDATA 'Arffornia\beta\staging\shaderpacks'
           for ($i = 0; $i -lt 30 -and -not (Test-Path $data); $i++) { Start-Sleep -Seconds 2 }
           Start-Sleep -Seconds 5
           Get-ChildItem -Force $home_.FullName | Format-Table Name

@@ -5,10 +5,11 @@
         v-for="layer in layers"
         :key="layer.key"
         class="lf-scene-layer"
-        :class="{ 'is-photo': layer.photo, 'is-on': layer.on }"
+        :class="{ 'is-on': layer.on }"
+        :data-layer="layer.id"
         @transitionend.self="onLayerSettled($event, layer)"
       >
-        <img :src="layer.image" alt="" :style="{ objectPosition: layer.pos }" />
+        <img :src="layer.image" alt="" draggable="false" :style="{ objectPosition: layer.pos }" />
         <video
           v-if="layer.video && !reduced && shell.animations"
           :src="layer.video"
@@ -27,7 +28,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useShellStore } from '../stores/shellStore'
 import { SCENES, sceneMedia } from '../js/scenes'
 import { reducedMotion } from '../js/reveal'
@@ -52,9 +53,9 @@ function show(instant) {
   const { image, video } = sceneMedia(scene, shell.theme)
   const layer = reactive({
     key: nextKey++,
+    id: scene.id,
     image,
     video,
-    photo: !!scene.photo,
     pos: scene.pos || null,
     on: !!instant,
     // A visible video jitters while its layer's zoom-in runs: it waits until the zoom ends.
@@ -63,6 +64,7 @@ function show(instant) {
   })
   const old = layers.value.slice()
   layers.value.push(layer)
+  if (reduced && old.length) return cutTo(layer)
   if (!instant) {
     requestAnimationFrame(() => requestAnimationFrame(() => (layer.on = true)))
     later(() => (layer.settled = true), 1500)
@@ -71,6 +73,17 @@ function show(instant) {
     o.on = false
     later(() => (layers.value = layers.value.filter((l) => l !== o)), 800)
   })
+}
+
+/** Without a fade, the old picture stays under the new one until that one can be drawn. */
+async function cutTo(layer) {
+  layer.on = true
+  layer.settled = true
+  await nextTick()
+  const image = root.value?.querySelector('.lf-scene-layer:last-child img')
+  // A picture that cannot be read must not keep the old one there.
+  await image?.decode().catch(() => {})
+  if (layers.value.at(-1) === layer) layers.value = [layer]
 }
 
 function onLayerSettled(event, layer) {

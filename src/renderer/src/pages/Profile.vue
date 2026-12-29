@@ -29,7 +29,7 @@
           <div class="ui-eyebrow">{{ t('profile.kicker') }}</div>
           <h1 id="profile-name" class="profile-banner__name" data-profile-name>{{ username }}</h1>
 
-          <template v-if="player">
+          <div v-if="player" class="lpf-in">
             <ul
               v-if="!badges.private && badges.showcase?.length"
               class="profile-showcase"
@@ -37,7 +37,7 @@
               :aria-label="t('profile.badges.summary_title')"
             >
               <li v-for="badge in badges.showcase" :key="badge.id">
-                <a :href="badgeUrl(badge)" :title="badge.name" @click.prevent="openBadge(badge)">
+                <a :href="badgeUrl(badge)" :data-tip="badge.name" @click.prevent="openBadge(badge)">
                   <BadgeMedal :badge="badge" size="md" />
                 </a>
               </li>
@@ -99,7 +99,7 @@
                   }}
                 </dd>
               </div>
-              <div>
+              <div v-if="player.money !== undefined">
                 <dt>{{ t('profile.facts.money') }}</dt>
                 <dd>{{ formatNumber(player.money, locale) }}</dd>
               </div>
@@ -108,7 +108,7 @@
                 <dd>{{ formatNumber(player.progress_points, locale) }}</dd>
               </div>
             </dl>
-          </template>
+          </div>
           <div v-else-if="status === 'loading'" class="lpf-skel-lines" aria-busy="true">
             <i></i><i></i><i></i>
           </div>
@@ -118,7 +118,7 @@
           <button
             type="button"
             class="ui-btn ui-btn--ghost ui-btn--sm"
-            :title="t('profile.leaves')"
+            :data-tip="t('profile.leaves')"
             data-profile-website
             @click="openWebsite('profile')"
           >
@@ -136,8 +136,9 @@
         </div>
       </section>
 
-      <div v-if="status === 'loading'" aria-busy="true">
-        <div class="profile-tiles lpf-skel-row">
+      <div v-if="status === 'loading'" class="lpf-wait" aria-busy="true">
+        <div class="ui-panel lpf-skel lpf-skel--tabs"></div>
+        <div class="profile-tiles">
           <div v-for="i in 4" :key="i" class="ui-panel lpf-skel"></div>
         </div>
         <div class="profile-grid">
@@ -160,23 +161,26 @@
       </div>
 
       <template v-else>
-        <nav class="profile-tabs" :aria-label="t('profile.tabs.label')" data-open>
+        <nav class="profile-tabs lpf-in" :aria-label="t('profile.tabs.label')">
           <a href="#" aria-current="page" @click.prevent="scrollTo('profile-name')">{{
             t('profile.tabs.overview')
           }}</a>
           <a href="#" @click.prevent="scrollTo('badges')">{{ t('profile.tabs.badges') }}</a>
           <template v-if="player.progress_visible">
-            <a href="#" :title="own ? null : t('profile.leaves')" @click.prevent="openProgression"
+            <a
+              href="#"
+              :data-tip="own ? null : t('profile.leaves')"
+              @click.prevent="openProgression"
               >{{ t('profile.tabs.progression')
               }}<small v-if="!own" class="lpf-out">{{ OUT }}</small></a
             >
-            <a href="#" :title="t('profile.leaves')" @click.prevent="openWebsite('stats')"
+            <a href="#" :data-tip="t('profile.leaves')" @click.prevent="openWebsite('stats')"
               >{{ t('profile.tabs.stats') }}<small class="lpf-out">{{ OUT }}</small></a
             >
             <a
               v-if="player.team"
               href="#"
-              :title="t('profile.leaves')"
+              :data-tip="t('profile.leaves')"
               @click.prevent="openWebsite('team')"
               >{{ t('profile.tabs.team') }}<small class="lpf-out">{{ OUT }}</small></a
             >
@@ -184,13 +188,16 @@
           <a
             v-if="own"
             href="#"
-            :title="t('profile.leaves')"
+            :data-tip="t('profile.leaves')"
             @click.prevent="openWebsite('privacy')"
             >{{ t('profile.tabs.settings') }}<small class="lpf-out">{{ OUT }}</small></a
           >
         </nav>
 
-        <div class="profile-tiles" data-open>
+        <div
+          class="profile-tiles lpf-in"
+          :class="{ 'profile-tiles--public': player.keys_waiting === undefined }"
+        >
           <div class="ui-panel ui-tile">
             <div class="ui-tile__label">
               <PxIcon name="flame" /><span>{{ t('profile.tiles.streak') }}</span>
@@ -222,7 +229,7 @@
                   })
             }}</span>
           </div>
-          <div class="ui-panel ui-tile">
+          <div v-if="player.keys_waiting !== undefined" class="ui-panel ui-tile">
             <div class="ui-tile__label">
               <PxIcon name="key" /><span>{{ t('profile.tiles.keys') }}</span>
             </div>
@@ -232,7 +239,7 @@
         </div>
 
         <div class="profile-grid">
-          <div class="profile-col" data-open>
+          <div class="profile-col lpf-in">
             <section class="ui-panel profile-card" aria-labelledby="profile-week-title">
               <header class="profile-card__h">
                 <h2 id="profile-week-title" class="ui-h3">{{ t('profile.week.title') }}</h2>
@@ -375,7 +382,7 @@
             </section>
           </div>
 
-          <div class="profile-col" data-open>
+          <div class="profile-col lpf-in">
             <section
               class="ui-panel profile-card profile-badge-sum"
               aria-labelledby="profile-badge-sum-title"
@@ -423,9 +430,12 @@
                 </p>
                 <p class="profile-badge-sum__foot">
                   {{ t('profile.badges.earned', badges.earned) }} ·
-                  <a href="#" :title="t('profile.leaves')" @click.prevent="openWebsite('badges')">{{
-                    t('profile.badges.summary_catalogue')
-                  }}</a>
+                  <a
+                    href="#"
+                    :data-tip="t('profile.leaves')"
+                    @click.prevent="openWebsite('badges')"
+                    >{{ t('profile.badges.summary_catalogue') }}</a
+                  >
                 </p>
               </div>
             </section>
@@ -444,7 +454,7 @@
                 <button
                   type="button"
                   class="ui-btn ui-btn--ghost ui-btn--sm"
-                  :title="t('profile.leaves')"
+                  :data-tip="t('profile.leaves')"
                   @click="openWebsite('privacy')"
                 >
                   {{ t('profile.privacy.manage') }}
@@ -521,6 +531,9 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const shell = useShellStore()
+// Shown at once on the next visit, while the page is fetched again. The API answers in the UI language.
+const { lastProfiles } = userStore
+const cacheKey = () => `${locale.value}/${username.value}`
 
 const username = computed(() => route.params.username || userStore.username || '')
 const own = computed(() => !!userStore.username && username.value === userStore.username)
@@ -539,37 +552,53 @@ const itemList = (items) => items.map((item) => `${item.count} ${item.name}`).jo
 let loadId = 0
 async function load() {
   const id = ++loadId
-  player.value = null
+  player.value = lastProfiles.get(cacheKey()) ?? null
   if (!username.value) {
     status.value = 'signed_out'
     return
   }
-  status.value = 'loading'
+  status.value = player.value ? 'ready' : 'loading'
   await nextTick()
   showSkin()
   try {
+    const key = cacheKey()
     const data = await fetchProfileOverview(username.value)
     if (id !== loadId) return
+    lastProfiles.set(key, data)
     player.value = data
     status.value = 'ready'
   } catch (error) {
     if (id !== loadId) return
+    if (status.value === 'ready' && !(error instanceof NotFoundError)) {
+      window.api.logger('warn', `Failed to refresh the profile: ${error}`)
+      return
+    }
     status.value = error instanceof NotFoundError ? 'not_found' : 'error'
+    if (status.value === 'not_found') {
+      lastProfiles.delete(cacheKey())
+      player.value = null
+    }
     if (status.value === 'error')
       window.api.logger('error', `Failed to fetch the profile: ${error}`)
   }
   showSkin()
 }
 
-function showSkin() {
+let shownSkin = null
+async function showSkin() {
   if (!canvas.value) return
   const url = skinUrl(player.value?.uuid, username.value || 'MHF_Steve')
+  if (url === shownSkin) return
+  shownSkin = url
   try {
-    viewer ??= new skinview3d.SkinViewer({ canvas: canvas.value, width: 220, height: 320 })
-    viewer.loadSkin(url).catch(() => viewer?.loadSkin(skinUrl(null, 'MHF_Steve')))
-    setAnimation(shell.animations)
-    viewer.controls.enableZoom = false
-    viewer3d.value = true
+    if (!viewer) {
+      viewer = new skinview3d.SkinViewer({ canvas: canvas.value, width: 220, height: 320 })
+      setAnimation(shell.animations)
+      viewer.controls.enableZoom = false
+    }
+    await viewer.loadSkin(url).catch(() => viewer?.loadSkin(skinUrl(null, 'MHF_Steve')))
+    // The flat player stays until the 3D one has its skin: an empty canvas would flash.
+    if (viewer) viewer3d.value = true
   } catch (error) {
     // No WebGL (old GPU, disabled hardware acceleration, headless CI): the CSS player stands in.
     window.api.logger('warn', `Skin viewer unavailable: ${error}`)

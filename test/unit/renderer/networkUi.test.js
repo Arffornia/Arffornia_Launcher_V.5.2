@@ -86,6 +86,19 @@ describe('network failure notification', () => {
     expect(wrapper.emitted('close')).toEqual([[1]])
   })
 
+  it('installs again, without starting the game, when the Retry of an install is clicked', async () => {
+    window.api.installGame = vi.fn()
+    const wrapper = mountNotification({
+      messageKey: 'notifications.install_failed',
+      action: 'retry_install'
+    })
+
+    await wrapper.find('.action-btn').trigger('click')
+
+    expect(window.api.installGame).toHaveBeenCalledTimes(1)
+    expect(window.api.launchMC).not.toHaveBeenCalled()
+  })
+
   it('has no Retry button without the retry action', () => {
     const wrapper = mountNotification({ messageKey: 'notifications.shader_installed' })
 
@@ -113,8 +126,8 @@ describe('progress bar while retrying', () => {
 
 describe('install progress', () => {
   it.each([
-    ['fr', 'mods', 'Mods, 12 sur 38'],
-    ['en', 'mods', 'Mods, 12 of 38'],
+    ['fr', 'mods', 'Mod 12 sur 38'],
+    ['en', 'mods', 'Mod 12 of 38'],
     ['fr', 'files', 'Réglages du pack, 12 sur 38'],
     ['en', 'files', 'Pack settings, 12 of 38']
   ])('shows a plain count in %s for %s', async (locale, kind, text) => {
@@ -131,5 +144,18 @@ describe('install progress', () => {
 
     // Assert
     expect(wrapper.find('.lg-step').text()).toBe(text)
+  })
+
+  it('names the mod when its name is known', async () => {
+    const wrapper = mount(GlobalProgressBar, { global: { plugins: [i18n('fr')] } })
+
+    progressHandler({
+      value: 0.41,
+      stepName: 'UPDATING_MODS',
+      count: { kind: 'mods', index: 12, total: 38, name: 'Applied Energistics 2' }
+    })
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('.lg-step').text()).toBe('Mod 12 sur 38 : Applied Energistics 2')
   })
 })

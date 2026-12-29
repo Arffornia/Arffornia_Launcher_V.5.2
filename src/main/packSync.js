@@ -6,6 +6,7 @@ import { lockUrlFor, splitModList } from './modLock'
 import { isDiskFull } from './diskSpace'
 import { RETRY_DELAYS_MS, describeNetworkError, withNetRetry } from './netRetry'
 import { choosePack, packUrls } from './packChoice'
+import { createPackProgress, isMod } from './packProgress'
 
 // Pack sync for a launch: fetch the mod list, its lock and the external files index (each with
 // bounded retries), then download and verify every file with Nexus_Mods.
@@ -40,8 +41,6 @@ const HASH_LENGTH = { SHA1: 40, MD5: 32, SHA256: 64 }
 
 // Leaves out what the system or an interrupted download puts there (.DS_Store, *.part).
 const MOD_FILE_NAME = /\.jar(\.disabled)?$/i
-
-const isMod = (filePath) => /^mods[\\/]/.test(filePath)
 
 async function fetchJsonText(url) {
   const response = await axios.get(url, {
@@ -90,12 +89,18 @@ export function readPackCache(gameDir, isWantedPack, fsImpl = fs) {
   }
 }
 
-export function writePackCache(gameDir, modListUrl, modFiles, fsImpl = fs) {
+export function writePackCache(
+  gameDir,
+  modListUrl,
+  modFiles,
+  { details = new Map(), fsImpl = fs } = {}
+) {
   const files = modFiles.map((f) => ({
     path: f.getFilePath(),
     hash: f.getHash(),
     hashType: String(f.gethashType()),
-    url: f.getUrl()
+    url: f.getUrl(),
+    ...details.get(f.getFilePath())
   }))
   if (!files.every(isCacheEntry)) return false
   const file = path.join(gameDir, PACK_CACHE_FILE)
@@ -147,30 +152,15 @@ function stopWhenHopeless() {
   }
 }
 
-// Nexus_Mods counts mods and pack settings together ("12 of 697"). A player knows about mods, so
-// each file also gets its place among those of its kind.
-function countingByKind(callback, registered) {
-  return {
-    onStep: (step) => callback?.onStep?.(step),
-    onProgress: (done, total, name) => {
-      const mod = isMod(registered[done - 1].getFilePath())
-      const sameKind = (files) => files.filter((f) => isMod(f.getFilePath()) === mod).length
-      callback?.onProgress?.(done, total, name, {
-        kind: mod ? 'mods' : 'files',
-        index: sameKind(registered.slice(0, done)),
-        total: sameKind(registered)
-      })
-    }
-  }
-}
-
 // Nexus_Mods keeps its registered files private; this records them through the public method.
-function recordingNexusMods(gameDir, callback) {
+function recordingNexusMods(gameDir, callback, details) {
   const registered = []
-  const nexusMods = new NexusMods(gameDir, countingByKind(callback, registered))
+  const progress = createPackProgress({ gameDir, callback, files: registered, details })
+  const nexusMods = new NexusMods(gameDir, progress.nexusCallback)
   const guard = stopWhenHopeless()
   const add = nexusMods.addModFile.bind(nexusMods)
   nexusMods.addModFile = (modFile) => {
+    progress.watch(modFile)
     guard(modFile)
     registered.push(modFile)
     add(modFile)
@@ -209,6 +199,49 @@ async function fetchPackDocuments({ modListUrl, externalFilesUrl, retry }) {
   return { modList, lock, externalIndex }
 }
 
+function isSamePack(files, { modList, lock, externalIndex }) {
+  const { locked, remaining } = splitModList(modList, lock)
+  const known = [...locked, ...(JSON.parse(externalIndex).files ?? [])]
+  // Mods outside the lock are only resolved by the sync itself: they can be counted, not compared.
+  const unresolved = ['curseforge', 'modrinth', 'github-releases'].reduce(
+    (sum, source) => sum + (remaining.mods[source]?.length ?? 0),
+    0
+  )
+  if (files.length !== known.length + unresolved) return false
+  const hashes = new Map(files.map((f) => [f.path, f.hash.toLowerCase()]))
+  return known.every((f) => hashes.get(f.path) === String(f.hash).toLowerCase())
+}
+
+/**
+ * Whether the pack on the disk is the published one, without downloading or hashing any file.
+ * @param {{ gameDir: string, configUrl: string, environmentId: string, logger: { warn: Function } }} options
+ * @returns {Promise<'ready' | 'update' | 'missing'>} `ready` too when the published pack cannot be
+ *   read: a launch then starts from the last verified pack
+ */
+export async function readPackState({ gameDir, configUrl, environmentId, logger }) {
+  const files = readPackCache(gameDir, (url) => url.startsWith(configUrl))
+  if (!files?.every((f) => fs.existsSync(path.join(gameDir, f.path)))) return 'missing'
+  const retry = (url) => ({ url, delaysMs: [], logger })
+  try {
+    const pack = await choosePack({ configUrl, environmentId, fetchText: fetchJsonText, retry })
+    const urls = packUrls(configUrl, pack)
+    if (!readPackCache(gameDir, (url) => url === urls.modListUrl)) return 'update'
+    return isSamePack(files, await fetchPackDocuments({ ...urls, retry })) ? 'ready' : 'update'
+  } catch (error) {
+    logger.warn(`Could not look for a pack update: ${error.message}`)
+    return 'ready'
+  }
+}
+
+// A mod that only the live lookup resolves has no known file name before it: it stays unnamed.
+function modDetails(locked, remaining) {
+  const releases = remaining.mods['github-releases'] ?? []
+  return new Map([
+    ...locked.map((entry) => [entry.path, { name: entry.displayName, size: entry.size }]),
+    ...releases.map((mod) => [`mods/${mod.assetName}`, { name: mod.displayName }])
+  ])
+}
+
 async function syncOnline({
   gameDir,
   modListUrl,
@@ -218,8 +251,9 @@ async function syncOnline({
   docs,
   onPlayerModsRemoved
 }) {
-  const { nexusMods, registered } = recordingNexusMods(gameDir, callback)
   const { locked, remaining } = splitModList(docs.modList, docs.lock)
+  const details = modDetails(locked, remaining)
+  const { nexusMods, registered } = recordingNexusMods(gameDir, callback, details)
   for (const entry of locked) {
     nexusMods.addModFile(
       new ModFile(entry.path, entry.hash, getHashTypeFromStr(entry.hashType), entry.url)
@@ -250,7 +284,7 @@ async function syncOnline({
   if (failures.length === 0) {
     removeStalePackFiles(gameDir, previousFiles, registered, logger)
     try {
-      if (!writePackCache(gameDir, modListUrl, registered)) {
+      if (!writePackCache(gameDir, modListUrl, registered, { details })) {
         logger.warn('Verified pack not saved: some files have no usable hash; no offline fallback.')
       }
     } catch (error) {
@@ -286,7 +320,13 @@ async function syncFromCache({ gameDir, callback, files }) {
   const checked = files
     .filter((f) => isMod(f.path) || !fs.existsSync(path.join(gameDir, f.path)))
     .map((f) => new ModFile(f.path, f.hash, getHashTypeFromStr(f.hashType), f.url))
-  const nexusMods = new NexusMods(gameDir, countingByKind(callback, checked))
+  const progress = createPackProgress({
+    gameDir,
+    callback,
+    files: checked,
+    details: new Map(files.map((f) => [f.path, f]))
+  })
+  const nexusMods = new NexusMods(gameDir, progress.nexusCallback)
   for (const f of checked) nexusMods.addModFile(f)
   const result = await nexusMods.updateMods(true, false)
   return Array.isArray(result?.failures) ? result.failures : []

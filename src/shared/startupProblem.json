@@ -1,0 +1,12 @@
+{
+  "en": {
+    "title": "Arffornia cannot start",
+    "disk_full": "Your disk is full.\n\nFree a few GB, then open the launcher again.",
+    "not_writable": "The launcher is not allowed to write in its folder:\n{folder}\n\nRestart your PC, then open the launcher again. If it happens again, check that your antivirus is not blocking Arffornia, or ask for help on Discord."
+  },
+  "fr": {
+    "title": "Arffornia ne peut pas démarrer",
+    "disk_full": "Ton disque est plein.\n\nLibère quelques Go, puis rouvre le launcher.",
+    "not_writable": "Le launcher n'a pas le droit d'écrire dans son dossier :\n{folder}\n\nRedémarre ton PC, puis rouvre le launcher. Si cela recommence, vérifie que ton antivirus ne bloque pas Arffornia, ou demande de l'aide sur Discord."
+  }
+}

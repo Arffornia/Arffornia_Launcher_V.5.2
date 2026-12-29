@@ -16,13 +16,14 @@
             <div>
               <div class="ui-eyebrow">{{ t('crash_report.eyebrow') }}</div>
               <h2 id="crash-report-title" class="ui-h3 lc-title">{{ t('crash_report.title') }}</h2>
-              <p v-if="crash.exitCode !== null" class="crash-exit">
+              <p v-if="crash.exitCode !== null" class="crash-exit" data-copy>
                 {{ t('crash_report.exit_code', { code: crash.exitCode }) }}
               </p>
             </div>
           </div>
 
           <p id="crash-report-question" class="crash-question">{{ t('crash_report.question') }}</p>
+          <p class="crash-details crash-advice">{{ t('crash_report.advice') }}</p>
           <p class="crash-details">
             {{
               crash.hasCrashReport ? t('crash_report.details') : t('crash_report.details_no_file')

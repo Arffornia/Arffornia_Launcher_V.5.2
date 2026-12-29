@@ -35,8 +35,17 @@
       "title": "Arffornia",
       "play": "Jouer",
       "closed": "Serveur fermé",
+      "install": "Installer",
+      "installing": "Installation",
+      "signing_in": "Connexion",
       "starting": "Lancement",
       "running": "En jeu"
+    },
+    "closed_note": {
+      "unknown": "Le serveur est fermé pour l'instant. Le bouton Jouer s'activera tout seul à l'ouverture.",
+      "ready": "Prêt. Le serveur est fermé pour l'instant. Le bouton Jouer s'activera tout seul à l'ouverture.",
+      "missing": "Le serveur est fermé pour l'instant. Installe déjà le jeu pour être prêt à l'ouverture.",
+      "update": "Le serveur est fermé pour l'instant. Installe déjà la mise à jour du jeu pour être prêt à l'ouverture."
     },
     "news": {
       "eyebrow": "Actualités",
@@ -79,8 +88,7 @@
       "online_hidden": "{online} joueurs en ligne."
     },
     "footer": {
-      "version": "Launcher {version}",
-      "disclaimer": "Pas un service officiel Minecraft."
+      "version": "Launcher {version}"
     }
   },
   "player_card": {
@@ -110,11 +118,13 @@
   "notifications": {
     "game_already_running": "Le jeu est déjà lancé !",
     "launch_failed": "Le jeu n'a pas pu démarrer. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "install_failed": "L'installation n'a pas abouti. Réessaie. Si cela recommence, répare l'installation dans les Réglages.",
+    "server_closed_before_start": "Le serveur a fermé pendant le téléchargement. Le jeu est installé : tu pourras jouer à l'ouverture.",
     "mod_sync_failed": "Impossible de télécharger {count} fichier(s) du jeu. Vérifie ta connexion, puis réessaie.",
     "login_failed": "La connexion à ton compte n'a pas abouti. Réessaie dans un instant.",
-    "login_cancelled": "Connexion annulée. Clique sur Jouer pour te connecter.",
+    "login_cancelled": "Connexion annulée. Réessaie quand tu veux.",
     "login_expired": "Ta session a expiré. Clique sur Jouer pour te reconnecter.",
-    "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Clique sur Jouer pour choisir un autre compte.",
+    "login_no_minecraft": "Ce compte Microsoft n'a pas Minecraft: Java Edition. Réessaie avec un autre compte.",
     "login_no_xbox": "Ce compte Microsoft n'a pas encore de profil Xbox. Crée-le sur xbox.com, puis réessaie.",
     "login_child": "Ce compte est un compte enfant : un adulte doit l'ajouter à son groupe familial Microsoft avant de jouer.",
     "update_downloaded": "Mise à jour {version} téléchargée !\nElle sera installée au prochain démarrage.",
@@ -140,6 +150,7 @@
     "crash_report_failed": "Impossible d’envoyer le rapport de plantage. Réessaie au prochain plantage, ou préviens-nous sur Discord.",
     "disk_space_low": "Il manque de la place sur le disque pour installer le jeu. Libère environ {size} Go, puis réessaie.",
     "disk_full": "Le disque est plein. Libère quelques Go, puis réessaie : ce qui est déjà téléchargé est gardé.",
+    "folder_not_writable": "Le launcher n'a pas pu écrire dans son dossier. Ferme le jeu s'il est encore ouvert, redémarre ton PC, puis réessaie. Si cela recommence, vérifie que ton antivirus ne bloque pas Arffornia.",
     "repair_done": "Installation réparée. Le prochain lancement réinstalle Minecraft et NeoForge.",
     "repair_failed": "La réparation n'a pas abouti. Vérifie ta connexion, puis réessaie.",
     "low_memory": "Ton PC a {total} Go de mémoire : le jeu risque d'être lent. Ferme tes autres programmes.",
@@ -149,7 +160,8 @@
   "progress": {
     "status": "{label} - {percent} %",
     "count": {
-      "mods": "Mods, {index} sur {total}",
+      "mods": "Mod {index} sur {total}",
+      "mod_named": "Mod {index} sur {total} : {name}",
       "files": "Réglages du pack, {index} sur {total}"
     },
     "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
@@ -199,6 +211,10 @@
         "light": "Clair",
         "system": "Système"
       },
+      "size": "Taille de l’interface",
+      "size_hint": "Suit la taille de la fenêtre. Pour l’ajuster :",
+      "size_smaller": "Interface plus petite",
+      "size_larger": "Interface plus grande",
       "animations": "Animations",
       "animations_on": "Fonds animés, transitions et effets au survol.",
       "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
@@ -249,7 +265,7 @@
       "tagline": "Le launcher officiel du serveur Arffornia.",
       "website": "Site web",
       "discord": "Discord",
-      "disclaimer": "PRODUIT MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX."
+      "disclaimer": "Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft et sans lien avec eux."
     },
     "environment": {
       "title": "Environnement",
@@ -319,36 +335,23 @@
   "gui": {
     "arffornia": {
       "brand": {
-        "tagline": "Minecraft moddé · NeoForge 1.21.1"
+        "eyebrow": "Minecraft moddé · Saison 5"
       },
       "loading": {
         "stage": {
           "boot": "Démarrage de Java et NeoForge"
-        },
-        "pip": {
-          "java": "Java",
-          "mods": "Mods",
-          "content": "Contenu",
-          "resources": "Ressources",
-          "ready": "Prêt"
-        },
-        "dyk": {
-          "label": "Le savais-tu ?",
-          "smelter": "La Fonderie s’arrête quand sa sortie est pleine. Prévois l’évacuation avant d’en construire une deuxième.",
-          "assembler": "L’Assembleuse fabrique engrenages, plaques et châssis, les pièces que tes prochaines machines demandent.",
-          "elevator": "Les objectifs livrés à l’ascenseur spatial remplissent la barre d’étape. Appuie sur G pour voir ce qu’il faut."
         }
       },
-      "machine": {
-        "smelter": "Fonderie",
-        "assembler": "Assembleuse",
-        "deliveries": "Livraisons"
+      "title": {
+        "tagline": "Une progression qui donne un rôle à chaque mod.",
+        "disclaimer": "Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft, ni associé à eux."
       }
     }
   },
   "crash_report": {
     "title": "Rapport de plantage",
     "question": "Le jeu a planté. Envoyer le rapport à l’équipe ?",
+    "advice": "Relance le jeu. Si cela recommence, répare l'installation dans les Réglages.",
     "details": "Le rapport contient le fichier de plantage et la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
     "details_no_file": "Le rapport contient la fin du journal du jeu. Tes jetons et le chemin de ton dossier utilisateur sont retirés.",
     "exit_code": "Code de sortie : {code}",
@@ -373,9 +376,7 @@
   },
   "scene_caption": {
     "label": "À propos de ce fond",
-    "base_of": "Base de {name}",
-    "pin": "Afficher la description",
-    "unpin": "Masquer la description"
+    "base_of": "Base de {name}"
   },
   "frame": {
     "scene": {

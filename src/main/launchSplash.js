@@ -2,6 +2,7 @@ import { BrowserWindow, screen } from 'electron'
 import { join } from 'path'
 import { is } from '@electron-toolkit/utils'
 import { logger } from '.'
+import { readGameLoadingLook } from './gameLoadingLook'
 
 export const FIRST_FRAME_MARKER = '[arffornia-earlywindow] FIRST_FRAME'
 export const SPLASH_TIMEOUT_MS = 60_000
@@ -12,30 +13,36 @@ export const SPLASH_HEIGHT = 480
 const FADE_STEP_MS = 16
 
 function centredOnPrimaryDisplay() {
-  const { bounds } = screen.getPrimaryDisplay()
+  const { bounds, scaleFactor } = screen.getPrimaryDisplay()
+  // On Windows and X11 the game counts in physical pixels and Electron in scaled ones.
+  const isX11 = process.platform === 'linux' && !process.env.WAYLAND_DISPLAY
+  const scale = process.platform === 'win32' || isX11 ? scaleFactor : 1
+  const width = Math.round(SPLASH_WIDTH / scale)
+  const height = Math.round(SPLASH_HEIGHT / scale)
   return {
-    x: Math.round(bounds.x + (bounds.width - SPLASH_WIDTH) / 2),
-    y: Math.round(bounds.y + (bounds.height - SPLASH_HEIGHT) / 2)
+    x: Math.round(bounds.x + (bounds.width - width) / 2),
+    y: Math.round(bounds.y + (bounds.height - height) / 2),
+    width,
+    height
   }
 }
 
 /**
- * Opens the factory splash that covers JVM start, until the game paints its first frame.
- * @param {{ locale: string, gameVersion: string, loaderVersion: string }} options
+ * Opens the splash that covers JVM start, until the game paints its first frame. It shows the first picture of
+ * the game's own loading window, so that the player sees one loading screen.
+ * @param {{ gameDir: string }} options
  * @returns {{ watch: (launcher: import('events').EventEmitter) => void, hide: (reason: string) => void }}
  */
-export function openLaunchSplash({ locale, gameVersion, loaderVersion }) {
+export function openLaunchSplash({ gameDir }) {
   const win = new BrowserWindow({
     ...centredOnPrimaryDisplay(),
-    width: SPLASH_WIDTH,
-    height: SPLASH_HEIGHT,
     frame: false,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
     show: false,
-    backgroundColor: '#0b1116',
+    backgroundColor: '#0f0a10',
     webPreferences: {
       sandbox: true,
       contextIsolation: true,
@@ -93,7 +100,8 @@ export function openLaunchSplash({ locale, gameVersion, loaderVersion }) {
     clearInterval(fadeTimer)
   })
 
-  const query = { lang: locale, mc: gameVersion, neoforge: loaderVersion }
+  const { still, ...look } = readGameLoadingLook(gameDir)
+  const query = { ...look, still: still ? '1' : '' }
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(
       `${process.env['ELECTRON_RENDERER_URL']}/splash/index.html?${new URLSearchParams(query)}`

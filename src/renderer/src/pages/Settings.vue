@@ -122,6 +122,42 @@
           </span>
         </div>
 
+        <div class="lp-row" role="group" aria-labelledby="set-size-l">
+          <span id="set-size-l" class="lp-row__txt">
+            {{ t('settings.display.size') }}
+            <small
+              >{{ t('settings.display.size_hint') }}<br />
+              <span v-for="keys in SIZE_KEYS" :key="keys[1]" class="lp-keys"
+                ><kbd v-for="key in keys" :key="key" class="lp-key">{{ key }}</kbd></span
+              >
+            </small>
+          </span>
+          <span class="lp-row__ctl">
+            <SavedMark :on="flash === 'size'" />
+            <span class="lp-size">
+              <button
+                type="button"
+                data-size="smaller"
+                :aria-label="t('settings.display.size_smaller')"
+                :disabled="shell.interfaceSize === INTERFACE_SIZES[0]"
+                @click="resize(-1)"
+              >
+                <svg viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
+              </button>
+              <output>{{ shell.interfaceSize }} %</output>
+              <button
+                type="button"
+                data-size="larger"
+                :aria-label="t('settings.display.size_larger')"
+                :disabled="shell.interfaceSize === INTERFACE_SIZES.at(-1)"
+                @click="resize(1)"
+              >
+                <svg viewBox="0 0 16 16"><path d="M3 8h10M8 3v10" /></svg>
+              </button>
+            </span>
+          </span>
+        </div>
+
         <div class="lp-row">
           <label class="lp-row__txt" for="animations">
             {{ t('settings.display.animations') }}
@@ -345,7 +381,7 @@
         <div class="ls-about">
           <img class="ls-about__logo" :src="logo" alt="" />
           <div class="ls-about__txt">
-            <b id="launcherVersion">{{
+            <b id="launcherVersion" data-copy>{{
               t('settings.about.version', { version: launcherVersion })
             }}</b>
             <small>{{ t('settings.about.tagline') }}</small>
@@ -375,10 +411,16 @@ import { THEMES, useShellStore } from '../stores/shellStore'
 import { SCENES, sceneMedia } from '../js/scenes'
 import { ENVIRONMENTS, buildVersion, isBeta } from '../../../shared/channel'
 import { COMFORTABLE_RAM_GB, DEFAULT_RAM_GB, fromFlag, toFlag } from '../../../shared/defaults'
+import { INTERFACE_SIZES, nextInterfaceSize } from '../../../shared/interfaceSize'
 import { currentEnvironment } from '../js/environment'
 import logo from '@res/img/Crafting_Table.png'
 
 const FLASH_MS = 1800
+const SIZE_KEYS = [
+  ['Ctrl', '+'],
+  ['Ctrl', '−'],
+  ['Ctrl', '0']
+]
 
 const { t, locale } = useI18n()
 const userStore = useUserStore()
@@ -454,6 +496,8 @@ const saveRam = () => saved('ram', () => window.api.saverSave('allocatedRam', se
 const saveKeepOpen = () =>
   saved('keepOpen', () => window.api.saverSave('keepLauncherOpen', toFlag(keepOpen.value)))
 const chooseTheme = (value) => saved('theme', () => shell.setTheme(value))
+const resize = (direction) =>
+  saved('size', () => shell.setInterfaceSize(nextInterfaceSize(shell.interfaceSize, direction)))
 const pick = (index) => saved('scene', () => shell.pickScene(index))
 
 function chooseLang(lang) {

@@ -65,10 +65,10 @@ describe('beta build (ARFFORNIA_CHANNEL=beta)', () => {
   })
 
   it('keeps its data under .Arffornia_beta/<env>, apart from the prod launcher', () => {
-    expect(dataDirs('beta')).toEqual({ gameDir: 'beta/production', javaDir: 'beta/java' })
+    expect(dataDirs('beta')).toEqual({ gameDir: 'beta/staging', javaDir: 'beta/java' })
     expect(dataDirs('beta', 'staging').gameDir).toBe('beta/staging')
     expect(legacyDataDirs('beta')).toEqual({
-      gameDir: '.Arffornia_beta/production',
+      gameDir: '.Arffornia_beta/staging',
       javaDir: '.Arffornia_beta/java'
     })
     expect(appUserModelId('beta')).toBe(BETA_APP_ID)
@@ -104,8 +104,8 @@ describe('beta build (ARFFORNIA_CHANNEL=beta)', () => {
     expect(resolveEnvironment('staging', '')).toBe('production')
   })
 
-  it('falls back to production for an unknown environment', () => {
-    expect(resolveEnvironment('nope', 'beta')).toBe('production')
+  it('falls back to staging for an unknown environment', () => {
+    expect(resolveEnvironment('nope', 'beta')).toBe('staging')
   })
 })
 

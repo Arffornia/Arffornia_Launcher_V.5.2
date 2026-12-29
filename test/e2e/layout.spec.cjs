@@ -71,7 +71,10 @@ for (const lang of ['fr', 'en']) {
           ({ BrowserWindow }, size) => BrowserWindow.getAllWindows()[0].setBounds(size),
           { x: 0, y: 0, width, height }
         )
-        await expect.poll(() => window.evaluate(() => innerWidth)).toBe(width)
+        // The page is zoomed to its window, and the width it reads back is rounded.
+        await expect
+          .poll(() => window.evaluate((asked) => Math.abs(outerWidth - asked), width))
+          .toBeLessThanOrEqual(1)
         for (const page of PAGES) {
           await window.evaluate((hash) => (location.hash = hash), `#/${page}`)
           await window.waitForTimeout(900)

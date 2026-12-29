@@ -4,6 +4,7 @@ import { safeStorage } from 'electron'
 import { NexusSaver } from '@arffornia/nexus_saver'
 import { handle } from '../ipc'
 import { createSecretStore } from '../secretStore'
+import { SETTINGS_FILE, withSettingsRepair } from '../settingsFile'
 import { isRendererSettingKey, isValidRendererSetting } from '../settingsAllowList'
 import { logger } from '..'
 
@@ -13,10 +14,13 @@ export const saverKeys = {
   REFRESH_TOKEN: 'refresh-token'
 }
 
-export const saver = new NexusSaver(launcherSettings.GAME_DIR)
+// `logger` is read at call time: this module is evaluated before src/main/index.js defines it.
+export const saver = withSettingsRepair(new NexusSaver(launcherSettings.GAME_DIR), {
+  dir: launcherSettings.GAME_DIR,
+  warn: (m) => logger.warn(m)
+})
 
 /** Credentials, encrypted with the OS key store. Main process only. */
-// `logger` is read at call time: this module is evaluated before src/main/index.js defines it.
 export const secretStore = createSecretStore({
   saver,
   safeStorage,
@@ -28,7 +32,7 @@ export function registerNexusSaverHandlers() {
   // place, so the mode set here is kept.
   try {
     if (process.platform !== 'win32')
-      fs.chmodSync(path.join(launcherSettings.GAME_DIR, 'launcherOptions.json'), 0o600)
+      fs.chmodSync(path.join(launcherSettings.GAME_DIR, SETTINGS_FILE), 0o600)
   } catch (err) {
     logger.warn(`Could not restrict the settings file permissions: ${err.message}`)
   }

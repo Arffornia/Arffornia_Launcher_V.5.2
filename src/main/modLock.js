@@ -38,10 +38,10 @@ export function splitModList(modList, lock) {
   const files =
     lock?.schema === LOCK_SCHEMA && lock.files && typeof lock.files === 'object' ? lock.files : {}
   const locked = []
-  const take = (key) => {
+  const take = (key, mod) => {
     const entry = Object.hasOwn(files, key) ? files[key] : undefined
     if (isValidEntry(entry)) {
-      locked.push(entry)
+      locked.push({ ...entry, displayName: mod.displayName })
       return true
     }
     return false
@@ -53,9 +53,9 @@ export function splitModList(modList, lock) {
     mods: {
       ...mods,
       curseforge: (mods.curseforge ?? []).filter(
-        (m) => !take(`curseforge:${m.projectId}:${m.fileId}`)
+        (m) => !take(`curseforge:${m.projectId}:${m.fileId}`, m)
       ),
-      modrinth: (mods.modrinth ?? []).filter((m) => !take(`modrinth:${m.versionId}`))
+      modrinth: (mods.modrinth ?? []).filter((m) => !take(`modrinth:${m.versionId}`, m))
     }
   }
   return { locked, remaining }

@@ -166,7 +166,7 @@ import {
   nextMilestones,
   stageProgress
 } from '../js/progression'
-import { frameView, pinRowLabels } from '../js/stagesView'
+import { openingZoom } from '../js/stagesView'
 import { mountProgressionGraph, humanItem } from '../vendor/progression-graph/index.ts'
 import stagesIcon from '@res/img/icon/stages/stages-tree.svg'
 
@@ -183,8 +183,6 @@ const mode = ref(null)
 const data = shallowRef(null)
 const drawerOpen = ref(false)
 const handle = shallowRef(null)
-let unframe = () => {}
-let unpin = () => {}
 
 const icon = (item) => data.value?.icon(item) ?? null
 const itemName = (item) => humanItem(item)
@@ -251,8 +249,6 @@ async function load() {
 function mount() {
   const d = data.value
   if (!d || !host.value) return
-  unframe()
-  unpin()
   handle.value?.destroy()
   handle.value = mountProgressionGraph(host.value, {
     snapshot: d.snapshot,
@@ -264,6 +260,7 @@ function mount() {
     brand: false,
     searchButton: false,
     deepLink: false,
+    openingZoom,
     onThemeChange: () => {},
     onSelect: (key) => {
       if (key) drawerOpen.value = false
@@ -273,8 +270,6 @@ function mount() {
     tool.dataset.tip = tool.title
     tool.removeAttribute('title')
   }
-  unframe = frameView(handle.value, host.value, d.snapshot, d.state)
-  unpin = pinRowLabels(host.value)
 }
 
 function toggleDrawer() {
@@ -283,16 +278,19 @@ function toggleDrawer() {
 }
 
 function flyTo(key) {
-  unframe()
   drawerOpen.value = false
   handle.value?.focus(key)
 }
 
-// Escape closes the drawer, then the milestone panel, and only then goes back (MainLayout).
+// Escape closes the drawer, the mods menu (the viewer does it), the goal panel, then removes the filter, and
+// only then goes back (MainLayout).
 function onKeydown(event) {
   if (event.key !== 'Escape' || event.target.closest?.('.arf-pg__palette')) return
   if (drawerOpen.value) drawerOpen.value = false
+  else if (host.value?.querySelector('.arf-pg__menu:not([hidden])')) return
   else if (host.value?.querySelector('.arf-pg__panel:not([hidden])')) handle.value?.select(null)
+  else if (host.value?.querySelector('.arf-pg__filter:not([hidden])'))
+    handle.value?.showGraphs(null)
   else return
   event.preventDefault()
 }
@@ -322,8 +320,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   loads++
   window.removeEventListener('keydown', onKeydown, true)
-  unframe()
-  unpin()
   handle.value?.destroy()
 })
 </script>

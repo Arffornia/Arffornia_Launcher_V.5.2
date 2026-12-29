@@ -12,11 +12,11 @@
         <p class="arf-toast__eyebrow">
           {{ t(`notification.type.${typeKey}`) }}<span class="lt-time">{{ timeLabel }}</span>
         </p>
-        <p class="arf-toast__message title">{{ t(props.messageKey, messageParams) }}</p>
+        <p class="arf-toast__message title" data-copy>{{ t(props.messageKey, messageParams) }}</p>
         <button
-          v-if="props.action === 'retry_launch'"
+          v-if="props.action"
           class="ui-btn ui-btn--primary ui-btn--sm action-btn"
-          @click="retryLaunch"
+          @click="retry"
         >
           {{ t('notification.retry') }}
         </button>
@@ -75,8 +75,9 @@ const messageParams = computed(() =>
     : { ...props.params, host: t(hostLabelKey(props.params.host)) }
 )
 
-function retryLaunch() {
+function retry() {
   emit('close', props.id)
-  window.api.launchMC()
+  if (props.action === 'retry_install') window.api.installGame()
+  else window.api.launchMC()
 }
 </script>

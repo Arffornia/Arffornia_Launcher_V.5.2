@@ -50,10 +50,13 @@ onBeforeUnmount(() => {
 
 const stepLabel = computed(() => {
   if (count.value) {
-    const { kind, index, total } = count.value
-    return kind === 'mods'
-      ? t('progress.count.mods', { index, total })
-      : t('progress.count.files', { index, total })
+    const { kind, index, total, name } = count.value
+    if (kind === 'mods') {
+      return name
+        ? t('progress.count.mod_named', { index, total, name })
+        : t('progress.count.mods', { index, total })
+    }
+    return t('progress.count.files', { index, total })
   }
   // Step labels live in the locale files (progress.steps.<STEP_NAME>); main only sends the step name.
   const stepKey = `progress.steps.${stepName.value}`

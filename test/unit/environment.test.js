@@ -15,24 +15,28 @@ afterEach(() => {
 })
 
 describe('beta environment file', () => {
-  it('reads production when nothing was saved', () => {
-    expect(readEnvironment({ file: environmentFile(root), channel: 'beta' })).toBe('production')
+  it('sends a beta guest who chose nothing to staging', () => {
+    expect(readEnvironment({ file: environmentFile(root), channel: 'beta' })).toBe('staging')
+  })
+
+  it('keeps the prod launcher on production when nothing was saved', () => {
+    expect(readEnvironment({ file: environmentFile(root), channel: '' })).toBe('production')
   })
 
   it('reads back the environment it saved', () => {
     const file = environmentFile(root)
 
-    writeEnvironment('staging', { file, channel: 'beta' })
+    writeEnvironment('production', { file, channel: 'beta' })
 
-    expect(readEnvironment({ file, channel: 'beta' })).toBe('staging')
+    expect(readEnvironment({ file, channel: 'beta' })).toBe('production')
   })
 
-  it('reads production from a corrupt file', () => {
+  it('reads staging from a corrupt file', () => {
     const file = environmentFile(root)
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, '{not json')
 
-    expect(readEnvironment({ file, channel: 'beta' })).toBe('production')
+    expect(readEnvironment({ file, channel: 'beta' })).toBe('staging')
   })
 
   it('refuses an unknown environment and writes nothing', () => {

@@ -92,7 +92,7 @@ test('shows the server MOTD line as a splash next to the title', async () => {
   }
 })
 
-test('hangs a long splash under the last letter of the title without touching it', async () => {
+test('stands a long splash over the right edge of the last letter, clear of the words around it', async () => {
   const { app, window } = await launchApp(workDir)
   try {
     const line = 'Un bonbon ou un sort ? Le Wither a choisi pour vous.'
@@ -113,22 +113,26 @@ test('hangs a long splash under the last letter of the title without touching it
       range.setStart(letters, letters.length - 1)
       range.setEnd(letters, letters.length)
       const last = range.getBoundingClientRect()
-      const splash = document.querySelector('.lh-splash__text')
+      const eyebrow = document.createRange()
+      eyebrow.selectNodeContents(document.querySelector('.lh-copy .ui-eyebrow'))
+      const words = eyebrow.getBoundingClientRect()
+      const splash = document.querySelector('.lh-splash')
       const box = splash.getBoundingClientRect()
-      const style = getComputedStyle(splash)
-      const angle = (parseFloat(style.rotate) * Math.PI) / 180
-      const raised =
-        (splash.offsetWidth / 2) * Math.sin(angle) + (splash.offsetHeight / 2) * Math.cos(angle)
-      const middle = (box.top + box.bottom) / 2
+      const angle = parseFloat(getComputedStyle(splash.firstElementChild).rotate)
+      const slope = Math.tan((angle * Math.PI) / 180)
+      const middle = (box.left + box.right) / 2
       return {
-        aside: Math.abs((box.left + box.right) / 2 - (last.left + last.right) / 2),
-        below: middle - raised - document.querySelector('.lh-title').getBoundingClientRect().bottom
+        aside: middle - last.right,
+        // The lower edge of the tilted text, where the small line over the title ends.
+        overEyebrow: words.top - (box.bottom - (middle - words.right) * slope),
+        overTitle: last.top + last.height * 0.15 - box.bottom
       }
     })
     await shot(window, 'home-splash-long')
     expect(await window.locator('.lh-splash').textContent()).toContain('sort\u00a0?')
-    expect(gap.aside).toBeLessThan(6)
-    expect(gap.below).toBeGreaterThan(-6)
+    expect(Math.abs(gap.aside)).toBeLessThan(6)
+    expect(gap.overEyebrow).toBeGreaterThan(-3)
+    expect(gap.overTitle).toBeGreaterThan(0)
   } finally {
     await app.close()
   }
@@ -145,6 +149,38 @@ test('hides the splash when the server is closed, where the wider button takes i
 
     await expect(window.locator('[data-server="closed"]')).toBeVisible()
     await expect(window.locator('.lh-splash')).toHaveCount(0)
+  } finally {
+    await app.close()
+  }
+})
+
+test('offers the install under a closed server, with its note clear of the title and the news', async () => {
+  const { app, window } = await launchApp(workDir)
+  try {
+    await window.route(/api\.mcstatus\.io\//, (route) => route.fulfill({ json: { online: false } }))
+    await window.reload()
+    await expect(window.locator('.lb-play')).toHaveText(/^(Install|Installer)$/)
+    await expect(window.locator('.lb-play')).toBeEnabled()
+
+    for (const [width, height] of [
+      [640, 480],
+      [1280, 800],
+      [1920, 1080]
+    ]) {
+      await window.setViewportSize({ width, height })
+      const gap = await window.evaluate(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect()
+        return {
+          above: box('.lh-note').top - box('.lb-play').bottom,
+          below: box('.lh-body .ui-eyebrow').top - box('.lh-note').bottom,
+          right: innerWidth - box('.lh-note').right
+        }
+      })
+      expect(gap.above).toBeGreaterThan(6)
+      expect(gap.below).toBeGreaterThan(12)
+      expect(gap.right).toBeGreaterThan(0)
+    }
+    await shot(window, 'home-closed')
   } finally {
     await app.close()
   }

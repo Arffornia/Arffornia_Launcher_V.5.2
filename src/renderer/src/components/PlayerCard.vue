@@ -94,7 +94,7 @@ onMounted(async () => {
 .skinViewer-overlay {
   margin-left: auto;
   margin-right: 10%;
-  background: linear-gradient(90deg, #4776e6, #8e54e9);
+  background: linear-gradient(90deg, var(--ui-gold), var(--ui-orange));
   border: solid 2px #23003e;
   box-shadow:
     rgba(17, 17, 26, 0.7) 0px 4px 16px,

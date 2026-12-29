@@ -23,6 +23,8 @@ const api = {
 
   // Game Manager handlers:
   launchMC: () => ipcRenderer.invoke('launch-mc'),
+  installGame: () => ipcRenderer.invoke('install-game'),
+  getInstallState: () => ipcRenderer.invoke('get-install-state'),
   getIsGameRunning: () => ipcRenderer.invoke('is-game-running'),
   onGameRunningState: (callback) => subscribe('gameRunningState', callback),
   onGlobalProgress: (callback) => subscribe('globalProgress', callback),
@@ -55,6 +57,10 @@ const api = {
   toggleMaximizeWindow: () => ipcRenderer.invoke('window-toggle-maximize'),
   isWindowMaximized: () => ipcRenderer.invoke('window-is-maximized'),
   onWindowMaximized: (callback) => subscribe('windowMaximized', callback),
+
+  getInterfaceSize: () => ipcRenderer.invoke('get-interface-size'),
+  setInterfaceSize: (percent) => ipcRenderer.invoke('set-interface-size', percent),
+  onInterfaceSize: (callback) => subscribe('interfaceSize', callback),
 
   addNotification: (callback) => subscribe('add-notification', callback),
 
