@@ -14,8 +14,9 @@ const FADE_STEP_MS = 16
 
 function centredOnPrimaryDisplay() {
   const { bounds, scaleFactor } = screen.getPrimaryDisplay()
-  // On Windows the game counts in physical pixels and Electron in scaled ones.
-  const scale = process.platform === 'win32' ? scaleFactor : 1
+  // On Windows and X11 the game counts in physical pixels and Electron in scaled ones.
+  const isX11 = process.platform === 'linux' && !process.env.WAYLAND_DISPLAY
+  const scale = process.platform === 'win32' || isX11 ? scaleFactor : 1
   const width = Math.round(SPLASH_WIDTH / scale)
   const height = Math.round(SPLASH_HEIGHT / scale)
   return {

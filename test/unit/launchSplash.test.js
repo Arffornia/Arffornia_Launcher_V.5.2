@@ -107,6 +107,25 @@ describe('launch splash', () => {
     expect(win.options).toMatchObject({ width: 427, height: 240, x: 747, y: 420 })
   })
 
+  it.each([
+    ['X11', '', { width: 427, height: 240 }],
+    ['Wayland', 'wayland-0', { width: SPLASH_WIDTH, height: SPLASH_HEIGHT }]
+  ])('has the size of the game window on a scaled %s screen', (_, waylandDisplay, size) => {
+    // Arrange
+    m.scaleFactor = 2
+    vi.stubGlobal('process', {
+      ...process,
+      platform: 'linux',
+      env: { ...process.env, WAYLAND_DISPLAY: waylandDisplay }
+    })
+
+    // Act
+    const { win } = openWatchedSplash()
+
+    // Assert
+    expect(win.options).toMatchObject(size)
+  })
+
   it("shows what the game's loading window will show", () => {
     // Act
     const { win } = openWatchedSplash()
