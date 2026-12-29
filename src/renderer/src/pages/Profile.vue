@@ -574,6 +574,10 @@ async function load() {
       return
     }
     status.value = error instanceof NotFoundError ? 'not_found' : 'error'
+    if (status.value === 'not_found') {
+      lastProfiles.delete(cacheKey())
+      player.value = null
+    }
     if (status.value === 'error')
       window.api.logger('error', `Failed to fetch the profile: ${error}`)
   }

@@ -30,11 +30,13 @@ export function useSceneCaption(
   const focused = ref(false)
   const pinned = ref(false)
   const open = computed(() => fresh.value || pinned.value || hovered.value || focused.value)
+  let hasEntered = false
   let swapTimer = null
   let enterTimer = null
   let freshTimer = null
 
   function enter() {
+    hasEntered = true
     visible.value = true
     fresh.value = true
     clearTimeout(freshTimer)
@@ -42,14 +44,19 @@ export function useSceneCaption(
   }
 
   watch(sceneIndex, (index) => {
+    // Someone reading it gets the next text right after the swap.
+    const isRead = pinned.value || hovered.value || focused.value
+    // The saved background is applied just after the start: it must not hurry the first caption.
+    if (!hasEntered && !isRead) {
+      shown.value = index
+      return
+    }
     clearTimeout(swapTimer)
     clearTimeout(enterTimer)
     if (instant()) {
       shown.value = index
       return enter()
     }
-    // Someone reading it gets the next text right after the swap.
-    const isRead = pinned.value || hovered.value || focused.value
     visible.value = false
     swapTimer = setTimeout(() => (shown.value = index), swapMs)
     enterTimer = setTimeout(enter, isRead ? swapMs : delayMs)

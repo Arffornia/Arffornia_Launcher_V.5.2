@@ -822,12 +822,7 @@ label.lp-row__txt {
   font: 600 13px var(--ui-display);
   letter-spacing: 0.06em;
 }
-.lg.is-retry /* Beside the percentage: a long mod name is cut before it pushes it away. */
-.lg-step {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.lg.is-retry .lg-step {
   color: var(--ui-accent);
 }
 .lg-cap b {

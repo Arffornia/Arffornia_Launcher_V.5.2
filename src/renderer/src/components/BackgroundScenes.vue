@@ -4,6 +4,7 @@
       <div
         v-for="layer in layers"
         :key="layer.key"
+        :ref="(el) => (layer.box = el)"
         class="lf-scene-layer"
         :class="{ 'is-on': layer.on }"
         :style="{ zIndex: layer.z }"
@@ -70,6 +71,7 @@ function layerOf(index) {
     z: 0,
     on: false,
     moving: false,
+    box: null,
     el: null,
     onMoving: null
   })
@@ -96,11 +98,28 @@ async function untilMoving(layer) {
   if (!layer.moving) await moving
 }
 
+/** The picture of the new theme takes over at once: a night scene must not stay behind a light page. */
+async function cutTo(index) {
+  turn++
+  const layer = layerOf(index)
+  layer.z = ++topZ
+  layer.on = true
+  layers.value = [layer]
+  current = layer
+  await nextTick()
+  if (!shell.motionPaused) play(layer)
+  const mine = turn
+  later(() => mine === turn && prepareNext(), FADE_MS)
+}
+
 async function show(index) {
   const mine = ++turn
   const layer = layerOf(index)
   await untilMoving(layer)
+  await nextTick()
   if (mine !== turn) return
+  // A layer that was just added has no style yet: without this read it would appear without a fade.
+  if (layer.box) void getComputedStyle(layer.box).opacity
   layer.z = ++topZ
   layer.on = true
   current = layer
@@ -120,7 +139,7 @@ function prepareNext() {
 
 watch(
   () => [shell.sceneIndex, shell.theme],
-  () => show(shell.sceneIndex)
+  ([index, theme], [, oldTheme]) => (theme === oldTheme ? show(index) : cutTo(index))
 )
 watch(
   () => shell.motionPaused,

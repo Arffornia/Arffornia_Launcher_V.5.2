@@ -53,7 +53,7 @@ describe('pack progress', () => {
     expect(onProgress.mock.calls[0][0]).toBe(0.5)
   })
 
-  it('moves while a large mod downloads', async () => {
+  it('moves while a large mod downloads, whatever an older download left behind', async () => {
     vi.useFakeTimers()
     const onProgress = vi.fn()
     let finish
@@ -67,6 +67,7 @@ describe('pack progress', () => {
     watch(big)
 
     nexusCallback.onProgress(1, 1, 'big.jar')
+    fs.writeFileSync(path.join(gameDir, 'mods/big.jar.dead.part'), Buffer.alloc(3 * MB))
     const synced = big.sync()
     fs.writeFileSync(path.join(gameDir, 'mods/big.jar.0a1b2c.part'), Buffer.alloc(MB))
     vi.advanceTimersByTime(300)

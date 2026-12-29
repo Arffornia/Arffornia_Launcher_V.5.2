@@ -44,6 +44,18 @@ describe('background caption', () => {
     expect(caption.open.value).toBe(true)
   })
 
+  it('keeps its first delay when the saved background replaces the first scene', async () => {
+    const caption = start()
+
+    await changeScene(3)
+    vi.advanceTimersByTime(CAPTION_FIRST_MS - 1)
+    expect(caption.visible.value).toBe(false)
+    vi.advanceTimersByTime(1)
+
+    expect(caption.visible.value).toBe(true)
+    expect(caption.shown.value).toBe(3)
+  })
+
   it('collapses to a chip after the fresh delay', () => {
     const caption = start()
     vi.advanceTimersByTime(CAPTION_FIRST_MS)

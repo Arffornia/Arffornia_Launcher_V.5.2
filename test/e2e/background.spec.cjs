@@ -49,6 +49,33 @@ test('the next video moves before it is visible, and its layer does not zoom', a
   expect(errors).toEqual([])
 })
 
+test('a scene that was not loaded ahead still fades in', async () => {
+  const { window } = run
+  await window.locator('.lf-top [data-bg="auto"]').click()
+  await window.evaluate(() => {
+    globalThis.started = []
+    document.addEventListener('transitionrun', (event) => {
+      const layer = event.target.dataset?.layer
+      if (layer) globalThis.started.push(layer)
+    })
+  })
+
+  for (let i = 0; i < 2; i++) await window.locator('.lf-top [data-bg="prev"]').click()
+
+  await expect.poll(() => window.evaluate(() => globalThis.started)).toContain('mill')
+})
+
+test('a new theme changes the scene at once', async () => {
+  const { window } = run
+  await window.locator('nav a[href="#/settings"]').click()
+  await window.locator('[data-theme-choice="light"]').click()
+
+  await expect(window.locator('html')).toHaveAttribute('data-theme', 'light')
+
+  expect(await window.locator('.lf-scene-layer').count()).toBe(1)
+  await expect(window.locator('.lf-scene-layer img')).toHaveAttribute('src', /day/)
+})
+
 test('a photo stays still and leaves one layer behind it', async () => {
   const { window } = run
   await window.locator('.lf-top [data-bg="auto"]').click()

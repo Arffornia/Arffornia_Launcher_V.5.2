@@ -15,18 +15,27 @@ export const isMod = (filePath) => /^mods[\\/]/.test(filePath)
 
 const isSize = (size) => Number.isFinite(size) && size > 0
 
-/** Bytes of `file` that are on the disk, while Nexus_Mods writes it to `<file>.<random>.part`. */
-export function partSize(file, fsImpl = fs) {
+/** Files where Nexus_Mods writes `file` while it downloads: `<file>.<random>.part`. */
+function partsOf(file) {
   const prefix = `${path.basename(file)}.`
   try {
-    const dir = path.dirname(file)
-    const part = fsImpl
-      .readdirSync(dir)
-      .find((name) => name.startsWith(prefix) && name.endsWith('.part'))
-    return part ? fsImpl.statSync(path.join(dir, part)).size : 0
+    return fs
+      .readdirSync(path.dirname(file))
+      .filter((name) => name.startsWith(prefix) && name.endsWith('.part'))
+      .map((name) => path.join(path.dirname(file), name))
   } catch {
-    return 0
+    return []
   }
+}
+
+/** Bytes of the newest part that is not in `leftovers`, the parts of downloads that were cut short. */
+function downloadedBytes(file, leftovers) {
+  const parts = partsOf(file)
+    .filter((part) => !leftovers.includes(part))
+    .map((part) => fs.statSync(part, { throwIfNoEntry: false }))
+    .filter(Boolean)
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)
+  return parts[0]?.size ?? 0
 }
 
 /**
@@ -90,8 +99,9 @@ export function createPackProgress({ gameDir, callback, files, details }) {
         const size = details.get(modFile.getFilePath())?.size
         if (!isSize(size) || size < WATCHED_BYTES) return sync(...args)
         const file = path.join(gameDir, modFile.getFilePath())
+        const leftovers = partsOf(file)
         const timer = setInterval(() => {
-          const bytes = Math.min(partSize(file), size)
+          const bytes = Math.min(downloadedBytes(file, leftovers), size)
           if (bytes > 0) emit(bytes)
         }, POLL_MS)
         try {
