@@ -99,21 +99,21 @@ label.lp-row__txt {
   appearance: base-select;
 }
 .lp-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 190px;
   height: 36px;
-  padding: 0 34px 0 12px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 8px;
   color: var(--ui-text);
   font: 600 14px var(--ui-body);
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23ff9a3c' stroke-width='2'/%3E%3C/svg%3E")
-      right 10px center / 14px no-repeat,
-    var(--glass2);
-  box-shadow: inset 0 0 0 1px var(--ui-b2);
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  outline: none;
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 45%, transparent);
   transition: box-shadow 0.2s;
 }
 .lp-select:hover,
@@ -178,6 +178,22 @@ label.lp-row__txt {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--arf-focus);
 }
+/* The stripes and the gradient belong to the whole bar: as it grows it uncovers them, they never slide. */
+.lf .ui-bar {
+  container-type: inline-size;
+}
+.lf .ui-bar > i {
+  background:
+    linear-gradient(
+        -45deg,
+        rgba(60, 20, 0, 0.16) 25%,
+        transparent 25% 50%,
+        rgba(60, 20, 0, 0.16) 50% 75%,
+        transparent 75%
+      )
+      0 0 / 14px 14px,
+    linear-gradient(90deg, var(--ui-gold), var(--ui-orange)) 0 0 / 100cqw 100% no-repeat;
+}
 .lf .ui-switch:disabled {
   cursor: not-allowed;
   opacity: 0.4;
@@ -202,73 +218,6 @@ label.lp-row__txt {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 55%, transparent);
 }
 
-/* cards enter one after another, like the mockup's settings grid */
-.lf-page.is-entering .lp-grid > [data-open]:nth-child(2) {
-  animation-delay: 50ms;
-}
-.lf-page.is-entering .lp-grid > [data-open]:nth-child(3) {
-  animation-delay: 100ms;
-}
-.lf-page.is-entering .lp-grid > [data-open]:nth-child(4) {
-  animation-delay: 150ms;
-}
-.lf-page.is-entering .lp-grid > [data-open]:nth-child(n + 5) {
-  animation-delay: 200ms;
-}
-
-/* ---------- settings ---------- */
-.ls-autosave {
-  margin: 0 0 4px;
-  font-size: 12px;
-  color: var(--ui-dim);
-}
-.ls-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 16px;
-  padding: 6px;
-  width: fit-content;
-/* The stripes and the gradient belong to the whole bar: as it grows it uncovers them, they never slide. */
-.lf .ui-bar {
-  container-type: inline-size;
-}
-.lf .ui-bar > i {
-  background:
-    linear-gradient(
-        -45deg,
-        rgba(60, 20, 0, 0.16) 25%,
-        transparent 25% 50%,
-        rgba(60, 20, 0, 0.16) 50% 75%,
-        transparent 75%
-      )
-      0 0 / 14px 14px,
-    linear-gradient(90deg, var(--ui-gold), var(--ui-orange)) 0 0 / 100cqw 100% no-repeat;
-}
-  background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px var(--ui-b1);
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-}
-.ls-saved {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  font: 600 12px var(--ui-display);
-  color: var(--ui-ok);
-  opacity: 0;
-  transform: translateX(6px);
-  transition:
-    opacity 0.2s,
 .lp-size {
   display: inline-flex;
   align-items: center;
@@ -320,6 +269,57 @@ label.lp-row__txt {
   white-space: nowrap;
 }
 
+/* cards enter one after another, like the mockup's settings grid */
+.lf-page.is-entering .lp-grid > [data-open]:nth-child(2) {
+  animation-delay: 50ms;
+}
+.lf-page.is-entering .lp-grid > [data-open]:nth-child(3) {
+  animation-delay: 100ms;
+}
+.lf-page.is-entering .lp-grid > [data-open]:nth-child(4) {
+  animation-delay: 150ms;
+}
+.lf-page.is-entering .lp-grid > [data-open]:nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+/* ---------- settings ---------- */
+.ls-autosave {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--ui-dim);
+}
+.ls-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 6px;
+  width: fit-content;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--ui-b1);
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+.ls-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font: 600 12px var(--ui-display);
+  color: var(--ui-ok);
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.2s,
     transform 0.2s;
 }
 .ls-saved.is-on {
@@ -524,6 +524,10 @@ label.lp-row__txt {
 .lpf-skin:active {
   cursor: grabbing;
 }
+.lf .profile-dot--on {
+  background: var(--ui-ok);
+  box-shadow: none;
+}
 .lpf-skin--css {
   margin-bottom: 18px;
 }
@@ -567,7 +571,32 @@ label.lp-row__txt {
   }
 }
 .lpf-skel {
+  position: relative;
   height: 128px;
+}
+.lpf-skel::after,
+.lpf-skel-lines i {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--ui-text) 7%, transparent) 50%,
+      transparent 70%
+    )
+    0 0 / 300% 100%;
+  animation: lpf-shimmer 1.4s linear infinite;
+}
+.lpf-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.lpf-skel-lines i {
+  background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
+}
+.lpf-skel--tabs {
+  width: min(480px, 100%);
+  height: 48px;
+  margin: 24px 0 20px;
 }
 .lpf-skel--tall {
   height: 360px;
@@ -611,30 +640,6 @@ label.lp-row__txt {
   height: 18px;
   stroke: var(--ink);
   stroke-width: 2.4;
-}
-.lpf-skel::after,
-.lpf-skel-lines i {
-  background: linear-gradient(
-      100deg,
-      transparent 30%,
-      color-mix(in srgb, var(--ui-text) 7%, transparent) 50%,
-      transparent 70%
-    )
-    0 0 / 300% 100%;
-  animation: lpf-shimmer 1.4s linear infinite;
-}
-.lpf-skel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.lpf-skel-lines i {
-  background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
-}
-.lpf-skel--tabs {
-  width: min(480px, 100%);
-  height: 48px;
-  margin: 24px 0 20px;
 }
 .arf-toast__close svg {
   stroke: none;
@@ -808,7 +813,12 @@ label.lp-row__txt {
   margin-bottom: 7px;
   font-size: 13px;
 }
+/* Beside the percentage: a long mod name is cut before it pushes it away. */
 .lg-step {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: 600 13px var(--ui-display);
   letter-spacing: 0.06em;
 }
@@ -826,7 +836,7 @@ label.lp-row__txt {
   font-variant-numeric: tabular-nums;
 }
 .lg-bar > i {
-  transition: width 0.3s ease;
+  transition: width 0.3s linear;
 }
 .lg.is-retry .lg-bar > i {
   animation: lg-retry 1s ease-in-out infinite alternate;
@@ -934,10 +944,6 @@ label.lp-row__txt {
   filter: blur(18px) saturate(1.3) brightness(0.7);
 }
 .lsc-cover__icon {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   position: relative;
   z-index: 1;
   width: 96px;

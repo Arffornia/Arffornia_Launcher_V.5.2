@@ -5,6 +5,10 @@
 */
 :root,
 [data-theme='dark'] {
+  /* The website's messages and focus rings are teal; the launcher has one colour, orange. */
+  --arf-focus: var(--ui-accent);
+  --ui-info-tone: var(--ui-orange2);
+  --ui-info-ink: var(--ui-orange2);
   --lf-glass: rgba(31, 23, 34, 0.58);
   --lf-glass2: rgba(53, 41, 57, 0.55);
   --lf-shade:
@@ -49,7 +53,7 @@
   --lf-cap-text: #f3eaf0;
   --lf-cap-by: var(--arf-color-brand-orange);
   --lf-cap-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.13), inset 3px 0 0 var(--arf-color-brand-orange),
+    inset 0 0 0 1px color-mix(in srgb, var(--arf-color-brand-orange) 45%, transparent),
     0 8px 22px rgba(0, 0, 0, 0.35);
   --lf-cap-pin: rgba(255, 255, 255, 0.1);
   --lf-cap-pin-hover: rgba(255, 255, 255, 0.18);
@@ -61,6 +65,9 @@
 }
 
 [data-theme='light'] {
+  --arf-focus: var(--ui-accent);
+  --ui-info-tone: var(--ui-accent-big);
+  --ui-info-ink: var(--ui-accent);
   --lf-glass: rgba(255, 252, 246, 0.86);
   --lf-glass2: rgba(246, 235, 217, 0.9);
   --lf-shade:
@@ -103,7 +110,9 @@
   --lf-cap: rgba(255, 252, 246, 0.95);
   --lf-cap-text: var(--ui-text);
   --lf-cap-by: var(--ui-accent);
-  --lf-cap-shadow: var(--lf-plate-shadow);
+  --lf-cap-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ui-accent) 45%, transparent),
+    0 8px 18px -4px rgba(92, 52, 18, 0.26);
   --lf-cap-pin: rgba(96, 60, 28, 0.1);
   --lf-cap-pin-hover: rgba(96, 60, 28, 0.18);
   --lf-graph: color-mix(in srgb, var(--ui-s1) 93%, transparent);
