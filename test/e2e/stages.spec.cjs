@@ -87,6 +87,60 @@ test('names each mod beside the tree, and Escape removes a filter without leavin
   }
 })
 
+test('mod names are part of the tree: same place and size beside their first goal at any zoom, and off screen with it', async () => {
+  const { app, window } = await launchApp(workDir, { mockMainProcess: true })
+  try {
+    await window.locator('nav a[href="#/stages"]').click()
+    await expect(window.locator('.lst-view')).toHaveAttribute('data-state', 'ready')
+    await expect(window.locator('.arf-pg__name[data-graph="tutorial"]')).toHaveText('Tutorial')
+    const canvas = await window.locator('.arf-pg__canvas').boundingBox()
+    const read = async () => {
+      const name = await window.locator('.arf-pg__name[data-graph="tutorial"]').boundingBox()
+      const tile = await window
+        .locator('.arf-pg__node[data-key="first_power"] .arf-pg__tile')
+        .boundingBox()
+      return {
+        right: name.x + name.width,
+        left: name.x,
+        tileRight: tile.x + tile.width,
+        gap: (tile.x - name.x - name.width) / tile.width,
+        size: name.height / tile.width,
+        tile: tile.width
+      }
+    }
+    const opened = await read()
+    expect(opened.left).toBeGreaterThanOrEqual(canvas.x)
+
+    await window.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2)
+    await window.mouse.wheel(0, 500)
+    const zoomedOut = await read()
+    await shot(window, 'stages-zoomed-out')
+    await window.mouse.wheel(0, -900)
+    const zoomedIn = await read()
+
+    expect(zoomedOut.tile).toBeLessThan(opened.tile)
+    expect(zoomedIn.tile).toBeGreaterThan(opened.tile)
+    for (const view of [zoomedOut, zoomedIn]) {
+      expect(view.gap).toBeCloseTo(opened.gap, 1)
+      expect(view.size).toBeCloseTo(opened.size, 1)
+    }
+
+    const from = canvas.x + canvas.width - 40
+    const y = canvas.y + canvas.height / 2
+    await window.mouse.move(from, y)
+    await window.mouse.down()
+    await window.mouse.move(from - (zoomedIn.tileRight + 20 - canvas.x), y, { steps: 5 })
+    await window.mouse.up()
+    const panned = await read()
+    await shot(window, 'stages-panned')
+
+    expect(panned.tileRight).toBeLessThan(canvas.x)
+    expect(panned.right).toBeLessThan(canvas.x)
+  } finally {
+    await app.close()
+  }
+})
+
 test('the next-up drawer leaves the button that removes the filter free', async () => {
   const { app, window } = await launchApp(workDir, { mockMainProcess: true })
   try {
