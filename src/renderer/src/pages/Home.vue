@@ -17,6 +17,7 @@
         </button>
         <p v-if="closedNote" class="lh-note" role="status">{{ closedNote }}</p>
       </div>
+      <p class="lh-legal">{{ t('settings.about.disclaimer') }}</p>
     </section>
 
     <div class="lh-body">
@@ -24,8 +25,8 @@
       <HomeShop />
       <HomeHalls />
       <footer v-rv class="lh-foot" data-rv>
-        <span>{{ t('home.footer.version', { version: launcherVersion }) }}</span>
-        <span>{{ t('home.footer.disclaimer') }}</span>
+        <span data-copy>{{ t('home.footer.version', { version: launcherVersion }) }}</span>
+        <span>{{ t('settings.about.disclaimer') }}</span>
       </footer>
     </div>
   </div>

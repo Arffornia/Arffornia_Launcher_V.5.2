@@ -741,6 +741,23 @@ body {
 
 /* Written over the scene: on the same plate as its caption, to stay readable by day and by night. */
 .lh-note {
+/* Quiet, but on the first screen: Minecraft's usage guidelines want it seen. */
+.lh-legal {
+  position: absolute;
+  right: 32px;
+  bottom: 14px;
+  max-width: 290px;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--lf-cap-text);
+  background: var(--lf-cap);
+}
+
   position: absolute;
   top: 100%;
   left: 0;

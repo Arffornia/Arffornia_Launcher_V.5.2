@@ -88,8 +88,7 @@
       "online_hidden": "{online} players online."
     },
     "footer": {
-      "version": "Launcher {version}",
-      "disclaimer": "Not an official Minecraft service."
+      "version": "Launcher {version}"
     }
   },
   "player_card": {
@@ -262,7 +261,7 @@
       "tagline": "The official launcher of the Arffornia server.",
       "website": "Website",
       "discord": "Discord",
-      "disclaimer": "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
+      "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
     },
     "environment": {
       "title": "Environment",
