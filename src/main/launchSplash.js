@@ -99,7 +99,8 @@ export function openLaunchSplash({ gameDir }) {
     clearInterval(fadeTimer)
   })
 
-  const query = readGameLoadingLook(gameDir)
+  const { still, ...look } = readGameLoadingLook(gameDir)
+  const query = { ...look, still: still ? '1' : '' }
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(
       `${process.env['ELECTRON_RENDERER_URL']}/splash/index.html?${new URLSearchParams(query)}`

@@ -21,7 +21,12 @@ function write(file, text) {
 
 describe('look of the game loading window', () => {
   it('is the first place, in English, with the tagline before the first start of the game', () => {
-    expect(readGameLoadingLook(gameDir)).toEqual({ lang: 'en', place: 'line', line: '' })
+    expect(readGameLoadingLook(gameDir)).toEqual({
+      lang: 'en',
+      still: false,
+      place: 'line',
+      line: ''
+    })
   })
 
   it("follows the player's place, language and line of the day", () => {
@@ -32,9 +37,16 @@ describe('look of the game loading window', () => {
 
     expect(readGameLoadingLook(gameDir)).toEqual({
       lang: 'fr',
+      still: false,
       place: 'beehive',
       line: 'Pas de chrono.'
     })
+  })
+
+  it('is still, and in English for a language the game window has no texts in', () => {
+    write('options.txt', 'lang:fr_ca\npanoramaScrollSpeed:0.0\n')
+
+    expect(readGameLoadingLook(gameDir)).toMatchObject({ lang: 'en', still: true })
   })
 
   it('leaves out a line written on another day', () => {

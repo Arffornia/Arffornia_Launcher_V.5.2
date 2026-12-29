@@ -35,14 +35,16 @@ function lineOfTheDay(gameDir, lang, now) {
 /**
  * @param {string} gameDir
  * @param {Date} [now]
- * @returns {{ lang: 'en' | 'fr', place: string, line: string }} `line` is empty when the tagline takes its place
+ * @returns {{ lang: 'en' | 'fr', still: boolean, place: string, line: string }} `still`: the player turned movement
+ * off, the window then frames the place differently; `line` is empty when the tagline takes its place
  */
 export function readGameLoadingLook(gameDir, now = new Date()) {
   const options = readText(path.join(gameDir, 'options.txt'))
   const option = (key) => options.match(new RegExp(`^${key}:(.*)$`, 'm'))?.[1].trim()
-  const lang = option('lang')?.toLowerCase().startsWith('fr') ? 'fr' : 'en'
+  const lang = option('lang')?.toLowerCase() === 'fr_fr' ? 'fr' : 'en'
   return {
     lang,
+    still: Number(option('panoramaScrollSpeed') || 1) === 0,
     place: placeOf(readText(path.join(gameDir, 'config', 'arffornia-client.toml'))),
     line: option('hideSplashTexts') === 'true' ? '' : lineOfTheDay(gameDir, lang, now)
   }

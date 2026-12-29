@@ -6,8 +6,13 @@ import line from './media/line.webp'
 import beehive from './media/beehive.webp'
 import mill from './media/mill.webp'
 import cave from './media/cave.webp'
+import lineStill from './media/line-still.webp'
+import beehiveStill from './media/beehive-still.webp'
+import millStill from './media/mill-still.webp'
+import caveStill from './media/cave-still.webp'
 
 const PLACES = { line, beehive, mill, cave }
+const STILL_PLACES = { line: lineStill, beehive: beehiveStill, mill: millStill, cave: caveStill }
 const WINDOW_WIDTH = 854
 const LINE_MAX_WIDTH = 760
 // The game's bar starts at 4 % and never goes back.
@@ -18,7 +23,8 @@ const params = new URLSearchParams(location.search)
 const texts = (params.get('lang') === 'fr' ? fr : en).gui.arffornia
 const $ = (id) => document.getElementById(id)
 
-$('place').src = PLACES[params.get('place')] ?? line
+const places = params.get('still') ? STILL_PLACES : PLACES
+$('place').src = places[params.get('place')] ?? places.line
 $('brand').src = brand
 $('eyebrow').textContent = texts.brand.eyebrow
 $('line').textContent = params.get('line') || texts.title.tagline

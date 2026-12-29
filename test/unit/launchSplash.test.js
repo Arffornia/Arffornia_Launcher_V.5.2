@@ -46,7 +46,7 @@ vi.mock('electron', async () => {
   }
 })
 vi.mock('../../src/main/gameLoadingLook', () => ({
-  readGameLoadingLook: (gameDir) => ({ lang: 'fr', place: 'mill', line: gameDir })
+  readGameLoadingLook: (gameDir) => ({ lang: 'fr', still: true, place: 'mill', line: gameDir })
 }))
 vi.mock('@electron-toolkit/utils', () => ({ is: { dev: false } }))
 vi.mock('../../src/main/index.js', () => ({ logger: { info: vi.fn() } }))
@@ -112,7 +112,12 @@ describe('launch splash', () => {
     const { win } = openWatchedSplash()
 
     // Assert
-    expect(win.loaded.query).toEqual({ lang: 'fr', place: 'mill', line: '/game' })
+    expect(win.loaded.query).toEqual({
+      lang: 'fr',
+      still: '1',
+      place: 'mill',
+      line: '/game'
+    })
   })
 
   it('shows the window once the page is ready', () => {

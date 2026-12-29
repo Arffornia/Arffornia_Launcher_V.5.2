@@ -9,7 +9,7 @@ sees one loading screen. Which place, language and line of the day it shows: `sr
 xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew :earlywindow:launcherPictures
 ```
 
-then here, for each of `line`, `beehive`, `mill` and `cave`:
+then here, for each of `line`, `beehive`, `mill` and `cave`, and for their `-still` pictures (panorama speed 0):
 
 ```bash
 magick <mods>/earlywindow/build/launcher/line.png -alpha off -quality 88 src/renderer/splash/media/line.webp
