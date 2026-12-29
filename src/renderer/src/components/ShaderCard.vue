@@ -23,7 +23,7 @@
     </div>
 
     <div class="lsc-body">
-      <h3 class="lsc-name" :title="title">{{ title }}</h3>
+      <h3 class="lsc-name">{{ title }}</h3>
       <p class="lsc-desc">{{ description }}</p>
 
       <div v-if="downloadProgress !== undefined" class="ui-meter ui-meter--sm lsc-progress">

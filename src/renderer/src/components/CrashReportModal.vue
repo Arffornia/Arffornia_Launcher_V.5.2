@@ -16,7 +16,7 @@
             <div>
               <div class="ui-eyebrow">{{ t('crash_report.eyebrow') }}</div>
               <h2 id="crash-report-title" class="ui-h3 lc-title">{{ t('crash_report.title') }}</h2>
-              <p v-if="crash.exitCode !== null" class="crash-exit">
+              <p v-if="crash.exitCode !== null" class="crash-exit" data-copy>
                 {{ t('crash_report.exit_code', { code: crash.exitCode }) }}
               </p>
             </div>

@@ -94,6 +94,10 @@ label.lp-row__txt {
   font-size: 12px;
   color: var(--ui-dim);
 }
+.lp-select,
+.lp-select::picker(select) {
+  appearance: base-select;
+}
 .lp-select {
   min-width: 190px;
   height: 36px;
@@ -112,16 +116,63 @@ label.lp-row__txt {
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   transition: box-shadow 0.2s;
 }
-.lp-select:hover {
-  box-shadow: inset 0 0 0 1px var(--ui-accent);
+.lp-select:hover,
+.lp-select:open {
+  box-shadow: inset 0 0 0 1px var(--ui-orange);
 }
 .lp-select:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--arf-focus);
 }
-.lp-select option {
+[data-input='pointer'] .lp-select:focus-visible:not(:open, :hover) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 45%, transparent);
+}
+.lp-select::picker-icon {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--ui-accent);
+  clip-path: polygon(14% 28%, 50% 62%, 86% 28%, 98% 40%, 50% 86%, 2% 40%);
+  transition: rotate 0.18s ease;
+}
+.lp-select:open::picker-icon {
+  rotate: 180deg;
+}
+.lp-select::picker(select) {
+  margin-block: 6px;
+  padding: 5px;
+  max-height: min(320px, 60vh);
+  border: 1px solid color-mix(in srgb, var(--ui-orange) 60%, transparent);
+  border-radius: 8px;
   background: var(--ui-s1);
   color: var(--ui-text);
+  box-shadow: 0 14px 30px var(--lf-drop-deep);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-b2) transparent;
+}
+.lp-select option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+.lp-select option:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ui-orange) 18%, transparent);
+}
+.lp-select option:checked {
+  color: var(--ui-accent);
+}
+.lp-select option:disabled {
+  color: var(--ui-dim);
+  cursor: default;
+  background: none;
+}
+.lp-select option::checkmark {
+  color: var(--ui-accent);
 }
 .lf .ui-chip:focus-visible {
   outline: none;

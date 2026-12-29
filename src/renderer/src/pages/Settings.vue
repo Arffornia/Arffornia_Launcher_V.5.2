@@ -381,7 +381,7 @@
         <div class="ls-about">
           <img class="ls-about__logo" :src="logo" alt="" />
           <div class="ls-about__txt">
-            <b id="launcherVersion">{{
+            <b id="launcherVersion" data-copy>{{
               t('settings.about.version', { version: launcherVersion })
             }}</b>
             <small>{{ t('settings.about.tagline') }}</small>
