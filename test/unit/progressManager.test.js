@@ -22,8 +22,6 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const lastValue = () => sent.at(-1).payload.value
-
 describe('progressManager', () => {
   it('reports zero progress right after a reset', () => {
     expect(progressManager.getGlobalProgress()).toBe(0)
@@ -57,14 +55,23 @@ describe('progressManager', () => {
     expect(progressManager.getGlobalProgress()).toBe(0)
   })
 
-  it('sends the step name and the count to the renderer, never the file name', () => {
-    progressManager.setCurrentFile({ name: 'jei.jar', kind: 'mods', index: 3, total: 10 })
+  it('sends the count and the name players know to the renderer, never the file name', () => {
+    progressManager.setCurrentFile({
+      name: 'jei.jar',
+      displayName: 'Just Enough Items',
+      kind: 'mods',
+      index: 3,
+      total: 10
+    })
 
     progressManager.updateStep(StepName.UPDATING_MODS, 0.3)
 
     expect(sent.at(-1)).toMatchObject({
       channel: 'globalProgress',
-      payload: { stepName: StepName.UPDATING_MODS, count: { kind: 'mods', index: 3, total: 10 } }
+      payload: {
+        stepName: StepName.UPDATING_MODS,
+        count: { kind: 'mods', index: 3, total: 10, name: 'Just Enough Items' }
+      }
     })
     expect(JSON.stringify(sent)).not.toContain('jei.jar')
   })
@@ -72,15 +79,9 @@ describe('progressManager', () => {
 
 describe('progress event mapping', () => {
   it('maps Nexus_Mods progress to the mod update step', () => {
-    handleNexusModsCallback.onProgress(5, 10, 'a.jar', { kind: 'mods', index: 5, total: 8 })
+    handleNexusModsCallback.onProgress(0.5, 'a.jar', { kind: 'mods', index: 5, total: 8 })
 
     expect(sent.at(-1).payload.stepName).toBe(StepName.UPDATING_MODS)
-  })
-
-  it('treats a zero-mod update as no progress instead of dividing by zero', () => {
-    handleNexusModsCallback.onProgress(0, 0, '', { kind: 'mods', index: 0, total: 0 })
-
-    expect(Number.isFinite(lastValue())).toBe(true)
   })
 
   it('maps Java extraction to the install step', () => {

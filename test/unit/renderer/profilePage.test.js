@@ -118,4 +118,38 @@ describe('Profile page', () => {
     expect(page.find('[data-profile-state="signed_out"]').text()).toContain('Log in')
     expect(api.overview).not.toHaveBeenCalled()
   })
+
+  it('shows the last known profile at once on the next visit, then refreshes it', async () => {
+    api.overview.mockResolvedValueOnce(profileOverview)
+    await render()
+    let answer
+    api.overview.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+
+    const page = await render()
+    expect(page.attributes('data-profile-state')).toBe('ready')
+    answer({ ...profileOverview, progress_points: 999 })
+    await flushPromises()
+
+    expect(page.find('[data-profile-facts]').text()).toContain('999')
+  })
+
+  it('drops the last known profile when the player no longer exists', async () => {
+    api.overview.mockResolvedValueOnce(profileOverview)
+    await render()
+    api.overview.mockRejectedValueOnce(new NotFoundError('gone'))
+
+    const page = await render()
+
+    expect(page.find('[data-profile-error="not_found"]').exists()).toBe(true)
+    expect(page.find('[data-profile-facts]').exists()).toBe(false)
+  })
+
+  it('never fades an element that holds a glass panel', async () => {
+    api.overview.mockResolvedValue(profileOverview)
+
+    const page = await render()
+
+    // A parent with a moving opacity switches the backdrop blur of its panels off.
+    expect(page.findAll('[data-open] .ui-panel')).toHaveLength(0)
+  })
 })

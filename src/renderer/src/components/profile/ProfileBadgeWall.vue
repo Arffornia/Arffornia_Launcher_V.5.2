@@ -1,17 +1,16 @@
 <template>
   <section
     id="badges"
-    class="ui-panel profile-card profile-badges"
+    class="ui-panel profile-card profile-badges lpf-in"
     aria-labelledby="profile-badges-title"
     data-badge-wall
-    data-open
   >
     <header class="profile-card__h">
       <h2 id="profile-badges-title" class="ui-h3">{{ t('profile.badges.title') }}</h2>
       <a
         class="ui-eyebrow profile-more"
         :href="catalogueUrl"
-        :title="t('profile.leaves')"
+        :data-tip="t('profile.leaves')"
         @click.prevent="openCatalogue"
         >{{ t('profile.badges.all_badges') }} {{ ARROW }}</a
       >
@@ -57,7 +56,7 @@
         </div>
         <label class="profile-badges__sort">
           <span>{{ t('profile.badges.sort') }}</span>
-          <select v-model="sort" class="ui-input" data-badge-sort>
+          <select v-model="sort" class="lp-select" data-badge-sort>
             <option v-for="mode in SORTS" :key="mode" :value="mode">
               {{ t(`profile.badges.sort_${mode}`) }}
             </option>

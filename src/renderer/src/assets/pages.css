@@ -94,38 +94,105 @@ label.lp-row__txt {
   font-size: 12px;
   color: var(--ui-dim);
 }
+.lp-select,
+.lp-select::picker(select) {
+  appearance: base-select;
+}
 .lp-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   min-width: 190px;
   height: 36px;
-  padding: 0 34px 0 12px;
+  padding: 0 12px;
   border: 0;
+  border-radius: 8px;
   color: var(--ui-text);
   font: 600 14px var(--ui-body);
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23ff9a3c' stroke-width='2'/%3E%3C/svg%3E")
-      right 10px center / 14px no-repeat,
-    var(--glass2);
-  box-shadow: inset 0 0 0 1px var(--ui-b2);
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  outline: none;
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 45%, transparent);
   transition: box-shadow 0.2s;
 }
-.lp-select:hover {
-  box-shadow: inset 0 0 0 1px var(--ui-accent);
+.lp-select:hover,
+.lp-select:open {
+  box-shadow: inset 0 0 0 1px var(--ui-orange);
 }
 .lp-select:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--arf-focus);
 }
-.lp-select option {
+[data-input='pointer'] .lp-select:focus-visible:not(:open, :hover) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 45%, transparent);
+}
+.lp-select::picker-icon {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--ui-accent);
+  clip-path: polygon(14% 28%, 50% 62%, 86% 28%, 98% 40%, 50% 86%, 2% 40%);
+  transition: rotate 0.18s ease;
+}
+.lp-select:open::picker-icon {
+  rotate: 180deg;
+}
+.lp-select::picker(select) {
+  margin-block: 6px;
+  padding: 5px;
+  max-height: min(320px, 60vh);
+  border: 1px solid color-mix(in srgb, var(--ui-orange) 60%, transparent);
+  border-radius: 8px;
   background: var(--ui-s1);
   color: var(--ui-text);
+  box-shadow: 0 14px 30px var(--lf-drop-deep);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-b2) transparent;
+}
+.lp-select option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 5px;
+  outline: none;
+  cursor: pointer;
+}
+.lp-select option:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ui-orange) 18%, transparent);
+}
+.lp-select option:checked {
+  color: var(--ui-accent);
+}
+.lp-select option:disabled {
+  color: var(--ui-dim);
+  cursor: default;
+  background: none;
+}
+.lp-select option::checkmark {
+  color: var(--ui-accent);
 }
 .lf .ui-chip:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--arf-focus);
+}
+/* The stripes and the gradient belong to the whole bar: as it grows it uncovers them, they never slide. */
+.lf .ui-bar {
+  container-type: inline-size;
+}
+.lf .ui-bar > i {
+  background:
+    linear-gradient(
+        -45deg,
+        rgba(60, 20, 0, 0.16) 25%,
+        transparent 25% 50%,
+        rgba(60, 20, 0, 0.16) 50% 75%,
+        transparent 75%
+      )
+      0 0 / 14px 14px,
+    linear-gradient(90deg, var(--ui-gold), var(--ui-orange)) 0 0 / 100cqw 100% no-repeat;
 }
 .lf .ui-switch:disabled {
   cursor: not-allowed;
@@ -149,6 +216,57 @@ label.lp-row__txt {
 .lf .ui-btn--ghost:hover {
   background: color-mix(in srgb, var(--ui-orange) 16%, var(--glass2));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 55%, transparent);
+}
+
+.lp-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-size output {
+  min-width: 52px;
+  text-align: center;
+  font: 600 14px var(--ui-display);
+  font-variant-numeric: tabular-nums;
+}
+.lp-size button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ui-text);
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 1px var(--ui-b2);
+  cursor: pointer;
+}
+.lp-size button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--ui-orange);
+}
+.lp-size button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lp-key {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px 2px;
+  border: 1px solid var(--ui-b2);
+  border-radius: 4px;
+  font: 600 11px/1.3 var(--ui-display);
+  text-align: center;
+  color: var(--ui-muted);
+  background: var(--ui-s3);
+}
+.lp-row__txt small .lp-key + .lp-key {
+  margin-left: 3px;
+}
+.lp-keys {
+  display: inline-block;
+  margin: 5px 10px 0 0;
+  white-space: nowrap;
 }
 
 /* cards enter one after another, like the mockup's settings grid */
@@ -406,6 +524,10 @@ label.lp-row__txt {
 .lpf-skin:active {
   cursor: grabbing;
 }
+.lf .profile-dot--on {
+  background: var(--ui-ok);
+  box-shadow: none;
+}
 .lpf-skin--css {
   margin-bottom: 18px;
 }
@@ -434,27 +556,50 @@ label.lp-row__txt {
 .lpf-privacy > * + * {
   border-top: 0;
 }
-.lpf-skel,
-.lpf-skel-lines i {
-  background:
-    linear-gradient(
-        100deg,
-        transparent 30%,
-        color-mix(in srgb, var(--ui-text) 6%, transparent) 50%,
-        transparent 70%
-      )
-      0 0 / 300% 100%,
-    var(--ui-s1);
-  animation: lpf-shimmer 1.4s linear infinite;
+/* The panels are on the page from the start, in their final look, and only what they hold fades in.
+   Fading a parent instead switches the blur of the glass off until the fade ends: the panels then
+   showed up in steps, clear first and blurred last. */
+.lpf-in.ui-panel > *,
+.lpf-in > .ui-panel > *,
+.profile-tabs.lpf-in > *,
+.profile-banner .lpf-in {
+  animation: lpf-in 0.2s ease-out backwards;
+}
+@keyframes lpf-in {
+  from {
+    opacity: 0;
+  }
 }
 .lpf-skel {
+  position: relative;
   height: 128px;
+}
+.lpf-skel::after,
+.lpf-skel-lines i {
+  background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--ui-text) 7%, transparent) 50%,
+      transparent 70%
+    )
+    0 0 / 300% 100%;
+  animation: lpf-shimmer 1.4s linear infinite;
+}
+.lpf-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.lpf-skel-lines i {
+  background-color: color-mix(in srgb, var(--ui-text) 5%, transparent);
+}
+.lpf-skel--tabs {
+  width: min(480px, 100%);
+  height: 48px;
+  margin: 24px 0 20px;
 }
 .lpf-skel--tall {
   height: 360px;
-}
-.lpf-skel-row {
-  margin-top: 24px;
 }
 .lpf-skel-lines {
   display: grid;
@@ -471,16 +616,6 @@ label.lp-row__txt {
 @keyframes lpf-shimmer {
   to {
     background-position: -300% 0;
-  }
-}
-.lf.is-still .lpf-skel,
-.lf.is-still .lpf-skel-lines i {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lpf-skel,
-  .lpf-skel-lines i {
-    animation: none;
   }
 }
 
@@ -678,7 +813,12 @@ label.lp-row__txt {
   margin-bottom: 7px;
   font-size: 13px;
 }
+/* Beside the percentage: a long mod name is cut before it pushes it away. */
 .lg-step {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: 600 13px var(--ui-display);
   letter-spacing: 0.06em;
 }
@@ -691,7 +831,7 @@ label.lp-row__txt {
   font-variant-numeric: tabular-nums;
 }
 .lg-bar > i {
-  transition: width 0.3s ease;
+  transition: width 0.3s linear;
 }
 .lg.is-retry .lg-bar > i {
   animation: lg-retry 1s ease-in-out infinite alternate;

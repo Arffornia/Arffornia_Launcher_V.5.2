@@ -7,7 +7,7 @@
     <BadgeMedal :badge="badge" decorative />
     <div class="badge-card__body">
       <h3 class="badge-card__name">
-        <a v-if="linked" :href="badgeUrl" :title="t('profile.leaves')" @click.prevent="open">{{
+        <a v-if="linked" :href="badgeUrl" :data-tip="t('profile.leaves')" @click.prevent="open">{{
           badge.name
         }}</a>
         <template v-else>{{
@@ -26,7 +26,7 @@
         <span
           v-if="badge.band"
           :class="['badge-band', `badge-band--${badge.band}`]"
-          :title="t('profile.badges.share', { value: badge.share_label })"
+          :data-tip="t('profile.badges.share', { value: badge.share_label })"
           >{{ t(`profile.badges.bands.${badge.band}`) }} · {{ badge.share_label }}</span
         >
         <span v-if="badge.unlocked_at">{{ formatLongDate(badge.unlocked_at, locale) }}</span>

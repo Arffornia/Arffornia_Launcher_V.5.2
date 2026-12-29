@@ -88,8 +88,7 @@
       "online_hidden": "{online} players online."
     },
     "footer": {
-      "version": "Launcher {version}",
-      "disclaimer": "Not an official Minecraft service."
+      "version": "Launcher {version}"
     }
   },
   "player_card": {
@@ -161,7 +160,8 @@
   "progress": {
     "status": "{label} - {percent}%",
     "count": {
-      "mods": "Mods, {index} of {total}",
+      "mods": "Mod {index} of {total}",
+      "mod_named": "Mod {index} of {total}: {name}",
       "files": "Pack settings, {index} of {total}"
     },
     "retrying": "{host}: network hiccup, retrying ({attempt}/{max})...",
@@ -211,6 +211,10 @@
         "light": "Light",
         "system": "System"
       },
+      "size": "Interface size",
+      "size_hint": "Follows the size of the window. To adjust it:",
+      "size_smaller": "Smaller interface",
+      "size_larger": "Larger interface",
       "animations": "Animations",
       "animations_on": "Animated backgrounds, transitions and hover effects.",
       "animations_off": "Still background: no video, slideshow or transition."
@@ -261,7 +265,7 @@
       "tagline": "The official launcher of the Arffornia server.",
       "website": "Website",
       "discord": "Discord",
-      "disclaimer": "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
+      "disclaimer": "Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft."
     },
     "environment": {
       "title": "Environment",

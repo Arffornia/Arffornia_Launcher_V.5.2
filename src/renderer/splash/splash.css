@@ -14,7 +14,6 @@
 
 :root {
   --orange: #e0703c;
-  --teal: #2fd1c1;
   --ink: #e9f0f3;
   --muted: #8fa3ae;
   --ui: 1;
@@ -186,7 +185,7 @@ body::after {
   font-size: 13px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--teal);
+  color: #ffb36b;
 }
 .pct {
   font-weight: 700;

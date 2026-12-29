@@ -2,7 +2,7 @@
   <aside
     v-if="caption"
     class="cap"
-    :class="{ 'is-swapping': swapping, 'is-open': expanded }"
+    :class="{ 'is-away': !visible, 'is-open': expanded }"
     :aria-label="t('scene_caption.label')"
     @mouseenter="setHovered(true)"
     @mouseleave="setHovered(false)"
@@ -16,7 +16,7 @@
       :name="caption.owner.name"
       :px="expanded ? 4 : 3"
     />
-    <img v-else class="cap__head cap__mark" src="@res/img/icon/server/server.png" alt="" />
+    <PxIcon v-else class="cap__head cap__mark" :name="scene.icon" />
     <div class="cap__body">
       <b class="cap__title">{{ title }}</b>
       <span v-if="expanded && byline" class="cap__by">{{ byline }}</span>
@@ -41,6 +41,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import McPlayer from './McPlayer.vue'
+import PxIcon from './PxIcon.vue'
 import { useShellStore } from '../stores/shellStore'
 import { SCENES } from '../js/scenes'
 import { useSceneCaption } from '../js/sceneCaption'
@@ -49,7 +50,7 @@ import { localized } from '../i18n/localized'
 
 const { t, locale } = useI18n()
 const shell = useShellStore()
-const { shown, swapping, open, pinned, setHovered, setFocused, togglePinned } = useSceneCaption(
+const { shown, visible, open, pinned, setHovered, setFocused, togglePinned } = useSceneCaption(
   () => shell.sceneIndex,
   { instant: () => !shell.animations || reducedMotion() }
 )

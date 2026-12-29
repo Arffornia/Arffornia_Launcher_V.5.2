@@ -70,7 +70,7 @@ class ProgressManager {
     this.retry = null
 
     const current = this.getGlobalProgress()
-    const currentPercent = Math.floor(current * 100)
+    const currentPercent = Math.floor(current * 200) / 2
 
     if (
       hadRetry ||
@@ -107,7 +107,10 @@ class ProgressManager {
     this.emit()
   }
 
-  /** @param {{ name: string, kind: 'mods' | 'files', index: number, total: number }} file */
+  /**
+   * @param {{ name: string, displayName?: string | null, kind: 'mods' | 'files', index: number, total: number }} file
+   *   displayName: what players call the mod; the file name never leaves the log
+   */
   setCurrentFile(file) {
     this.currentFile = file
   }
@@ -137,11 +140,11 @@ export const progressManager = new ProgressManager(stepsConfig, (value, stepName
     mainWindow.webContents.send('globalProgress', {
       value,
       stepName,
-      // The file name stays in the log: it means nothing to a player.
       count: extra.file && {
         kind: extra.file.kind,
         index: extra.file.index,
-        total: extra.file.total
+        total: extra.file.total,
+        name: extra.file.displayName ?? null
       },
       retry: extra.retry
     })
@@ -212,10 +215,10 @@ export const handleNexusModsCallback = {
     progressManager.updateStep(stepName, progress)
   },
 
-  onProgress(downloaded, total, name, { kind, index, total: totalOfKind }) {
-    progressManager.setCurrentFile({ name, kind, index, total: totalOfKind })
-    const percent = total === 0 ? 0 : downloaded / total
-    progressManager.updateStep(StepName.UPDATING_MODS, percent)
+  /** @param {number} share of the pack already on the disk, by size, from 0 to 1 */
+  onProgress(share, name, { displayName, kind, index, total }) {
+    progressManager.setCurrentFile({ name, displayName, kind, index, total })
+    progressManager.updateStep(StepName.UPDATING_MODS, share)
   }
 }
 

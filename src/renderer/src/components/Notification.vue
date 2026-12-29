@@ -12,7 +12,7 @@
         <p class="arf-toast__eyebrow">
           {{ t(`notification.type.${typeKey}`) }}<span class="lt-time">{{ timeLabel }}</span>
         </p>
-        <p class="arf-toast__message title">{{ t(props.messageKey, messageParams) }}</p>
+        <p class="arf-toast__message title" data-copy>{{ t(props.messageKey, messageParams) }}</p>
         <button
           v-if="props.action"
           class="ui-btn ui-btn--primary ui-btn--sm action-btn"

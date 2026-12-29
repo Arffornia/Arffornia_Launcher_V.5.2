@@ -88,8 +88,7 @@
       "online_hidden": "{online} joueurs en ligne."
     },
     "footer": {
-      "version": "Launcher {version}",
-      "disclaimer": "Pas un service officiel Minecraft."
+      "version": "Launcher {version}"
     }
   },
   "player_card": {
@@ -161,7 +160,8 @@
   "progress": {
     "status": "{label} - {percent} %",
     "count": {
-      "mods": "Mods, {index} sur {total}",
+      "mods": "Mod {index} sur {total}",
+      "mod_named": "Mod {index} sur {total} : {name}",
       "files": "Réglages du pack, {index} sur {total}"
     },
     "retrying": "{host} : souci réseau, nouvel essai ({attempt}/{max})...",
@@ -211,6 +211,10 @@
         "light": "Clair",
         "system": "Système"
       },
+      "size": "Taille de l’interface",
+      "size_hint": "Suit la taille de la fenêtre. Pour l’ajuster :",
+      "size_smaller": "Interface plus petite",
+      "size_larger": "Interface plus grande",
       "animations": "Animations",
       "animations_on": "Fonds animés, transitions et effets au survol.",
       "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."
@@ -261,7 +265,7 @@
       "tagline": "Le launcher officiel du serveur Arffornia.",
       "website": "Site web",
       "discord": "Discord",
-      "disclaimer": "PRODUIT MINECRAFT NON OFFICIEL. NON APPROUVÉ PAR MOJANG OU MICROSOFT ET SANS LIEN AVEC EUX."
+      "disclaimer": "Produit Minecraft non officiel. Non approuvé par Mojang ou Microsoft et sans lien avec eux."
     },
     "environment": {
       "title": "Environnement",

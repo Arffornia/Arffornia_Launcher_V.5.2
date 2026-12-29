@@ -230,6 +230,7 @@ onMounted(() => {
 
   shell.loadPreferences()
   shell.watchGameState()
+  shell.watchInterfaceSize()
   shell.restartSlideshow()
   server.startPolling()
   stopReveals = startReveals(scroll.value)

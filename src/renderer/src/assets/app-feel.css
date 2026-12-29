@@ -1,0 +1,25 @@
+/* The launcher behaves like an application, not like a web page (js/appFeel.js). */
+body {
+  cursor: default;
+  user-select: none;
+}
+input,
+textarea,
+[data-copy] {
+  user-select: text;
+}
+[data-copy] {
+  cursor: text;
+}
+::selection {
+  color: #1a0900;
+  background: var(--ui-orange2);
+}
+img,
+a {
+  -webkit-user-drag: none;
+}
+/* The ring is for the keyboard: a control picked with the mouse must not stay outlined. */
+[data-input='pointer'] :focus-visible:not(input, textarea) {
+  outline: none;
+}

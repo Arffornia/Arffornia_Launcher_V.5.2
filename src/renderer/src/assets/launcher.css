@@ -65,16 +65,15 @@ body {
   position: absolute;
   inset: 0;
 }
+.lf-scenes {
+  isolation: isolate;
+}
 .lf-scene-layer {
   opacity: 0;
-  transition:
-    opacity 0.7s ease,
-    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transform: scale(1.04);
+  transition: opacity 1.4s ease-in-out;
 }
 .lf-scene-layer.is-on {
   opacity: 1;
-  transform: none;
 }
 .lf-scene-layer img,
 .lf-scene-layer video {
@@ -91,17 +90,6 @@ body {
 }
 .lf-scene-layer video.is-playing {
   opacity: 1;
-}
-.lf-scene-layer.is-photo img {
-  animation: lf-kb 24s ease-in-out infinite alternate;
-}
-.lf.is-paused .lf-scene-layer.is-photo img {
-  animation-play-state: paused;
-}
-@keyframes lf-kb {
-  to {
-    transform: scale(1.07) translate(-1.5%, -1%);
-  }
 }
 .lf-shade {
   position: absolute;
@@ -507,7 +495,6 @@ body {
 @keyframes lf-bg-in {
   from {
     opacity: 0;
-    transform: scale(1.05);
   }
 }
 .lf.is-opening .lf-nav__it {
@@ -612,19 +599,19 @@ body {
   filter: var(--lf-title-shadow);
 }
 
-/* Minecraft title-screen splash: the server MOTD line, pulsing. It hangs from the title's lower right
-   corner, centred under the last A, and runs down to the right. A tilted line lifts its left end by
-   half its width x sin(21deg): the top margin, a share of that width, keeps it under the letters. */
+/* Minecraft title-screen splash: the server MOTD line, pulsing. The middle of its last line stands over
+   the right half of the title's last A, and it runs down to the right: its left end is the high one,
+   clear of the small line over the title whatever the length of the text. */
 .lh-brand {
   position: relative;
   display: inline-block;
 }
 .lh-splash {
   position: absolute;
-  left: calc(100% - 22px);
-  top: calc(100% - 25px);
+  left: calc(100% - 12px);
+  bottom: calc(100% + 3px);
   width: max-content;
-  max-width: 190px;
+  max-width: 210px;
   text-align: center;
   text-wrap: balance;
   translate: -50% 0;
@@ -633,8 +620,8 @@ body {
 }
 .lh-splash__text {
   display: block;
-  margin-top: 18%;
-  rotate: 21deg;
+  rotate: 16deg;
+  transform-origin: 50% 100%;
   font: 700 16px/1.15 var(--ui-display);
   color: var(--lf-splash);
   text-shadow: var(--lf-splash-shadow);
@@ -752,6 +739,23 @@ body {
   color: var(--lf-cap-text);
   background: var(--lf-cap);
   text-wrap: pretty;
+}
+
+/* Quiet, but on the first screen: Minecraft's usage guidelines want it seen. */
+.lh-legal {
+  position: absolute;
+  right: 32px;
+  bottom: 14px;
+  max-width: 290px;
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--lf-cap-text);
+  background: var(--lf-cap);
 }
 
 /* ---------- home body ---------- */
@@ -928,13 +932,13 @@ body {
 .lh-friends li:hover {
   transform: translateX(4px);
   background: color-mix(in srgb, var(--ui-orange) 14%, var(--glass2));
-  box-shadow: inset 2px 0 0 var(--ui-orange);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-orange) 55%, transparent);
 }
 .lh-friends li:hover .ui-mc__rig {
   transform: rotateX(-20deg) rotateY(-5deg);
 }
 .lh-friends li:hover b {
-  color: var(--ui-orange2);
+  color: var(--ui-accent);
 }
 
 .lh-tabs {
@@ -977,14 +981,38 @@ body {
 .lf .lh-item {
   box-shadow: none;
 }
-.lh-item::after {
+.arf-toast--error {
+  --ring: var(--ui-danger);
+}
+.lf .arf-toast__card {
+  --ui-cut: 12px;
+}
+.lf .home-pl__plate {
+  --ui-cut: 8px;
+}
+.lf :is(.arf-toast__card, .home-pl__plate) {
+  box-shadow: none;
+  clip-path: polygon(
+    var(--ui-cut) 0,
+    calc(100% - var(--ui-cut)) 0,
+    100% var(--ui-cut),
+    100% calc(100% - var(--ui-cut)),
+    calc(100% - var(--ui-cut)) 100%,
+    var(--ui-cut) 100%,
+    0 calc(100% - var(--ui-cut)),
+    0 var(--ui-cut)
+  );
+}
+.lh-item::after,
+.arf-toast__card::after,
+.home-pl__plate::after {
   --c: var(--ui-cut);
   --i: calc(var(--c) + var(--lh-bw) * 0.4142);
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: color-mix(in srgb, var(--ui-orange) 70%, transparent);
+  background: color-mix(in srgb, var(--ring, var(--ui-orange)) 70%, transparent);
   clip-path: polygon(
     evenodd,
     var(--c) 0,
@@ -1224,7 +1252,8 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .lf *,
-  .lf *::before {
+  .lf *::before,
+  .lf *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -1237,7 +1266,7 @@ body {
   top: 0;
   left: 0;
   max-width: 280px;
-  padding: 6px 12px 6px 14px;
+  padding: 6px 12px;
   background: var(--lf-tip);
   box-shadow: var(--lf-tip-shadow);
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
@@ -1251,15 +1280,6 @@ body {
   transition:
     opacity 0.1s ease-out,
     translate 0.12s ease-out;
-}
-.lf-tip::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 0;
-  width: 3px;
-  background: var(--ui-orange);
 }
 .lf-tip.is-top {
   translate: 0 -3px;
@@ -1297,8 +1317,7 @@ body {
   backdrop-filter: blur(8px);
   color: var(--lf-cap-text);
   transition:
-    opacity 0.25s,
-    translate 0.25s,
+    opacity 1.2s ease-in-out,
     visibility 0s;
 }
 .cap:not(.is-open) {
@@ -1306,9 +1325,12 @@ body {
   padding: 6px 10px 6px 8px;
   border-radius: 10px;
 }
-.cap.is-swapping {
+.cap.is-away {
   opacity: 0;
-  translate: 0 6px;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
 }
 /* only on the top of the home page, or over the background in fullscreen */
 .lf:not(.is-full):is(.is-scrolled, :not([data-cur='home'])) .cap {
@@ -1317,7 +1339,6 @@ body {
   pointer-events: none;
   transition:
     opacity 0.25s,
-    translate 0.25s,
     visibility 0s 0.25s;
 }
 .cap__head {
@@ -1326,7 +1347,6 @@ body {
 .cap__mark {
   width: 32px;
   height: 32px;
-  image-rendering: pixelated;
 }
 .cap:not(.is-open) .cap__mark {
   width: 24px;

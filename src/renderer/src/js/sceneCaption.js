@@ -1,57 +1,77 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 
+export const CAPTION_FIRST_MS = 4000
+export const CAPTION_DELAY_MS = 1800
 export const CAPTION_FRESH_MS = 6000
 export const CAPTION_SWAP_MS = 250
 
 /**
- * Open/collapsed state of the background caption: fully open for `freshMs` after each scene
- * change (and at start), then a small chip until the player hovers it, focuses it or pins it.
+ * State of the background caption. It leaves the scene alone at first: it comes in `firstMs` after
+ * the start and `delayMs` after a scene change, stays open for `freshMs`, then shrinks to a chip
+ * until the player hovers it, focuses it or pins it.
  * @param {() => number} sceneIndex
- * @param {{ freshMs?: number, swapMs?: number, instant?: () => boolean }} [options]
- *   instant: the swap happens at once (animations off or reduced motion).
+ * @param {{ firstMs?: number, delayMs?: number, freshMs?: number, swapMs?: number, instant?: () => boolean }} [options]
+ *   instant: a scene change swaps the text at once (animations off or reduced motion).
  */
 export function useSceneCaption(
   sceneIndex,
-  { freshMs = CAPTION_FRESH_MS, swapMs = CAPTION_SWAP_MS, instant = () => false } = {}
+  {
+    firstMs = CAPTION_FIRST_MS,
+    delayMs = CAPTION_DELAY_MS,
+    freshMs = CAPTION_FRESH_MS,
+    swapMs = CAPTION_SWAP_MS,
+    instant = () => false
+  } = {}
 ) {
   const shown = ref(sceneIndex())
-  const swapping = ref(false)
-  const fresh = ref(true)
+  const visible = ref(false)
+  const fresh = ref(false)
   const hovered = ref(false)
   const focused = ref(false)
   const pinned = ref(false)
   const open = computed(() => fresh.value || pinned.value || hovered.value || focused.value)
+  let hasEntered = false
   let swapTimer = null
+  let enterTimer = null
   let freshTimer = null
 
-  function freshen() {
+  function enter() {
+    hasEntered = true
+    visible.value = true
     fresh.value = true
     clearTimeout(freshTimer)
     freshTimer = setTimeout(() => (fresh.value = false), freshMs)
   }
 
-  function show(index) {
-    shown.value = index
-    swapping.value = false
-    freshen()
-  }
-
   watch(sceneIndex, (index) => {
+    // Someone reading it gets the next text right after the swap.
+    const isRead = pinned.value || hovered.value || focused.value
+    // The saved background is applied just after the start: it must not hurry the first caption.
+    if (!hasEntered && !isRead) {
+      shown.value = index
+      return
+    }
     clearTimeout(swapTimer)
-    if (instant()) return show(index)
-    swapping.value = true
-    swapTimer = setTimeout(() => show(index), swapMs)
+    clearTimeout(enterTimer)
+    if (instant()) {
+      shown.value = index
+      return enter()
+    }
+    visible.value = false
+    swapTimer = setTimeout(() => (shown.value = index), swapMs)
+    enterTimer = setTimeout(enter, isRead ? swapMs : delayMs)
   })
 
-  freshen()
+  enterTimer = setTimeout(enter, firstMs)
   onScopeDispose(() => {
     clearTimeout(swapTimer)
+    clearTimeout(enterTimer)
     clearTimeout(freshTimer)
   })
 
   return {
     shown,
-    swapping,
+    visible,
     open,
     pinned,
     setHovered: (on) => (hovered.value = on),

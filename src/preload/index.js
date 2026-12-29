@@ -58,6 +58,10 @@ const api = {
   isWindowMaximized: () => ipcRenderer.invoke('window-is-maximized'),
   onWindowMaximized: (callback) => subscribe('windowMaximized', callback),
 
+  getInterfaceSize: () => ipcRenderer.invoke('get-interface-size'),
+  setInterfaceSize: (percent) => ipcRenderer.invoke('set-interface-size', percent),
+  onInterfaceSize: (callback) => subscribe('interfaceSize', callback),
+
   addNotification: (callback) => subscribe('add-notification', callback),
 
   // Shader Management ContextBridge APIs
