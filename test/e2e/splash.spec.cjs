@@ -25,7 +25,7 @@ test.afterEach(async () => {
   fs.rmSync(workDir, { recursive: true, force: true })
 })
 
-async function openSplash(lang) {
+async function openSplash(query) {
   const opened = app.waitForEvent('window')
   await app.evaluate(
     ({ BrowserWindow }, { page, query }) => {
@@ -37,7 +37,7 @@ async function openSplash(lang) {
       })
       win.loadFile(page, { query })
     },
-    { page: SPLASH_PAGE, query: { lang, mc: '1.21.1', neoforge: '21.1.172' } }
+    { page: SPLASH_PAGE, query }
   )
   const splash = await opened
   const errors = []
@@ -46,40 +46,45 @@ async function openSplash(lang) {
   return { splash, errors }
 }
 
-const loopIsPlaying = (page, selector) =>
-  page.waitForFunction((css) => {
-    const video = document.querySelector(css)
-    return video?.videoWidth > 0 && video.currentTime > 0.2 && !video.paused
-  }, selector)
+const pictureOf = (page, id) =>
+  page.waitForFunction((css) => document.querySelector(css)?.naturalWidth > 0, id)
 
-for (const [lang, stage, card] of [
-  ['en', 'Starting Java & NeoForge', 'Did you know?'],
-  ['fr', 'Démarrage de Java et NeoForge', 'Le savais-tu ?']
+for (const [lang, eyebrow, stage, tagline] of [
+  [
+    'en',
+    'Modded Minecraft · Season 5',
+    'Starting Java & NeoForge',
+    'Progression that keeps every mod worth playing.'
+  ],
+  [
+    'fr',
+    'Minecraft moddé · Saison 5',
+    'Démarrage de Java et NeoForge',
+    'Une progression qui donne un rôle à chaque mod.'
+  ]
 ]) {
-  test(`splash plays the assembly line and shows the ${lang} boot stage`, async () => {
-    const { splash, errors } = await openSplash(lang)
+  test(`splash shows the game's loading screen in ${lang}`, async () => {
+    const { splash, errors } = await openSplash({ lang, place: 'mill', line: '' })
 
-    await loopIsPlaying(splash, '#scene video')
-    await loopIsPlaying(splash, '.dyk .view video')
-    await expect(splash.locator('.stage')).toHaveText(stage)
-    await expect(splash.locator('.dyk .label')).toHaveText(card)
+    await pictureOf(splash, '#place')
+    await pictureOf(splash, '#brand')
+    await expect(splash.locator('#place')).toHaveAttribute('src', /mill/)
+    await expect(splash.locator('#eyebrow')).toHaveText(eyebrow)
+    await expect(splash.locator('#stage')).toHaveText(stage)
+    await expect(splash.locator('#line')).toHaveText(tagline)
 
     await splash.screenshot({ path: test.info().outputPath(`splash.${lang}.png`) })
     expect(errors).toEqual([])
   })
 }
 
-test('splash holds still pictures when the player asks for less motion', async () => {
-  const { splash, errors } = await openSplash('en')
+test('splash writes a long line of the day smaller, as plain text', async () => {
+  const line = `<b>${'Bring snacks, the factory can wait. '.repeat(4).slice(0, 113)}</b>`
 
-  await splash.emulateMedia({ reducedMotion: 'reduce' })
-  await splash.reload()
+  const { splash, errors } = await openSplash({ lang: 'en', place: 'nowhere', line })
 
-  await splash.waitForFunction(() => document.querySelector('#scene img')?.naturalWidth > 0)
-  await expect(splash.locator('video')).toHaveCount(0)
-  await expect(splash.locator('.dyk .view img')).toHaveCount(3)
-  const card = splash.locator('.dyk .view img').first()
-  await expect(card).toHaveAttribute('style', /opacity/)
-  await expect(card).not.toHaveAttribute('style', /scale/)
+  await expect(splash.locator('#line')).toHaveText(line)
+  await expect(splash.locator('#line')).toHaveClass(/is-long/)
+  await expect(splash.locator('#place')).toHaveAttribute('src', /line/)
   expect(errors).toEqual([])
 })

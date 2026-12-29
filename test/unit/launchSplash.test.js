@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ windows: [] }))
+const m = vi.hoisted(() => ({ windows: [], scaleFactor: 1 }))
 
 vi.mock('electron', async () => {
   const { EventEmitter } = await import('events')
@@ -37,9 +37,17 @@ vi.mock('electron', async () => {
   }
   return {
     BrowserWindow: FakeWindow,
-    screen: { getPrimaryDisplay: () => ({ bounds: { x: 0, y: 0, width: 1920, height: 1080 } }) }
+    screen: {
+      getPrimaryDisplay: () => ({
+        bounds: { x: 0, y: 0, width: 1920, height: 1080 },
+        scaleFactor: m.scaleFactor
+      })
+    }
   }
 })
+vi.mock('../../src/main/gameLoadingLook', () => ({
+  readGameLoadingLook: (gameDir) => ({ lang: 'fr', still: true, place: 'mill', line: gameDir })
+}))
 vi.mock('@electron-toolkit/utils', () => ({ is: { dev: false } }))
 vi.mock('../../src/main/index.js', () => ({ logger: { info: vi.fn() } }))
 
@@ -55,9 +63,7 @@ const {
 function openWatchedSplash() {
   const launcher = new EventEmitter()
   const splash = openLaunchSplash({
-    locale: 'fr',
-    gameVersion: '1.21.1',
-    loaderVersion: '21.1.172'
+    gameDir: '/game'
   })
   splash.watch(launcher)
   return { launcher, splash, win: m.windows.at(-1) }
@@ -68,6 +74,8 @@ beforeEach(() => {
   m.windows.length = 0
 })
 afterEach(() => {
+  m.scaleFactor = 1
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -87,12 +95,48 @@ describe('launch splash', () => {
     })
   })
 
-  it('passes the launcher locale and game versions to the splash page', () => {
+  it('keeps the physical size of the game window on a scaled Windows screen', () => {
+    // Arrange
+    m.scaleFactor = 2
+    vi.stubGlobal('process', { ...process, platform: 'win32' })
+
     // Act
     const { win } = openWatchedSplash()
 
     // Assert
-    expect(win.loaded.query).toEqual({ lang: 'fr', mc: '1.21.1', neoforge: '21.1.172' })
+    expect(win.options).toMatchObject({ width: 427, height: 240, x: 747, y: 420 })
+  })
+
+  it.each([
+    ['X11', '', { width: 427, height: 240 }],
+    ['Wayland', 'wayland-0', { width: SPLASH_WIDTH, height: SPLASH_HEIGHT }]
+  ])('has the size of the game window on a scaled %s screen', (_, waylandDisplay, size) => {
+    // Arrange
+    m.scaleFactor = 2
+    vi.stubGlobal('process', {
+      ...process,
+      platform: 'linux',
+      env: { ...process.env, WAYLAND_DISPLAY: waylandDisplay }
+    })
+
+    // Act
+    const { win } = openWatchedSplash()
+
+    // Assert
+    expect(win.options).toMatchObject(size)
+  })
+
+  it("shows what the game's loading window will show", () => {
+    // Act
+    const { win } = openWatchedSplash()
+
+    // Assert
+    expect(win.loaded.query).toEqual({
+      lang: 'fr',
+      still: '1',
+      place: 'mill',
+      line: '/game'
+    })
   })
 
   it('shows the window once the page is ready', () => {
