@@ -115,12 +115,41 @@ for (const [name, size, zoomSteps] of [
       }
     })
 
+    // No room for the description over the title in a page this low.
+    await expect(window.locator('.cap__scene.is-on .cap__text')).toBeVisible({
+      visible: zoomSteps === 0
+    })
     await shot(window, `caption-${name.replaceAll(' ', '-')}`)
     expect(gaps.margin).toBeLessThan(1)
     expect(gaps.overTitle).toBeGreaterThan(20)
     expect(gaps.besideBar).toBeGreaterThan(0)
   })
 }
+
+test('comes back with its text, not as an empty box', async () => {
+  const { window } = run
+  await window.locator('.lf-top [data-bg="auto"]').click()
+  await window.locator('.lf-scroll').evaluate((el) => el.scrollTo(0, 600))
+  await expect(window.locator('.cap')).toBeHidden()
+  await window.waitForTimeout(600)
+
+  const emptyFrames = await window.evaluate(async () => {
+    const visibility = (selector) => getComputedStyle(document.querySelector(selector)).visibility
+    document.querySelector('.lf-scroll').scrollTo(0, 0)
+    let empty = 0
+    let shown = 0
+    const start = performance.now()
+    while (performance.now() - start < 1000) {
+      await new Promise(requestAnimationFrame)
+      if (visibility('.cap') !== 'visible') continue
+      shown++
+      if (visibility('.cap__scene.is-on') !== 'visible') empty++
+    }
+    return shown ? empty : -1
+  })
+
+  expect(emptyFrames).toBe(0)
+})
 
 test('takes no mouse, stays in fullscreen and leaves the other pages', async () => {
   const { window, errors } = run

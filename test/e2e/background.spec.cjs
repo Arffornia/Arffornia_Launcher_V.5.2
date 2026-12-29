@@ -87,3 +87,30 @@ test('a photo stays still and leaves one layer behind it', async () => {
     .toBe(0)
   await expect(photo).toHaveCSS('transform', 'none')
 })
+
+test('with reduced motion, a scene change never shows the bare page', async () => {
+  const { window } = run
+  await window.emulateMedia({ reducedMotion: 'reduce' })
+  await window.reload()
+  await window.waitForTimeout(1000)
+
+  const covered = await window.evaluate(async () => {
+    const seen = []
+    const start = performance.now()
+    document.querySelector('.lf-top [data-bg="next"]').click()
+    while (performance.now() - start < 1500) {
+      await new Promise(requestAnimationFrame)
+      const layers = [...document.querySelectorAll('.lf-scene-layer')]
+      seen.push(
+        layers.some(
+          (el) => getComputedStyle(el).opacity === '1' && el.querySelector('img').complete
+        )
+      )
+    }
+    return seen
+  })
+
+  expect(covered).not.toContain(false)
+  await expect(window.locator('.lf-scene-layer')).toHaveCount(1)
+  await expect(window.locator('.lf-scene-layer')).toHaveAttribute('data-layer', 'beehive')
+})

@@ -28,7 +28,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useShellStore } from '../stores/shellStore'
 import { SCENES, sceneMedia } from '../js/scenes'
 import { reducedMotion } from '../js/reveal'
@@ -64,6 +64,7 @@ function show(instant) {
   })
   const old = layers.value.slice()
   layers.value.push(layer)
+  if (reduced && old.length) return cutTo(layer)
   if (!instant) {
     requestAnimationFrame(() => requestAnimationFrame(() => (layer.on = true)))
     later(() => (layer.settled = true), 1500)
@@ -72,6 +73,17 @@ function show(instant) {
     o.on = false
     later(() => (layers.value = layers.value.filter((l) => l !== o)), 800)
   })
+}
+
+/** Without a fade, the old picture stays under the new one until that one can be drawn. */
+async function cutTo(layer) {
+  layer.on = true
+  layer.settled = true
+  await nextTick()
+  const image = root.value?.querySelector('.lf-scene-layer:last-child img')
+  // A picture that cannot be read must not keep the old one there.
+  await image?.decode().catch(() => {})
+  if (layers.value.at(-1) === layer) layers.value = [layer]
 }
 
 function onLayerSettled(event, layer) {
