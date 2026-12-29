@@ -65,15 +65,16 @@ body {
   position: absolute;
   inset: 0;
 }
-.lf-scenes {
-  isolation: isolate;
-}
 .lf-scene-layer {
   opacity: 0;
-  transition: opacity 1.4s ease-in-out;
+  transition:
+    opacity 0.7s ease,
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: scale(1.04);
 }
 .lf-scene-layer.is-on {
   opacity: 1;
+  transform: none;
 }
 .lf-scene-layer img,
 .lf-scene-layer video {
@@ -518,7 +519,7 @@ body {
     transform: translateX(-16px);
   }
 }
-.lf.is-opening .lf-top {
+.lf.is-opening :is(.lf-top, .cap) {
   animation: lf-top-in 0.3s ease-out 0.18s backwards;
 }
 @keyframes lf-top-in {
@@ -600,7 +601,7 @@ body {
 }
 
 /* Minecraft title-screen splash: the server MOTD line, pulsing. The middle of its last line stands over
-   the right half of the title's last A, and it runs down to the right: its left end is the high one,
+   the right edge of the title's last A, and it runs down to the right: its left end is the high one,
    clear of the small line over the title whatever the length of the text. */
 .lh-brand {
   position: relative;
@@ -608,7 +609,7 @@ body {
 }
 .lh-splash {
   position: absolute;
-  left: calc(100% - 12px);
+  left: calc(100% - 4px);
   bottom: calc(100% + 3px);
   width: max-content;
   max-width: 210px;
@@ -739,23 +740,6 @@ body {
   color: var(--lf-cap-text);
   background: var(--lf-cap);
   text-wrap: pretty;
-}
-
-/* Quiet, but on the first screen: Minecraft's usage guidelines want it seen. */
-.lh-legal {
-  position: absolute;
-  right: 32px;
-  bottom: 14px;
-  max-width: 290px;
-  margin: 0;
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-size: 11px;
-  line-height: 1.4;
-  text-align: right;
-  text-wrap: balance;
-  color: var(--lf-cap-text);
-  background: var(--lf-cap);
 }
 
 /* ---------- home body ---------- */
@@ -990,7 +974,7 @@ body {
 .lf .home-pl__plate {
   --ui-cut: 8px;
 }
-.lf :is(.arf-toast__card, .home-pl__plate) {
+.lf :is(.arf-toast__card, .home-pl__plate, .cap) {
   box-shadow: none;
   clip-path: polygon(
     var(--ui-cut) 0,
@@ -1005,6 +989,7 @@ body {
 }
 .lh-item::after,
 .arf-toast__card::after,
+.cap::after,
 .home-pl__plate::after {
   --c: var(--ui-cut);
   --i: calc(var(--c) + var(--lh-bw) * 0.4142);
@@ -1299,47 +1284,58 @@ body {
 }
 
 /* ---------- background caption (components/SceneCaption.vue): a museum plaque, top-left ---------- */
+/* Every caption lies in the same grid cell, so the plaque has the size of the longest one and never
+   changes size when the scene does. Its left edge is the one of the page (.lh-copy). It takes no mouse:
+   its upper part is over the bar that moves the window, where the page gets no hover. */
 .cap {
-  --cap-bg: var(--lf-cap);
+  --ui-cut: 12px;
   position: absolute;
   z-index: 7;
-  left: calc(var(--rail) + 20px);
+  left: calc(var(--rail) + max(0px, (100% - var(--rail) - 1248px) / 2) + 32px);
   top: 14px;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: max-content;
-  max-width: 320px;
-  padding: 12px 14px 12px 12px;
-  border-radius: 12px;
-  background: var(--cap-bg);
-  box-shadow: var(--lf-cap-shadow);
+  display: grid;
+  width: 320px;
+  padding: 12px 14px;
+  background: var(--lf-cap);
   backdrop-filter: blur(8px);
   color: var(--lf-cap-text);
-  transition:
-    opacity 1.2s ease-in-out,
-    visibility 0s;
-}
-.cap:not(.is-open) {
-  align-items: center;
-  padding: 6px 10px 6px 8px;
-  border-radius: 10px;
-}
-.cap.is-away {
-  opacity: 0;
-  visibility: hidden;
+  pointer-events: none;
   transition:
     opacity 0.25s,
-    visibility 0s 0.25s;
+    visibility 0s;
+}
+/* No room left of the scene controls: the plaque goes under the bar. */
+@media (max-width: 1040px) {
+  .cap {
+    top: 52px;
+  }
 }
 /* only on the top of the home page, or over the background in fullscreen */
 .lf:not(.is-full):is(.is-scrolled, :not([data-cur='home'])) .cap {
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
   transition:
     opacity 0.25s,
     visibility 0s 0.25s;
+}
+/* The old text leaves before the new one comes, both within the 0.7s fade of the scene. */
+.cap__scene {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s 0.2s;
+}
+.cap__scene.is-on {
+  opacity: 1;
+  visibility: inherit;
+  transition:
+    opacity 0.3s ease 0.2s,
+    visibility 0s 0.2s;
 }
 .cap__head {
   flex: none;
@@ -1347,10 +1343,6 @@ body {
 .cap__mark {
   width: 32px;
   height: 32px;
-}
-.cap:not(.is-open) .cap__mark {
-  width: 24px;
-  height: 24px;
 }
 .cap__body {
   display: flex;
@@ -1362,9 +1354,6 @@ body {
   font: 700 14px/1.2 var(--ui-display);
   letter-spacing: 0.01em;
 }
-.cap:not(.is-open) .cap__title {
-  font-size: 12px;
-}
 .cap__by {
   font: 600 11.5px/1.3 var(--ui-display);
   color: var(--lf-cap-by);
@@ -1375,22 +1364,9 @@ body {
   line-height: 1.4;
   opacity: 0.82;
 }
-.cap__pin {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-left: 2px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--lf-cap-pin);
-  color: inherit;
-  font: 700 12px/20px var(--ui-display);
-  cursor: pointer;
-}
-.cap__pin:hover {
-  background: var(--lf-cap-pin-hover);
-}
-.cap__pin:focus-visible {
-  outline: 2px solid var(--arf-color-brand-orange);
-  outline-offset: 2px;
+/* Low windows and large interface sizes: the name and its author only, clear of the title. */
+@media (max-height: 640px) {
+  .cap__text {
+    display: none;
+  }
 }

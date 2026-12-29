@@ -92,7 +92,7 @@ test('shows the server MOTD line as a splash next to the title', async () => {
   }
 })
 
-test('stands a long splash over the right half of the last letter, clear of the words around it', async () => {
+test('stands a long splash over the right edge of the last letter, clear of the words around it', async () => {
   const { app, window } = await launchApp(workDir)
   try {
     const line = 'Un bonbon ou un sort ? Le Wither a choisi pour vous.'
@@ -122,7 +122,7 @@ test('stands a long splash over the right half of the last letter, clear of the 
       const slope = Math.tan((angle * Math.PI) / 180)
       const middle = (box.left + box.right) / 2
       return {
-        aside: middle - (last.left + last.width * 0.75),
+        aside: middle - last.right,
         // The lower edge of the tilted text, where the small line over the title ends.
         overEyebrow: words.top - (box.bottom - (middle - words.right) * slope),
         overTitle: last.top + last.height * 0.15 - box.bottom
