@@ -390,9 +390,7 @@
   },
   "scene_caption": {
     "label": "À propos de ce fond",
-    "base_of": "Base de {name}",
-    "pin": "Afficher la description",
-    "unpin": "Masquer la description"
+    "base_of": "Base de {name}"
   },
   "frame": {
     "scene": {

@@ -390,9 +390,7 @@
   },
   "scene_caption": {
     "label": "About this background",
-    "base_of": "{name}'s base",
-    "pin": "Show the description",
-    "unpin": "Hide the description"
+    "base_of": "{name}'s base"
   },
   "frame": {
     "scene": {

@@ -127,7 +127,7 @@ describe('style rules', () => {
     ])
     const launcher = fs.readFileSync(path.join(ASSETS, 'launcher.css'), 'utf8')
     expect(launcher).toMatch(
-      /\.lf :is\(\.arf-toast__card, \.home-pl__plate\) \{\s*box-shadow: none;/
+      /\.lf :is\(\.arf-toast__card, \.home-pl__plate, \.cap\) \{\s*box-shadow: none;/
     )
   })
 

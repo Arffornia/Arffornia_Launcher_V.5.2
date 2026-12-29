@@ -17,7 +17,6 @@
         </button>
         <p v-if="closedNote" class="lh-note" role="status">{{ closedNote }}</p>
       </div>
-      <p class="lh-legal">{{ t('settings.about.disclaimer') }}</p>
     </section>
 
     <div class="lh-body">

@@ -1,4 +1,4 @@
-// The background scenes: a video is already moving when it fades in, and photos never move.
+// The background scenes: the change the owner approved (fade and slight zoom out), and still photos.
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
@@ -16,40 +16,37 @@ test.afterEach(async () => {
   fs.rmSync(workDir, { recursive: true, force: true })
 })
 
-/** Records the first frame at which each scene starts to be seen, and where its video is then. */
-const recordFades = (window) =>
-  window.evaluate(() => {
-    globalThis.fades = {}
-    const look = () => {
-      for (const layer of document.querySelectorAll('.lf-scene-layer.is-on')) {
-        const video = layer.querySelector('video')
-        globalThis.fades[layer.dataset.layer] ??= {
-          at: video && video.currentTime,
-          paused: video && video.paused,
-          transform: getComputedStyle(layer).transform
-        }
-      }
-      requestAnimationFrame(look)
+test('a new scene fades in over 0.7 s while it zooms out, and its video waits for the end', async () => {
+  const { window, errors } = run
+  await window.locator('.lf-top [data-bg="auto"]').click()
+
+  const frames = await window.evaluate(async () => {
+    const seen = []
+    const start = performance.now()
+    document.querySelector('.lf-top [data-bg="next"]').click()
+    while (performance.now() - start < 2500) {
+      await new Promise(requestAnimationFrame)
+      const layer = document.querySelector('.lf-scene-layer[data-layer="beehive"]')
+      if (!layer) continue
+      const style = getComputedStyle(layer)
+      seen.push({
+        scale: new DOMMatrix(style.transform).a,
+        opacity: Number(style.opacity),
+        videoShown: Number(getComputedStyle(layer.querySelector('video')).opacity) > 0,
+        durations: style.transitionDuration
+      })
     }
-    look()
+    return seen
   })
 
-test('the next video moves before it is visible, and its layer does not zoom', async () => {
-  const { window, errors } = run
-  await window.waitForTimeout(2500)
-  await recordFades(window)
-
-  await window.locator('.lf-top [data-bg="next"]').click()
-  await expect(window.locator('.lf-scene-layer[data-layer="beehive"]')).toHaveClass(/is-on/)
-  const fades = await window.evaluate(() => globalThis.fades)
-
-  expect(fades.beehive.at).toBeGreaterThan(0)
-  expect(fades.beehive.paused).toBe(false)
-  expect(fades.beehive.transform).toBe('none')
+  expect(frames[0].durations).toBe('0.7s, 1.2s')
+  expect(frames[0].scale).toBeGreaterThan(1.03)
+  expect(frames.at(-1)).toMatchObject({ scale: 1, opacity: 1, videoShown: true })
+  expect(frames.filter((frame) => frame.videoShown && frame.scale > 1.001)).toEqual([])
   expect(errors).toEqual([])
 })
 
-test('a scene that was not loaded ahead still fades in', async () => {
+test('a scene picked twice in a row still fades in', async () => {
   const { window } = run
   await window.locator('.lf-top [data-bg="auto"]').click()
   await window.evaluate(() => {
@@ -85,5 +82,35 @@ test('a photo stays still and leaves one layer behind it', async () => {
   await expect(photo).toHaveClass(/is-on/)
   await expect(window.locator('.lf-scene-layer.is-on')).toHaveCount(1)
 
-  expect(await photo.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+  await expect
+    .poll(() => photo.evaluate((el) => el.getAnimations({ subtree: true }).length))
+    .toBe(0)
+  await expect(photo).toHaveCSS('transform', 'none')
+})
+
+test('with reduced motion, a scene change never shows the bare page', async () => {
+  const { window } = run
+  await window.emulateMedia({ reducedMotion: 'reduce' })
+  await window.reload()
+  await window.waitForTimeout(1000)
+
+  const covered = await window.evaluate(async () => {
+    const seen = []
+    const start = performance.now()
+    document.querySelector('.lf-top [data-bg="next"]').click()
+    while (performance.now() - start < 1500) {
+      await new Promise(requestAnimationFrame)
+      const layers = [...document.querySelectorAll('.lf-scene-layer')]
+      seen.push(
+        layers.some(
+          (el) => getComputedStyle(el).opacity === '1' && el.querySelector('img').complete
+        )
+      )
+    }
+    return seen
+  })
+
+  expect(covered).not.toContain(false)
+  await expect(window.locator('.lf-scene-layer')).toHaveCount(1)
+  await expect(window.locator('.lf-scene-layer')).toHaveAttribute('data-layer', 'beehive')
 })

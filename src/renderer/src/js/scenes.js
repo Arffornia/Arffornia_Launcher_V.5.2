@@ -20,8 +20,8 @@ const ARFFORNIA_RENDER = {
 
 // pos: where the scene's subject sits, so it lands right of the title.
 // icon: what the scene shows (js/sceneIcons.js), next to its caption when no player owns it.
-// caption: the plaque shown on the home page. owner { name, uuid? } is the player whose base it
-// is; leave it out when unknown, credit then names the author instead. No caption, no plaque.
+// caption: the plaque shown on the home page, one per scene. owner { name, uuid? } is the player whose
+// base it is; leave it out when unknown, credit then names the author instead.
 export const SCENES = [
   {
     id: 'line',
