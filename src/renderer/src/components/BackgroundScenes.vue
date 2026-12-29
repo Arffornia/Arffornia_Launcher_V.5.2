@@ -7,7 +7,7 @@
         class="lf-scene-layer"
         :class="{ 'is-on': layer.on }"
         :style="{ zIndex: layer.z }"
-        :data-scene="layer.scene.id"
+        :data-layer="layer.scene.id"
       >
         <img :src="layer.image" alt="" draggable="false" :style="{ objectPosition: layer.pos }" />
         <video

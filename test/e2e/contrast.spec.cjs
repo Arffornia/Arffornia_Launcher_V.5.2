@@ -42,9 +42,10 @@ for (const theme of ['light', 'dark']) {
     test.setTimeout(240_000)
     const { app, window } = await launchApp(workDir, { mockMainProcess: true })
     try {
-      // The window takes the size of the screen, and a bare xvfb-run gives 640x480.
+      // The window takes the size of the screen, and a bare xvfb-run gives 640x480. At this size the page
+      // is not zoomed: Playwright crops the picture of a zoomed Electron page.
       await app.evaluate(({ BrowserWindow }) =>
-        BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1157, height: 759 })
+        BrowserWindow.getAllWindows()[0].setBounds({ x: 0, y: 0, width: 1100, height: 720 })
       )
       await expect.poll(() => window.evaluate(() => outerWidth)).toBeGreaterThan(1000)
       await window.emulateMedia({ reducedMotion: 'reduce' })

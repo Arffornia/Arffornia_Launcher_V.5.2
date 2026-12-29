@@ -23,7 +23,7 @@ const recordFades = (window) =>
     const look = () => {
       for (const layer of document.querySelectorAll('.lf-scene-layer.is-on')) {
         const video = layer.querySelector('video')
-        globalThis.fades[layer.dataset.scene] ??= {
+        globalThis.fades[layer.dataset.layer] ??= {
           at: video && video.currentTime,
           paused: video && video.paused,
           transform: getComputedStyle(layer).transform
@@ -40,7 +40,7 @@ test('the next video moves before it is visible, and its layer does not zoom', a
   await recordFades(window)
 
   await window.locator('.lf-top [data-bg="next"]').click()
-  await expect(window.locator('.lf-scene-layer[data-scene="beehive"]')).toHaveClass(/is-on/)
+  await expect(window.locator('.lf-scene-layer[data-layer="beehive"]')).toHaveClass(/is-on/)
   const fades = await window.evaluate(() => globalThis.fades)
 
   expect(fades.beehive.at).toBeGreaterThan(0)
@@ -54,7 +54,7 @@ test('a photo stays still and leaves one layer behind it', async () => {
   await window.locator('.lf-top [data-bg="auto"]').click()
 
   for (let i = 0; i < 2; i++) await window.locator('.lf-top [data-bg="prev"]').click()
-  const photo = window.locator('.lf-scene-layer[data-scene="mill"]')
+  const photo = window.locator('.lf-scene-layer[data-layer="mill"]')
   await expect(photo).toHaveClass(/is-on/)
   await expect(window.locator('.lf-scene-layer.is-on')).toHaveCount(1)
 

@@ -938,7 +938,7 @@ body {
   transform: rotateX(-20deg) rotateY(-5deg);
 }
 .lh-friends li:hover b {
-  color: var(--ui-orange2);
+  color: var(--ui-accent);
 }
 
 .lh-tabs {
