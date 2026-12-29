@@ -218,6 +218,57 @@ label.lp-row__txt {
   transform: translateX(6px);
   transition:
     opacity 0.2s,
+.lp-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-size output {
+  min-width: 52px;
+  text-align: center;
+  font: 600 14px var(--ui-display);
+  font-variant-numeric: tabular-nums;
+}
+.lp-size button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--ui-text);
+  background: var(--glass2);
+  box-shadow: inset 0 0 0 1px var(--ui-b2);
+  cursor: pointer;
+}
+.lp-size button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px var(--ui-orange);
+}
+.lp-size button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lp-key {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 6px 2px;
+  border: 1px solid var(--ui-b2);
+  border-radius: 4px;
+  font: 600 11px/1.3 var(--ui-display);
+  text-align: center;
+  color: var(--ui-muted);
+  background: var(--ui-s3);
+}
+.lp-row__txt small .lp-key + .lp-key {
+  margin-left: 3px;
+}
+.lp-keys {
+  display: inline-block;
+  margin: 5px 10px 0 0;
+  white-space: nowrap;
+}
+
     transform 0.2s;
 }
 .ls-saved.is-on {

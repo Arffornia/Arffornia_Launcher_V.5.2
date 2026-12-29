@@ -211,6 +211,10 @@
         "light": "Light",
         "system": "System"
       },
+      "size": "Interface size",
+      "size_hint": "Follows the size of the window. To adjust it:",
+      "size_smaller": "Smaller interface",
+      "size_larger": "Larger interface",
       "animations": "Animations",
       "animations_on": "Animated backgrounds, transitions and hover effects.",
       "animations_off": "Still background: no video, slideshow or transition."

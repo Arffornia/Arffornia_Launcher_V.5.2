@@ -18,6 +18,8 @@ import { registerShaderManagerHandlers } from './ipcHandlers/shaderManagerHandle
 import { NexusLogger } from '@arffornia/nexus_logger'
 import { launcherSettings } from './launcherSettings'
 import { registerLoggerHandlers } from './ipcHandlers/logHandler'
+import { followWindowSize, registerInterfaceSizeHandlers } from './interfaceSize'
+import { handleWindowShortcuts, removeBrowserMenu } from './windowShortcuts'
 import { isAllowedNavigation } from './ipc'
 import { retryLockedRenames } from './fileLocks'
 import { appUserModelId, isBeta, updaterOptions } from '../shared/channel'
@@ -50,6 +52,8 @@ if (betaUpdater) {
 }
 const updatesEnabled = betaUpdater ? betaUpdater.enabled : true
 
+const isDevServer = is.dev && !!process.env['ELECTRON_RENDERER_URL']
+
 let mainWindow
 
 function createWindow() {
@@ -68,13 +72,17 @@ function createWindow() {
     }
   })
 
-  mainWindow.on('ready-to-show', () => {
+  const isSized = followWindowSize(mainWindow)
+  mainWindow.on('ready-to-show', async () => {
+    await isSized
     mainWindow.show()
   })
 
   // Also fires for a double-click on the drag area, OS shortcuts and snapping.
   mainWindow.on('maximize', () => mainWindow.webContents.send('windowMaximized', true))
   mainWindow.on('unmaximize', () => mainWindow.webContents.send('windowMaximized', false))
+
+  if (!isDevServer) handleWindowShortcuts(mainWindow)
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
     openExternalSafe(details.url)
@@ -89,7 +97,7 @@ function createWindow() {
     }
   })
 
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
+  if (isDevServer) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
@@ -116,7 +124,9 @@ app.whenReady().then(() => {
   registerUtilsManagerHandlers()
   registerLoggerHandlers()
   registerShaderManagerHandlers()
+  registerInterfaceSizeHandlers()
 
+  if (!isDevServer) removeBrowserMenu()
   createWindow()
   showWindowOnSecondStart(getMainWindow)
 

@@ -211,6 +211,10 @@
         "light": "Clair",
         "system": "Système"
       },
+      "size": "Taille de l’interface",
+      "size_hint": "Suit la taille de la fenêtre. Pour l’ajuster :",
+      "size_smaller": "Interface plus petite",
+      "size_larger": "Interface plus grande",
       "animations": "Animations",
       "animations_on": "Fonds animés, transitions et effets au survol.",
       "animations_off": "Fond fixe : ni vidéo, ni diaporama, ni transition."

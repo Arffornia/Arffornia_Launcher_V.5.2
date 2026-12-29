@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { SCENES } from '../js/scenes'
 import { useNotificationStore } from './notificationStore'
 import { fromFlag, toFlag } from '../../../shared/defaults'
+import { DEFAULT_INTERFACE_SIZE } from '../../../shared/interfaceSize'
 
 export const SLIDE_INTERVAL_MS = 8000
 export const THEMES = ['dark', 'light', 'system']
@@ -21,6 +22,8 @@ export const useShellStore = defineStore('shell', () => {
   /** Same, but the game will not start at the end. */
   const gameInstalling = ref(false)
   const animations = ref(true)
+  /** Percent; the main process applies it, on top of the scale it takes from the window. */
+  const interfaceSize = ref(DEFAULT_INTERFACE_SIZE)
   const sceneIndex = ref(0)
   const slideshow = ref(true)
   const fullscreen = ref(false)
@@ -106,6 +109,21 @@ export const useShellStore = defineStore('shell', () => {
     restartSlideshow()
   }
 
+  async function setInterfaceSize(size) {
+    interfaceSize.value = await window.api.setInterfaceSize(size)
+  }
+
+  let stopInterfaceSize = null
+  async function watchInterfaceSize() {
+    stopInterfaceSize?.()
+    stopInterfaceSize = window.api.onInterfaceSize((size) => (interfaceSize.value = size))
+    try {
+      interfaceSize.value = await window.api.getInterfaceSize()
+    } catch (error) {
+      window.api.logger('error', `Failed to read the interface size: ${error}`)
+    }
+  }
+
   let unsubscribe = null
   async function watchGameState() {
     unsubscribe?.()
@@ -123,6 +141,8 @@ export const useShellStore = defineStore('shell', () => {
     clearTimeout(timer)
     unsubscribe?.()
     unsubscribe = null
+    stopInterfaceSize?.()
+    stopInterfaceSize = null
   }
 
   return {
@@ -133,6 +153,9 @@ export const useShellStore = defineStore('shell', () => {
     gameStarting,
     gameInstalling,
     animations,
+    interfaceSize,
+    setInterfaceSize,
+    watchInterfaceSize,
     motionPaused,
     sceneIndex,
     slideshow,
