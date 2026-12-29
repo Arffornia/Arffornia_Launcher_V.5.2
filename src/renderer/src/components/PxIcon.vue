@@ -13,7 +13,8 @@
 <script setup>
 import { computed } from 'vue'
 import { PIXEL_ICONS } from '../js/pixelIcons'
+import { SCENE_ICONS } from '../js/sceneIcons'
 
 const props = defineProps({ name: { type: String, required: true } })
-const layers = computed(() => PIXEL_ICONS[props.name] ?? [])
+const layers = computed(() => PIXEL_ICONS[props.name] ?? SCENE_ICONS[props.name] ?? [])
 </script>

@@ -19,11 +19,13 @@ const ARFFORNIA_RENDER = {
 }
 
 // pos: where the scene's subject sits, so it lands right of the title.
+// icon: what the scene shows (js/sceneIcons.js), next to its caption when no player owns it.
 // caption: the plaque shown on the home page. owner { name, uuid? } is the player whose base it
 // is; leave it out when unknown, credit then names the author instead. No caption, no plaque.
 export const SCENES = [
   {
     id: 'line',
+    icon: 'gear',
     pos: '76% 50%',
     dark: { image: lineWebp, video: lineMp4 },
     light: { image: lineDayWebp, video: lineDayMp4 },
@@ -37,6 +39,7 @@ export const SCENES = [
   },
   {
     id: 'beehive',
+    icon: 'hive',
     pos: '64% 50%',
     dark: { image: beehiveWebp, video: beehiveMp4 },
     light: { image: beehiveDayWebp, video: beehiveDayMp4 },
@@ -50,6 +53,7 @@ export const SCENES = [
   },
   {
     id: 'kiln',
+    icon: 'ingot',
     pos: '76% 50%',
     dark: { image: kilnWebp, video: kilnMp4 },
     light: { image: kilnDayWebp, video: kilnDayMp4 },
@@ -61,8 +65,28 @@ export const SCENES = [
       }
     }
   },
-  { id: 'mill', photo: millWebp, caption: {} },
-  { id: 'workshop', photo: workshopWebp, caption: {} }
+  {
+    id: 'mill',
+    icon: 'windmill',
+    photo: millWebp,
+    caption: {
+      text: {
+        en: 'A windmill above the terraced fields, with the village just behind it.',
+        fr: 'Un moulin à vent au-dessus des champs en terrasses, avec le village juste derrière.'
+      }
+    }
+  },
+  {
+    id: 'workshop',
+    icon: 'chest',
+    photo: workshopWebp,
+    caption: {
+      text: {
+        en: 'A workshop dug into the rock: furnaces, chests and the first machines, lit by torches.',
+        fr: 'Un atelier creusé dans la roche : des fours, des coffres et les premières machines, à la lueur des torches.'
+      }
+    }
+  }
 ]
 
 /** Image and optional video of a scene for a theme ('dark' | 'light'). */

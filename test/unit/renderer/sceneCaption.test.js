@@ -1,6 +1,8 @@
 import { effectScope, nextTick, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  CAPTION_DELAY_MS,
+  CAPTION_FIRST_MS,
   CAPTION_FRESH_MS,
   CAPTION_SWAP_MS,
   useSceneCaption
@@ -31,35 +33,48 @@ afterEach(() => {
 })
 
 describe('background caption', () => {
-  it('opens at start and collapses to a chip after the fresh delay', () => {
+  it('stays away at start, so that the scene is seen first', () => {
     const caption = start()
+
+    vi.advanceTimersByTime(CAPTION_FIRST_MS - 1)
+    expect(caption.visible.value).toBe(false)
+    vi.advanceTimersByTime(1)
+
+    expect(caption.visible.value).toBe(true)
     expect(caption.open.value).toBe(true)
+  })
+
+  it('collapses to a chip after the fresh delay', () => {
+    const caption = start()
+    vi.advanceTimersByTime(CAPTION_FIRST_MS)
 
     vi.advanceTimersByTime(CAPTION_FRESH_MS)
 
     expect(caption.open.value).toBe(false)
   })
 
-  it('fades out, swaps to the new scene, then reopens it for the fresh delay', async () => {
+  it('fades out, swaps to the new scene, then comes back open after a delay', async () => {
     const caption = start()
-    vi.advanceTimersByTime(CAPTION_FRESH_MS)
+    vi.advanceTimersByTime(CAPTION_FIRST_MS + CAPTION_FRESH_MS)
 
     await changeScene(2)
-    expect(caption.swapping.value).toBe(true)
+    expect(caption.visible.value).toBe(false)
     expect(caption.shown.value).toBe(0)
     vi.advanceTimersByTime(CAPTION_SWAP_MS)
 
     expect(caption.shown.value).toBe(2)
-    expect(caption.swapping.value).toBe(false)
+    expect(caption.visible.value).toBe(false)
+    vi.advanceTimersByTime(CAPTION_DELAY_MS - CAPTION_SWAP_MS)
+    expect(caption.visible.value).toBe(true)
     expect(caption.open.value).toBe(true)
   })
 
   it('restarts the fresh delay from the latest scene change', async () => {
     const caption = start()
-    vi.advanceTimersByTime(CAPTION_FRESH_MS - 1000)
+    vi.advanceTimersByTime(CAPTION_FIRST_MS + CAPTION_FRESH_MS - 1000)
 
     await changeScene(1)
-    vi.advanceTimersByTime(CAPTION_SWAP_MS + 2000)
+    vi.advanceTimersByTime(CAPTION_DELAY_MS + 2000)
 
     expect(caption.open.value).toBe(true)
   })
@@ -75,7 +90,7 @@ describe('background caption', () => {
 
   it('stays open while hovered or focused once the fresh delay is over', () => {
     const caption = start()
-    vi.advanceTimersByTime(CAPTION_FRESH_MS)
+    vi.advanceTimersByTime(CAPTION_FIRST_MS + CAPTION_FRESH_MS)
 
     caption.setHovered(true)
     expect(caption.open.value).toBe(true)
@@ -92,7 +107,9 @@ describe('background caption', () => {
     caption.togglePinned()
 
     await changeScene(1)
-    vi.advanceTimersByTime(CAPTION_SWAP_MS + CAPTION_FRESH_MS * 2)
+    vi.advanceTimersByTime(CAPTION_SWAP_MS)
+    expect(caption.visible.value).toBe(true)
+    vi.advanceTimersByTime(CAPTION_FRESH_MS * 2)
 
     expect(caption.open.value).toBe(true)
   })

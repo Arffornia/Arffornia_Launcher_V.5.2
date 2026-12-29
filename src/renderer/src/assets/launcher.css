@@ -65,12 +65,12 @@ body {
   position: absolute;
   inset: 0;
 }
+.lf-scenes {
+  isolation: isolate;
+}
 .lf-scene-layer {
   opacity: 0;
-  transition:
-    opacity 0.7s ease,
-    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transform: scale(1.04);
+  transition: opacity 1.4s ease-in-out;
 }
 .lf-scene-layer.is-on {
   opacity: 1;
@@ -91,17 +91,6 @@ body {
 }
 .lf-scene-layer video.is-playing {
   opacity: 1;
-}
-.lf-scene-layer.is-photo img {
-  animation: lf-kb 24s ease-in-out infinite alternate;
-}
-.lf.is-paused .lf-scene-layer.is-photo img {
-  animation-play-state: paused;
-}
-@keyframes lf-kb {
-  to {
-    transform: scale(1.07) translate(-1.5%, -1%);
-  }
 }
 .lf-shade {
   position: absolute;
@@ -507,7 +496,6 @@ body {
 @keyframes lf-bg-in {
   from {
     opacity: 0;
-    transform: scale(1.05);
   }
 }
 .lf.is-opening .lf-nav__it {
@@ -1315,7 +1303,6 @@ body {
   color: var(--lf-cap-text);
   transition:
     opacity 0.25s,
-    translate 0.25s,
     visibility 0s;
 }
 .cap:not(.is-open) {
@@ -1323,9 +1310,12 @@ body {
   padding: 6px 10px 6px 8px;
   border-radius: 10px;
 }
-.cap.is-swapping {
+.cap.is-away {
   opacity: 0;
-  translate: 0 6px;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
 }
 /* only on the top of the home page, or over the background in fullscreen */
 .lf:not(.is-full):is(.is-scrolled, :not([data-cur='home'])) .cap {
@@ -1333,8 +1323,7 @@ body {
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 0.25s,
-    translate 0.25s,
+    opacity 1.2s ease-in-out,
     visibility 0s 0.25s;
 }
 .cap__head {
@@ -1343,7 +1332,6 @@ body {
 .cap__mark {
   width: 32px;
   height: 32px;
-  image-rendering: pixelated;
 }
 .cap:not(.is-open) .cap__mark {
   width: 24px;
