@@ -285,11 +285,15 @@ function flyTo(key) {
   handle.value?.focus(key)
 }
 
-// Escape closes the drawer, then the milestone panel, and only then goes back (MainLayout).
+// Escape closes the drawer, the mods menu (the viewer does it), the goal panel, then removes the filter, and
+// only then goes back (MainLayout).
 function onKeydown(event) {
   if (event.key !== 'Escape' || event.target.closest?.('.arf-pg__palette')) return
   if (drawerOpen.value) drawerOpen.value = false
+  else if (host.value?.querySelector('.arf-pg__menu:not([hidden])')) return
   else if (host.value?.querySelector('.arf-pg__panel:not([hidden])')) handle.value?.select(null)
+  else if (host.value?.querySelector('.arf-pg__filter:not([hidden])'))
+    handle.value?.showGraphs(null)
   else return
   event.preventDefault()
 }

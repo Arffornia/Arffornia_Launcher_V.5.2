@@ -78,6 +78,30 @@ test('names each mod beside the tree, and Escape removes a filter without leavin
 
     await expect(filter).toBeHidden()
     await expect(window).toHaveURL(/#\/stages$/)
+
+    await window.keyboard.press('Escape')
+
+    await expect(window).not.toHaveURL(/#\/stages$/)
+  } finally {
+    await app.close()
+  }
+})
+
+test('the next-up drawer leaves the button that removes the filter free', async () => {
+  const { app, window } = await launchApp(workDir, { mockMainProcess: true })
+  try {
+    await window.locator('nav a[href="#/stages"]').click()
+    await window.locator('.lst-sum--note').getByRole('button', { name: 'Sign in' }).click()
+    await window.locator('.arf-pg__mods').click()
+    await window.locator('.arf-pg__menu .arf-pg__chip').first().click()
+    await window.keyboard.press('Escape')
+    await window.getByRole('button', { name: /^Next up/ }).click()
+    await expect(window.locator('.lst-drawer')).toHaveClass(/is-open/)
+    await shot(window, 'stages-filter-drawer')
+
+    await window.locator('.arf-pg__filter-clear').click()
+
+    await expect(window.locator('.arf-pg__filter')).toBeHidden()
   } finally {
     await app.close()
   }

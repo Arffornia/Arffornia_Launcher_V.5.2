@@ -6,10 +6,6 @@ change the website package, then sync.
 
 Source commit: dc495d85948f5d2a74884600c7c7d12b8880c219
 
-The light palette of `style.css`, and the rules that use its `--pg-orange-ink`, `--pg-teal-ink` and `--pg-locked-*`
-names, are already those of the warm paper theme, taken ahead of the next full sync. So are the words
-"goal", "stage" and "Space Elevator" ("objectif", "étape" and "ascenseur spatial" in French) in `i18n.ts`.
-
 ```bash
 tools/sync-progression-graph.sh ../Arffornia_Website
 ```
