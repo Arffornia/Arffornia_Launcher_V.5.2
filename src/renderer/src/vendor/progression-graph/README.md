@@ -4,7 +4,7 @@ A copy of `packages/progression-graph/src` from Arffornia/Arffornia_Website: the
 progression graph, also used by the website and the in-game screen. Do not edit these files here:
 change the website package, then sync.
 
-Source commit: dc495d85948f5d2a74884600c7c7d12b8880c219
+Source commit: 1ee5931a591200fe85ff46f18c535d43bc337c67
 
 ```bash
 tools/sync-progression-graph.sh ../Arffornia_Website

@@ -166,7 +166,7 @@ import {
   nextMilestones,
   stageProgress
 } from '../js/progression'
-import { frameView } from '../js/stagesView'
+import { openingZoom } from '../js/stagesView'
 import { mountProgressionGraph, humanItem } from '../vendor/progression-graph/index.ts'
 import stagesIcon from '@res/img/icon/stages/stages-tree.svg'
 
@@ -183,7 +183,6 @@ const mode = ref(null)
 const data = shallowRef(null)
 const drawerOpen = ref(false)
 const handle = shallowRef(null)
-let unframe = () => {}
 
 const icon = (item) => data.value?.icon(item) ?? null
 const itemName = (item) => humanItem(item)
@@ -250,7 +249,6 @@ async function load() {
 function mount() {
   const d = data.value
   if (!d || !host.value) return
-  unframe()
   handle.value?.destroy()
   handle.value = mountProgressionGraph(host.value, {
     snapshot: d.snapshot,
@@ -262,6 +260,7 @@ function mount() {
     brand: false,
     searchButton: false,
     deepLink: false,
+    openingZoom,
     onThemeChange: () => {},
     onSelect: (key) => {
       if (key) drawerOpen.value = false
@@ -271,7 +270,6 @@ function mount() {
     tool.dataset.tip = tool.title
     tool.removeAttribute('title')
   }
-  unframe = frameView(handle.value, host.value, d.snapshot, d.state)
 }
 
 function toggleDrawer() {
@@ -280,7 +278,6 @@ function toggleDrawer() {
 }
 
 function flyTo(key) {
-  unframe()
   drawerOpen.value = false
   handle.value?.focus(key)
 }
@@ -323,7 +320,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   loads++
   window.removeEventListener('keydown', onKeydown, true)
-  unframe()
   handle.value?.destroy()
 })
 </script>
