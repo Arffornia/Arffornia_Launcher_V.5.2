@@ -4,7 +4,7 @@ A copy of `packages/progression-graph/src` from Arffornia/Arffornia_Website: the
 progression graph, also used by the website and the in-game screen. Do not edit these files here:
 change the website package, then sync.
 
-Source commit: 919f6414f856776284d9cda5891721eb5a4eb805
+Source commit: dc495d85948f5d2a74884600c7c7d12b8880c219
 
 The light palette of `style.css`, and the rules that use its `--pg-orange-ink`, `--pg-teal-ink` and `--pg-locked-*`
 names, are already those of the warm paper theme, taken ahead of the next full sync. So are the words

@@ -60,6 +60,29 @@ test('the next-up drawer flies to a milestone, and Escape closes its panel witho
   }
 })
 
+test('names each mod beside the tree, and Escape removes a filter without leaving the page', async () => {
+  const { app, window } = await launchApp(workDir, { mockMainProcess: true })
+  try {
+    await window.locator('nav a[href="#/stages"]').click()
+    await expect(window.locator('.lst-view')).toHaveAttribute('data-state', 'ready')
+    await expect(window.locator('.arf-pg__name:visible').first()).toBeVisible()
+
+    await window.locator('.arf-pg__mods').click()
+    await window.locator('.arf-pg__menu .arf-pg__chip').first().click()
+    await window.keyboard.press('Escape')
+    const filter = window.locator('.arf-pg__filter')
+    await expect(filter).toBeVisible()
+    await shot(window, 'stages-filter')
+
+    await window.keyboard.press('Escape')
+
+    await expect(filter).toBeHidden()
+    await expect(window).toHaveURL(/#\/stages$/)
+  } finally {
+    await app.close()
+  }
+})
+
 test('offers a retry when the website is down', async () => {
   const { app, window } = await launchApp(workDir)
   try {

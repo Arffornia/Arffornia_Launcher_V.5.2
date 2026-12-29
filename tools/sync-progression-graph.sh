@@ -6,7 +6,7 @@ set -euo pipefail
 website="${1:?usage: $0 <Arffornia_Website checkout>}"
 src="$website/packages/progression-graph/src"
 dest="$(cd "$(dirname "$0")/.." && pwd)/src/renderer/src/vendor/progression-graph"
-files=(index.ts view.ts state.ts search.ts tags.ts icons.ts i18n.ts layout.ts types.ts style.css)
+files=(index.ts view.ts state.ts search.ts tags.ts icons.ts i18n.ts layout.ts types.ts beacon.ts names.ts text.ts style.css)
 
 [ -f "$src/view.ts" ] || { echo "no progression viewer in $src" >&2; exit 1; }
 for f in "${files[@]}"; do cp "$src/$f" "$dest/$f"; done

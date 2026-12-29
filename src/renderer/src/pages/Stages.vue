@@ -166,7 +166,7 @@ import {
   nextMilestones,
   stageProgress
 } from '../js/progression'
-import { frameView, pinRowLabels } from '../js/stagesView'
+import { frameView } from '../js/stagesView'
 import { mountProgressionGraph, humanItem } from '../vendor/progression-graph/index.ts'
 import stagesIcon from '@res/img/icon/stages/stages-tree.svg'
 
@@ -184,7 +184,6 @@ const data = shallowRef(null)
 const drawerOpen = ref(false)
 const handle = shallowRef(null)
 let unframe = () => {}
-let unpin = () => {}
 
 const icon = (item) => data.value?.icon(item) ?? null
 const itemName = (item) => humanItem(item)
@@ -252,7 +251,6 @@ function mount() {
   const d = data.value
   if (!d || !host.value) return
   unframe()
-  unpin()
   handle.value?.destroy()
   handle.value = mountProgressionGraph(host.value, {
     snapshot: d.snapshot,
@@ -274,7 +272,6 @@ function mount() {
     tool.removeAttribute('title')
   }
   unframe = frameView(handle.value, host.value, d.snapshot, d.state)
-  unpin = pinRowLabels(host.value)
 }
 
 function toggleDrawer() {
@@ -323,7 +320,6 @@ onBeforeUnmount(() => {
   loads++
   window.removeEventListener('keydown', onKeydown, true)
   unframe()
-  unpin()
   handle.value?.destroy()
 })
 </script>

@@ -427,7 +427,6 @@
 /* ---------- the viewer, in launcher clothes ---------- */
 .lst .arf-pg[data-theme] {
   --pg-orange: var(--ui-orange);
-  --pg-teal: var(--ui-teal);
   --pg-display: var(--ui-display);
   --pg-body: var(--ui-body);
   --pg-bg: transparent;
@@ -441,7 +440,7 @@
   --pg-glass: color-mix(in srgb, var(--ui-s1) 88%, transparent);
   min-height: 0;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   font-family: var(--ui-body);
 }
 .lst .arf-pg__top,
@@ -470,9 +469,18 @@
 .lst .arf-pg:not(.arf-pg--tags) .arf-pg__toolbar {
   grid-column: 1 / -1;
 }
-.lst .arf-pg__stage {
+.lst .arf-pg__filter {
   grid-column: 1 / -1;
   grid-row: 2;
+  border-radius: 0;
+}
+.lst .arf-pg__filter-clear {
+  border-radius: 0;
+  clip-path: var(--ui-hexend);
+}
+.lst .arf-pg__stage {
+  grid-column: 1 / -1;
+  grid-row: 3;
 }
 .lst .arf-pg__chips,
 .lst .arf-pg__tagbar {
@@ -583,36 +591,4 @@
   border-radius: 0;
   clip-path: var(--ui-hexend);
   padding: 2px 9px;
-}
-
-/* row names pinned to the left edge when the viewer's own label is out of view (js/stagesView.js) */
-.lst-pins {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.lst-pin {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 22px;
-  padding: 0 10px 0 6px;
-  background: color-mix(in srgb, var(--ui-s1) 90%, transparent);
-  box-shadow: inset 0 0 0 1px var(--ui-b2);
-  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%);
-  color: var(--ui-text);
-  font: 600 12px var(--ui-display);
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-}
-.lst-pin[hidden] {
-  display: none;
-}
-.lst-pin img {
-  width: 16px;
-  height: 16px;
 }
