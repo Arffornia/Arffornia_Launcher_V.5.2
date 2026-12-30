@@ -7,6 +7,20 @@ export const ENCRYPTED_PREFIX = 'enc:v1:'
 // Chromium's tag for its fixed key on Linux, used when no keyring answered.
 const LINUX_FIXED_KEY_TAG = 'v10'
 
+// Long enough to type a keyring password. Electron itself waits for the prompt forever.
+const KEYRING_TIMEOUT_MS = 60_000
+
+function withKeyringTimeout(answer) {
+  let timer
+  const timeout = new Promise((_resolve, reject) => {
+    const error = Object.assign(new Error('The keyring did not answer'), {
+      code: 'KEYRING_TIMEOUT'
+    })
+    timer = setTimeout(reject, KEYRING_TIMEOUT_MS, error)
+  })
+  return Promise.race([answer, timeout]).finally(() => clearTimeout(timer))
+}
+
 // A wrong key passes the padding check once in 256 times and gives noise. Every session is ASCII.
 const isReadable = (text) => /^[\x20-\x7e]*$/.test(text)
 
@@ -40,20 +54,27 @@ export function createSecretStore({ saver, safeStorage, logger }) {
     return save
   }
 
-  function reportFixedKey(encrypted) {
+  function isFixedLinuxKey(encrypted) {
     const isLinux = typeof safeStorage.getSelectedStorageBackend === 'function'
-    if (isFixedKeyReported || !isLinux) return
-    if (encrypted.subarray(0, 3).toString() !== LINUX_FIXED_KEY_TAG) return
-    isFixedKeyReported = true
-    // Still saved: players without a keyring would have to sign in at every start.
-    logger.warn('No OS keyring answered: the saved session is only protected by file permissions')
+    return isLinux && encrypted.subarray(0, 3).toString() === LINUX_FIXED_KEY_TAG
+  }
+
+  // Players without any keyring would have to sign in at every start, so their session is saved even
+  // so. Where there is a keyring that stayed locked, the fixed key must not stand in for it.
+  function acceptsFixedKey() {
+    if (safeStorage.getSelectedStorageBackend() !== 'basic_text') return false
+    if (!isFixedKeyReported) {
+      isFixedKeyReported = true
+      logger.warn('No OS keyring found: the saved session is only protected by file permissions')
+    }
+    return true
   }
 
   async function encrypt(value) {
     try {
       if (!(await safeStorage.isAsyncEncryptionAvailable())) return null
       const encrypted = await safeStorage.encryptStringAsync(value)
-      reportFixedKey(encrypted)
+      if (isFixedLinuxKey(encrypted) && !acceptsFixedKey()) return null
       return ENCRYPTED_PREFIX + encrypted.toString('base64')
     } catch (err) {
       logger.warn(`Could not encrypt the session: ${kindOf(err)}`)
@@ -77,14 +98,15 @@ export function createSecretStore({ saver, safeStorage, logger }) {
   async function decrypt(encrypted) {
     let failure
     try {
-      const decrypted = await safeStorage.decryptStringAsync(encrypted)
+      const decrypted = await withKeyringTimeout(safeStorage.decryptStringAsync(encrypted))
       if (isReadable(decrypted.result)) return decrypted
       failure = new Error('Decrypted with the wrong key')
     } catch (err) {
+      if (err.code === 'KEYRING_TIMEOUT') throw err
       failure = err
     }
     const result = decryptOlderKWalletSession(encrypted)
-    if (result === null) throw failure
+    if (result === null || !isReadable(result)) throw failure
     return { result, shouldReEncrypt: true }
   }
 
@@ -141,7 +163,7 @@ export function createSecretStore({ saver, safeStorage, logger }) {
 
     let decrypted
     try {
-      if (!(await safeStorage.isAsyncEncryptionAvailable())) {
+      if (!(await withKeyringTimeout(safeStorage.isAsyncEncryptionAvailable()))) {
         logger.warn('OS encryption unavailable: cannot read the saved session')
         return ''
       }

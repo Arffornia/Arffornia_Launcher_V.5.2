@@ -22,7 +22,10 @@ vi.mock('../../src/main/launcherSettings', () => ({
 vi.mock('../../src/main/minecraftManager', () => ({ gameIsRunning: () => false }))
 vi.mock('../../src/main/environment', () => ({ writeEnvironment: () => 'test' }))
 vi.mock('../../src/main/ipcHandlers/nexusSaverHandler', () => ({
-  secretStore: { settled: async () => m.steps.push('session saved') }
+  secretStore: {
+    settled: () =>
+      new Promise((resolve) => setTimeout(resolve, 20)).then(() => m.steps.push('session saved'))
+  }
 }))
 
 const { registerOtherHandlers } = await import('../../src/main/ipcHandlers/otherHandlers')

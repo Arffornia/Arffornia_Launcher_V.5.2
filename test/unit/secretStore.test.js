@@ -50,7 +50,7 @@ describe('secretStore', () => {
     const safeStorage = {
       ...fakeSafeStorage(),
       encryptStringAsync: vi.fn(async () => Buffer.from('v10fixed-key')),
-      getSelectedStorageBackend: vi.fn(() => 'gnome_libsecret')
+      getSelectedStorageBackend: vi.fn(() => 'basic_text')
     }
     const store = createSecretStore({ saver, safeStorage, logger: { warn, error: vi.fn() } })
 
@@ -138,6 +138,17 @@ describe('secretStore', () => {
       expect(saver.data['refresh-token']).toBe(await encryptedFor(TOKEN))
     })
 
+    it('keeps the saved session when the older key gives unreadable text too', async () => {
+      saver.data['refresh-token'] = OLD_SESSION
+      const safeStorage = { ...onKWallet(wrongKey), decryptString: () => '\u0003\ufffd\u0011x' }
+      const store = createSecretStore({ saver, safeStorage, logger })
+
+      expect(await store.get('refresh-token')).toBe('')
+      await store.settled()
+
+      expect(saver.data['refresh-token']).toBe(OLD_SESSION)
+    })
+
     it('asks for a new sign-in once Electron has removed the older API', async () => {
       saver.data['refresh-token'] = OLD_SESSION
       const safeStorage = { ...onKWallet(wrongKey), decryptString: undefined }
@@ -155,6 +166,45 @@ describe('secretStore', () => {
     await store.set('refresh-token', TOKEN)
 
     expect(saver.data['refresh-token']).toBe(await encryptedFor(TOKEN))
+  })
+
+  it('keeps the session in memory when the keyring is there but stays locked', async () => {
+    const safeStorage = {
+      ...fakeSafeStorage(),
+      encryptStringAsync: vi.fn(async () => Buffer.from('v10fixed-key')),
+      getSelectedStorageBackend: () => 'kwallet6'
+    }
+    const store = createSecretStore({ saver, safeStorage, logger })
+
+    await store.set('refresh-token', TOKEN)
+
+    expect(await store.get('refresh-token')).toBe(TOKEN)
+    expect(saver.data).toEqual({})
+  })
+
+  it('stops waiting for a keyring prompt nobody answers, and keeps the saved session', async () => {
+    vi.useFakeTimers()
+    try {
+      const saved = await encryptedFor(TOKEN)
+      saver.data['refresh-token'] = saved
+      const safeStorage = {
+        ...fakeSafeStorage(),
+        getSelectedStorageBackend: () => 'kwallet6',
+        decryptStringAsync: () => new Promise(() => {}),
+        decryptString: vi.fn(() => TOKEN)
+      }
+      const store = createSecretStore({ saver, safeStorage, logger })
+
+      const reading = store.get('refresh-token')
+      await vi.advanceTimersByTimeAsync(60_000)
+
+      expect(await reading).toBe('')
+      expect(saver.data['refresh-token']).toBe(saved)
+      // It would open a second prompt, and freeze the window while it waits.
+      expect(safeStorage.decryptString).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('keeps the session in memory when the encryption itself fails', async () => {
@@ -267,6 +317,25 @@ describe('secretStore with calls that overlap', () => {
 
     expect(await reading).toBe('')
     await store.settled()
+    expect(saver.data).toEqual({})
+  })
+
+  it('stays signed out when the player signs out while the session gets a better key', async () => {
+    const slow = gate()
+    saver.data['refresh-token'] = await encryptedFor(TOKEN)
+    const safeStorage = fakeSafeStorage()
+    safeStorage.decryptStringAsync.mockResolvedValue({ shouldReEncrypt: true, result: TOKEN })
+    safeStorage.encryptStringAsync.mockImplementation(async () => {
+      await slow.opened
+      return Buffer.from('v11late')
+    })
+    const store = createSecretStore({ saver, safeStorage, logger })
+
+    await store.get('refresh-token')
+    await store.delete('refresh-token')
+    slow.open()
+    await store.settled()
+
     expect(saver.data).toEqual({})
   })
 

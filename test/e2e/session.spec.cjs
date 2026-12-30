@@ -41,14 +41,15 @@ const readSettings = () => JSON.parse(fs.readFileSync(settingsFile, 'utf8'))
 const usedSessions = (app) => app.evaluate(() => globalThis.e2eRefreshTokens)
 const signIn = (window) => window.evaluate(() => window.api.loginMSNoReAsk())
 
-test('a player signed in with an older launcher stays signed in', async () => {
+test('a session in the format of the older API opens, and is saved again after the sign-in', async () => {
   writeSession(encryptLikeOlderLaunchers('session-of-an-older-launcher'))
   const { app, window } = await launchApp(workDir, { mockMainProcess: true })
   try {
     expect(await signIn(window)).toBe(true)
 
     expect((await usedSessions(app))[0]).toBe('session-of-an-older-launcher')
-    expect(decryptSaved(readSettings()['refresh-token'])).toBe(NEW_SESSION)
+    // The sign-in does not wait for the save.
+    await expect.poll(() => decryptSaved(readSettings()['refresh-token'])).toBe(NEW_SESSION)
   } finally {
     await app.close()
   }
