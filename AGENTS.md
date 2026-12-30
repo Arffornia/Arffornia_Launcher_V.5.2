@@ -17,6 +17,7 @@ Electron desktop launcher for the Arffornia Minecraft server: Microsoft login (m
 | `src/main/minecraftManager.js` | Launch flow: auth, Java, NeoForge, mods, MCLC. `installOnly` runs it without starting the game |
 | `src/main/installState.js`, `serverClosed.js` | What is left to install (Home button while the server is closed); last server check before the game starts |
 | `src/main/msAuthManager.js`, `user.js` | Microsoft auth and in-memory user state |
+| `src/main/secretStore.js`, `quitAfterSaves.js` | Saved Microsoft session, encrypted with Electron's async `safeStorage`; closing waits up to 3 s for a save |
 | `src/main/shaderManager.js` | Shaderpacks dir, `iris.properties`, shader metadata cache |
 | `src/main/neoforgeDownloader.js` | NeoForge installer download |
 | `src/main/crashReport.js` | Crash detection on game exit (exit code, new `crash-reports/` file), redacted crash file + end of `latest.log`, sent to `POST /api/crash-reports` of the environment's website (docs#65); dialog `CrashReportModal.vue` |
@@ -116,6 +117,9 @@ Whether to adopt `// @ts-check` + JSDoc or migrate to TypeScript is an open deci
   folder each environment installs (`launcher` = the full pack, `demo-launcher` = the small one); `src/main/packChoice.js` reads it
   at every launch, so changing pack needs no launcher release. No file or no entry means `launcher`; an invalid file stops the launch.
 - After a clean sync, `packSync` deletes the files of the previous sync that the pack no longer has. Player files are never in that list.
+- Electron 46 removes `safeStorage.decryptString`, the only way to open a KDE session saved by launcher 0.1.19 or older
+  ([electron#55760](https://github.com/electron/electron/issues/55760)). Ship a release with `secretStore.js`'s fallback, and give
+  players time to open it once, before moving to Electron 46.
 - The Nexus libraries come from the public npm registry, not from git.
   `patches/@arffornia+nexus_java+1.0.5.patch` carries fixes from Nexus_Java (main and its PR #29) until 1.0.6 is
   published: update the dependency, then delete the patch and `test/unit/nexusJavaPatch.test.js`.

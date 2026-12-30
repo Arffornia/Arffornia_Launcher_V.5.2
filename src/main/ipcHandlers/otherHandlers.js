@@ -8,6 +8,8 @@ import { maxAllocatableRamGb } from '../memory'
 import { writeEnvironment } from '../environment'
 import { gameIsRunning } from '../minecraftManager'
 import { fetchServerSplash } from '../serverMotd'
+import { waitForSaves } from '../quitAfterSaves'
+import { secretStore } from './nexusSaverHandler'
 
 export function registerOtherHandlers() {
   handle('get-total-ram', () => {
@@ -27,9 +29,11 @@ export function registerOtherHandlers() {
   handle('get-environment', () => ({ ...launcherSettings.ENVIRONMENT }))
 
   // Folders, endpoints, logger and settings file are bound at start-up: a change restarts the launcher.
-  handle('set-environment', (event, id) => {
+  handle('set-environment', async (event, id) => {
     if (gameIsRunning()) throw new Error('Cannot change the environment while the game is running')
     if (writeEnvironment(id) === launcherSettings.ENVIRONMENT.id) return
+    // app.exit() skips the events that quitAfterSaves waits on.
+    await waitForSaves(secretStore)
     app.relaunch()
     app.exit(0)
   })
