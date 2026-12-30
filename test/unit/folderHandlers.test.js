@@ -3,23 +3,30 @@ import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ handlers: new Map(), openPath: vi.fn(), root: '' }))
+const m = vi.hoisted(() => ({ handlers: new Map(), openPath: vi.fn(), root: '', steps: [] }))
 
 vi.mock('electron', () => ({
   ipcMain: { handle: (channel, fn) => m.handlers.set(channel, fn) },
   shell: { openPath: m.openPath },
-  app: {}
+  app: { relaunch: () => m.steps.push('relaunch'), exit: () => m.steps.push('exit') }
 }))
 vi.mock('@electron-toolkit/utils', () => ({ is: { dev: false } }))
 vi.mock('../../src/main/launcherSettings', () => ({
   launcherSettings: {
     get GAME_DIR() {
       return m.root
-    }
+    },
+    ENVIRONMENT: { id: 'prod' }
   }
 }))
 vi.mock('../../src/main/minecraftManager', () => ({ gameIsRunning: () => false }))
-vi.mock('../../src/main/environment', () => ({ writeEnvironment: vi.fn() }))
+vi.mock('../../src/main/environment', () => ({ writeEnvironment: () => 'test' }))
+vi.mock('../../src/main/ipcHandlers/nexusSaverHandler', () => ({
+  secretStore: {
+    settled: () =>
+      new Promise((resolve) => setTimeout(resolve, 20)).then(() => m.steps.push('session saved'))
+  }
+}))
 
 const { registerOtherHandlers } = await import('../../src/main/ipcHandlers/otherHandlers')
 
@@ -32,6 +39,16 @@ beforeEach(() => {
   registerOtherHandlers()
 })
 afterEach(() => fs.rmSync(m.root, { recursive: true, force: true }))
+
+describe('set-environment', () => {
+  it('restarts the launcher only once the session is saved', async () => {
+    m.steps = []
+
+    await m.handlers.get('set-environment')(appEvent, 'test')
+
+    expect(m.steps).toEqual(['session saved', 'relaunch', 'exit'])
+  })
+})
 
 describe('game folder handlers', () => {
   it.each([

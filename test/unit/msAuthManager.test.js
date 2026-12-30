@@ -33,6 +33,7 @@ vi.mock('../../src/main/ipcHandlers/nexusSaverHandler', () => ({
 }))
 
 const { launchMSAuth, logoutMSAuth } = await import('../../src/main/msAuthManager')
+const { secretStore } = await import('../../src/main/ipcHandlers/nexusSaverHandler')
 const { default: currentUser } = await import('../../src/main/user')
 
 const xboxManager = (name) => ({
@@ -65,6 +66,13 @@ describe('launchMSAuth', () => {
     expect(result.name).toBe('Steve')
     expect(mocks.store.get('refreshToken')).toBe('new-refresh-token')
     expect(currentUser.getIsAuth()).toBe(true)
+  })
+
+  it('signs in without waiting for the keyring to save the session', async () => {
+    secretStore.set.mockReturnValueOnce(new Promise(() => {}))
+    mocks.auth.launch.mockResolvedValue(xboxManager('Alex'))
+
+    expect((await launchMSAuth(true)).name).toBe('Alex')
   })
 
   it('opens the Microsoft window when asked to and nothing is saved', async () => {

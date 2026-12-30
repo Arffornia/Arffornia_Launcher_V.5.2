@@ -8,7 +8,8 @@ import { autoUpdater } from 'electron-updater'
 import prodIcon from '../../resources/img/Crafting_Table.png?asset'
 import betaIcon from '../../resources/img/beta/Crafting_Table.png?asset'
 
-import { registerNexusSaverHandlers } from './ipcHandlers/nexusSaverHandler'
+import { registerNexusSaverHandlers, secretStore } from './ipcHandlers/nexusSaverHandler'
+import { quitAfterSaves } from './quitAfterSaves'
 import { registerOtherHandlers } from './ipcHandlers/otherHandlers'
 import { registerGameManagerHandlers } from './ipcHandlers/gameManagerHandlers'
 import { registerUserManagerHandlers } from './ipcHandlers/userManagerHandler'
@@ -25,6 +26,13 @@ import { retryLockedRenames } from './fileLocks'
 import { appUserModelId, isBeta, updaterOptions } from '../shared/channel'
 
 retryLockedRenames()
+
+// Chromium also asks the desktop portal for a key it does not encrypt with, and every safeStorage call
+// waits for the answer: a wallet dialog left open there blocked the sign-in for good.
+app.commandLine.appendSwitch(
+  'disable-features',
+  [app.commandLine.getSwitchValue('disable-features'), 'DbusSecretPortal'].filter(Boolean).join(',')
+)
 
 const icon = isBeta() ? betaIcon : prodIcon
 
@@ -134,6 +142,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
+
+quitAfterSaves(app, secretStore)
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {

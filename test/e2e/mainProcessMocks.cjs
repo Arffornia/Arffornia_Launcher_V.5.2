@@ -4,6 +4,8 @@
 const dns = require('dns')
 const Module = require('module')
 
+globalThis.e2eRefreshTokens = []
+
 const fakeXboxManager = {
   save: () => 'e2e-refresh-token',
   getMinecraft: async () => ({
@@ -29,7 +31,8 @@ Module._load = function (request, ...rest) {
     async launch() {
       return fakeXboxManager
     }
-    async refresh() {
+    async refresh(refreshToken) {
+      globalThis.e2eRefreshTokens.push(refreshToken)
       return fakeXboxManager
     }
   }

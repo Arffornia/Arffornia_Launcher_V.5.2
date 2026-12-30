@@ -118,8 +118,10 @@ async function signIn(reAsk, options) {
       return null
     }
 
-    // Save the new refresh token:
-    await secretStore.set(saverKeys.REFRESH_TOKEN, xboxManager.save())
+    // Not awaited: a keyring prompt left open must not hold up the game. Quitting waits for it.
+    secretStore
+      .set(saverKeys.REFRESH_TOKEN, xboxManager.save())
+      .catch((err) => logger.warn(`Could not save the session: ${err?.code ?? err?.name}`))
 
     // Get token for mc auth
     token ??= await xboxManager.getMinecraft()

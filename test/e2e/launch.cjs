@@ -12,6 +12,8 @@ const MAIN_PROCESS_MOCKS = path.join(__dirname, 'mainProcessMocks.cjs')
  * --no-sandbox: CI runners and containers cannot use Chromium's SUID / user-namespace sandbox.
  * The renderer isolation checked in the tests (contextIsolation, no Node in the page) does not
  * depend on it.
+ * --password-store=basic: the session is encrypted with Chromium's fixed key, never through the
+ * keyring of whoever runs the tests.
  * @param {string} workDir
  * @param {{ mockMainProcess?: boolean, networkDown?: boolean }} [options]
  *   mockMainProcess fakes Microsoft login in the main process; networkDown also makes every
@@ -22,6 +24,7 @@ async function launchApp(workDir, { mockMainProcess = false, networkDown = false
     args: [
       ...(mockMainProcess ? ['--require', MAIN_PROCESS_MOCKS] : []),
       '--no-sandbox',
+      '--password-store=basic',
       `--user-data-dir=${path.join(workDir, 'electron')}`,
       APP_DIR
     ],
